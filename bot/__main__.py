@@ -10,6 +10,7 @@ import argparse
 import logging
 import os
 import signal
+import sys
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
@@ -63,7 +64,8 @@ def main(argv=None) -> int:
     parser.add_argument("--watchlist", default=os.environ.get("WATCHLIST_PATH", "watchlist.yaml"))
     parser.add_argument("--products", default=os.environ.get("PRODUCTS_PATH", "products.yaml"))
     args = parser.parse_args(argv)
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    # stdout, so Railway shows normal messages in normal colours (it paints everything on stderr red)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", stream=sys.stdout)
     log = logging.getLogger("bot")
 
     settings, categories, items = load_watchlist(args.watchlist)
@@ -160,6 +162,13 @@ def main(argv=None) -> int:
     sources = build_sources(settings, categories, items, secrets, log)
     if not sources:
         raise SystemExit("Nothing to watch: add eBay keys or Vinted categories.")
+    if syncer:  # test GitHub straight away, so a problem shows at the top of the logs
+        try:
+            syncer()
+            store.set_meta("last_sync_size", str(store.catalog_size()))
+            log.info("GitHub: OK, the product list is saved to %s, branch %s", gh_repo, gh_file.branch)
+        except Exception as e:
+            log.error("GitHub: NOT WORKING: %s", e)
     bot = Bot(settings, items, store, sources, alerter, products=products, exporter=export, syncer=syncer)
     stop = threading.Event()
     signal.signal(signal.SIGTERM, lambda *_: stop.set())  # Railway sends this on redeploy

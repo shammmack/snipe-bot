@@ -29,9 +29,12 @@ class GitHubFile:
 
     def _call(self, method: str, path: str, **kwargs):
         r = self.session.request(method, f"{API}/repos/{self.repo}{path}", headers=self.headers, timeout=60, **kwargs)
-        if r.status_code in (401, 403):
-            raise GitHubError(f"GitHub refused ({r.status_code}): the token needs 'Contents: Read and write' "
-                              f"on {self.repo}. {r.text[:150]}")
+        if r.status_code == 401:
+            raise GitHubError("GitHub says the token is wrong or expired (401): make a new one and paste it "
+                              "into GITHUB_TOKEN")
+        if r.status_code == 403:
+            raise GitHubError(f"GitHub refused (403): the token can see {self.repo} but needs "
+                              f"'Contents: Read and write'. {r.text[:150]}")
         return r
 
     def _ensure_branch(self) -> None:
@@ -39,7 +42,8 @@ class GitHubFile:
             return
         repo = self._call("GET", "")
         if repo.status_code != 200:
-            raise GitHubError(f"Can't find the repo {self.repo} ({repo.status_code})")
+            raise GitHubError(f"Can't find the repo {self.repo} ({repo.status_code}): check GITHUB_REPO is "
+                              f"owner/name, and that the token's Repository access includes it")
         default = repo.json()["default_branch"]
         ref = self._call("GET", f"/git/ref/heads/{default}")
         if ref.status_code != 200:
