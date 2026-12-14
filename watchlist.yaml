@@ -256,13 +256,22 @@ groups:
       - {name: NVMe SSD 2TB, must: ["nvme|m.2|m2|pcie|2230|2242|2280", 2tb]}
       - {name: NVMe SSD 1TB, must: ["nvme|m.2|m2|pcie|2230|2242|2280", 1tb]}
 
-  # ---------------- Consoles ----------------
+  # ---------------- Consoles: Switch 2 / OLED, PS5 (all models), Xbox Series X / S ----------------
+  # min_price keeps out games, controllers and accessories listed in the console category.
   - category: consoles
     query: console
+    exclude: [controller only, controllers only, games only, game only, case only, skin, skins, faceplate,
+              face plate, stand only, dock only, disc drive, portal, headset, charging station]
     items:
-      - {name: PS5 Disc, must: ["ps5|playstation 5"], exclude: [digital, pro, controller, games only],
-         min_price: 250, max_price: 900}
-      - {name: Switch OLED, must: [switch, oled], min_price: 150, max_price: 350}
+      - {name: Nintendo Switch 2, must: ["switch 2"], min_price: 200}
+      - {name: Nintendo Switch OLED, must: [switch, oled], exclude: ["switch 2"], min_price: 120}
+      - {name: PS5 Disc, must: ["ps5|playstation 5"], exclude: [digital, slim, pro], min_price: 200}
+      - {name: PS5 Digital, must: ["ps5|playstation 5", digital], exclude: [slim, pro], min_price: 150}
+      - {name: PS5 Slim Disc, must: ["ps5|playstation 5", slim], exclude: [digital, pro], min_price: 200}
+      - {name: PS5 Slim Digital, must: ["ps5|playstation 5", slim, digital], exclude: [pro], min_price: 150}
+      - {name: PS5 Pro, must: ["ps5|playstation 5", pro], exclude: [pro controller, dualsense edge], min_price: 350}
+      - {name: Xbox Series X, must: ["series x|xsx"], exclude: ["series s", "x|s", "x/s", "x & s"], min_price: 200}
+      - {name: Xbox Series S, must: ["series s|xss"], exclude: ["series x", "x|s", "x/s", "x & s"], min_price: 100}
 
   # ---------------- Clothes: every brand x type ----------------
   # Clothes prices vary a lot within a brand, so alerts need a bigger discount.

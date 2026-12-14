@@ -80,6 +80,28 @@ def test_clothes(title, brand, expected):
     assert match(title, brand) == expected
 
 
+@pytest.mark.parametrize("title, brand, expected", [
+    ("Nintendo Switch 2 Mario Kart World bundle", "Nintendo", "Nintendo Switch 2"),
+    ("Nintendo Switch OLED white", "Nintendo", "Nintendo Switch OLED"),
+    ("Nintendo Switch neon red/blue", "Nintendo", None),
+    ("Nintendo Switch Lite turquoise", "Nintendo", None),
+    ("PS5 Disc Edition 825GB", "PlayStation", "PS5 Disc"),
+    ("Sony PlayStation 5 Digital Edition", "PlayStation", "PS5 Digital"),
+    ("PS5 slim disc version", "Sony", "PS5 Slim Disc"),
+    ("PS5 Slim Digital 1TB", "PlayStation", "PS5 Slim Digital"),
+    ("PS5 Pro 2TB boxed", "PlayStation", "PS5 Pro"),
+    ("PS5 Pro controller", "PlayStation", None),
+    ("Brand new ps5 disc drive with FIFA", "PlayStation", None),
+    ("Xbox Series X 1TB with controller", "Xbox", "Xbox Series X"),
+    ("Xbox Series S 512GB", "Xbox", "Xbox Series S"),
+    ("Xbox Series X|S game Forza", "Xbox", None),
+    ("Xbox one S bundle", "Xbox", None),
+])
+def test_consoles(title, brand, expected):
+    item = MATCHER.match_listing(Listing("vinted", "1", title, 1, 1, 0, "u", brand=brand, category="consoles"))
+    assert (item.name if item else None) == expected
+
+
 def test_group_settings_apply():
     by_name = {i.name: i for i in ITEMS}
     assert by_name["RTX 3060"].min_usual_price == 100
