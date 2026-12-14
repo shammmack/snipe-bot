@@ -35,6 +35,7 @@ settings:
   min_samples: 5             # need this many listings before trusting an item's usual price
   vinted_buy_postage: 3.0    # Vinted shows postage only at checkout, so this estimate is added to every price
   vinted_baseline_pages: 30  # pages (96 listings each) per category loaded once a day for usual prices
+  vinted_max_pages_per_check: 8  # Vinted's results update in bursts: load up to this many pages to catch up
   global_exclude:            # a title with any of these is ignored everywhere
     - faulty
     - damaged
