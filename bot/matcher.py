@@ -19,9 +19,10 @@ def normalize(text: str) -> str:
 class Matcher:
     def __init__(self, items: list[Item], global_exclude=()):
         self._global = [g for g in (normalize(x) for x in global_exclude) if g]
+        # each "must" term may list alternatives: "ps5|playstation 5"
         self._items = [
             (item,
-             [m for m in (normalize(x) for x in item.must) if m],
+             [alts for alts in ([a for a in (normalize(x) for x in term.split("|")) if a] for term in item.must) if alts],
              [x for x in (normalize(x) for x in item.exclude) if x])
             for item in items
         ]
@@ -32,11 +33,11 @@ class Matcher:
             return None
         best, best_score = None, -1
         for item, must, exclude in self._items:
-            if not must or not all(f" {m} " in padded for m in must):
+            if not must or not all(any(f" {a} " in padded for a in alts) for alts in must):
                 continue
             if any(f" {x} " in padded for x in exclude):
                 continue
-            score = sum(len(m.split()) for m in must)  # most specific item wins
+            score = sum(min(len(a.split()) for a in alts) for alts in must)  # most specific item wins
             if score > best_score:
                 best, best_score = item, score
         return best

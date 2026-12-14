@@ -3,16 +3,25 @@
 # Each category posts to its own Discord channel under its own bot name.
 # The webhook URL for category "pc" goes in the Railway variable DISCORD_WEBHOOK_PC,
 # for "consoles" in DISCORD_WEBHOOK_CONSOLES, and so on.
+#
+# vinted_catalog_ids: the Vinted categories to watch (the number in a Vinted category link,
+#   e.g. vinted.co.uk/catalog/3602-graphics-cards is 3602). Each category's newest listings
+#   are checked; the bot then matches them to your items itself.
+# vinted_search: optional words to narrow that Vinted search (e.g. a brand).
 categories:
   pc:
     name: PC Parts Bot
     color: "#3B82F6"
+    vinted_catalog_ids: [3602, 3603]      # Graphics cards, RAM units
   consoles:
     name: Console Bot
     color: "#22C55E"
+    vinted_catalog_ids: [3025]            # Consoles
   clothes:
     name: Clothes Bot
     color: "#F97316"
+    vinted_catalog_ids: [267, 1812, 582]  # Men's hoodies, zip-through hoodies, tracksuits
+    vinted_search: nike tech
 
 settings:
   scan_interval_s: 30        # how often to check for new listings (slowed automatically if over eBay's limit)
@@ -23,6 +32,10 @@ settings:
   resale_fee_pct: 13         # fees when you resell (eBay business sellers ~13%; private UK sellers 0%)
   resale_postage: 4          # postage you'll pay when you resell
   min_samples: 5             # need this many listings before trusting an item's usual price
+
+  vinted_interval_s: 60      # how often to check Vinted (one page load per category each time)
+  vinted_buy_postage: 3.0    # Vinted shows postage only at checkout, so this estimate is added to every price
+  vinted_baseline_pages: 5   # pages (96 listings each) per category used to work out usual Vinted prices
   global_exclude:            # titles with any of these are ignored everywhere
     - box only
     - empty box
@@ -38,7 +51,8 @@ settings:
     - read description
 
 # query:     the words searched for (all queries are combined into one eBay search)
-# must:      optional; words that must all be in the title (default: the query's words)
+# must:      optional; words that must all be in the title (default: the query's words).
+#            Use | for alternatives: "ps5|playstation 5" matches either.
 # exclude:   words that rule a listing out for this item
 # min_price / max_price: ignore listings outside this range (kills accessories and joke prices)
 items:
@@ -66,10 +80,10 @@ items:
   - name: PS5 Disc
     category: consoles
     query: ps5 disc console
-    must: [ps5, console]
-    exclude: [digital]
+    must: ["ps5|playstation 5"]
+    exclude: [digital, pro, controller, games only]
     min_price: 250
-    max_price: 500
+    max_price: 900
 
   - name: Switch OLED
     category: consoles

@@ -1,7 +1,15 @@
 # Snipe Bot
 
-Watches eBay UK for listings priced well below their usual price and posts them to Discord,
-with a separate bot and channel per category (PC parts, consoles, clothes, ...).
+Watches eBay UK and Vinted UK for listings priced well below their usual price and posts them to
+Discord, with a separate bot and channel per category (PC parts, consoles, clothes, ...).
+
+Each site runs on its own timer, and either can run without the other: Vinted works with no keys,
+eBay switches on once `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET` are set.
+
+**Vinted** has no public API. The bot loads the same category pages a browser does (newest first, one
+page per category per check, with a pause between them) and reads the listings from the page data.
+Prices include Vinted's buyer protection fee plus an estimated postage cost (`vinted_buy_postage`).
+If Vinted changes its site, the log says "Vinted page layout changed" and that part needs updating.
 
 - **Every 24h:** fetches the last 48h of listings for everything on the watchlist, then works out
   each item's usual price (median, with junk and outliers removed).

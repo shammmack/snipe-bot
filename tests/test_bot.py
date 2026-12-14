@@ -1,26 +1,33 @@
+import json
 from datetime import datetime, timezone
 
 from bot.alerts import Alerter, build_message
 from bot.config import Category, Item, Settings, load_watchlist
 from bot.db import Store
 from bot.deals import evaluate
-from bot.ebay import Listing, build_queries, parse_listing
+from bot.ebay import build_queries, parse_listing
 from bot.matcher import Matcher, normalize
+from bot.models import Listing, RateLimited
 from bot.runner import Bot, plan_interval
 from bot.stats import robust_median
+from bot.vinted import Feed, VintedError, VintedSource, parse_catalog_page
 
 CATS = {"pc": Category("pc", "PC Parts Bot", 1, "DISCORD_WEBHOOK_PC"),
         "consoles": Category("consoles", "Console Bot", 2, "DISCORD_WEBHOOK_CONSOLES")}
 GPU = Item("RTX 3060", "rtx 3060", "pc", ("rtx", "3060"), ("ti", "laptop"), 120, 350)
 GPU_TI = Item("RTX 3060 Ti", "rtx 3060 ti", "pc", ("rtx", "3060", "ti"), ("laptop",), 150, 400)
 RAM = Item("DDR4 16GB", "ddr4 16gb", "pc", ("ddr4", "16gb"), (), 15, 80)
-PS5 = Item("PS5", "ps5 console", "consoles", ("ps5", "console"), ("digital",), 250, 500)
+PS5 = Item("PS5", "ps5 console", "consoles", ("ps5|playstation 5",), ("digital",), 250, 500)
+FLEECE = Item("Nike Tech Fleece", "nike tech fleece", "pc", ("nike", "tech", "fleece"))
 ITEMS = [GPU, GPU_TI, RAM, PS5]
+NO_FEES = dict(resale_fee_pct=0, resale_postage=0)
 
 
-def listing(i, title, price):
-    return Listing("ebay", str(i), title, price, price, 0.0, f"https://ebay/{i}")
+def listing(i, title, price, source="ebay"):
+    return Listing(source, str(i), title, price, price, 0.0, f"https://{source}/{i}")
 
+
+# ---------- matching & prices ----------
 
 def test_normalize_handles_spacing_and_symbols():
     assert normalize("MSI GeForce RTX™3060 12GB") == normalize("msi geforce rtx 3060 12 gb")
@@ -31,32 +38,46 @@ def test_matcher_sorts_titles_to_items():
     assert m.match("MSI RTX 3060 Ventus 12GB") is GPU
     assert m.match("ASUS RTX 3060 Ti Dual") is GPU_TI
     assert m.match("Corsair Vengeance 16 GB DDR4 3200MHz") is RAM
-    assert m.match("Sony PS5 Console Disc Edition") is PS5
+    assert m.match("Sony PS5 Disc Edition") is PS5
+    assert m.match("PlayStation 5 disc console boxed") is PS5
     assert m.match("PS5 Digital Console") is None
     assert m.match("RTX 3060 box only") is None
     assert m.match("RTX 3060 laptop") is None
-    assert m.match("Nike hoodie") is None
+
+
+def test_brand_counts_for_matching():
+    vinted = Listing("vinted", "1", "Tech fleece hoodie black M", 50, 45, 3, "u", brand="Nike")
+    assert Matcher([FLEECE]).match(vinted.match_text) is FLEECE
 
 
 def test_robust_median_ignores_outliers():
-    median, n = robust_median([200, 210, 220, 205, 215, 1, 9999])
-    assert median == 210 and n == 5
+    assert robust_median([200, 210, 220, 205, 215, 1, 9999]) == (210, 5)
 
+
+def test_evaluate_needs_discount_and_profit():
+    s = Settings(discount_pct=25, min_profit=15, **NO_FEES)
+    assert evaluate(listing(1, "rtx 3060", 140), GPU, (200, 20), s).est_profit == 60
+    assert evaluate(listing(1, "rtx 3060", 180), GPU, (200, 20), s) is None   # only 10% off
+    assert evaluate(listing(1, "rtx 3060", 140), GPU, (200, 2), s) is None    # too few samples
+    assert evaluate(listing(1, "rtx 3060", 50), GPU, (200, 20), s) is None    # under min_price
+
+
+# ---------- eBay ----------
 
 def test_queries_combined_and_split_at_limit():
     assert build_queries(["rtx 3060", "ps5", "rtx 3060"], 100) == ["(rtx 3060, ps5)"]
-    groups = build_queries(["aaaa bbbb"] * 1 + ["cccc dddd", "eeee ffff"], 25)
+    groups = build_queries(["aaaa bbbb", "cccc dddd", "eeee ffff"], 25)
     assert all(len(g) <= 25 for g in groups) and len(groups) == 2
 
 
-def test_budget_slows_scan_when_needed():
+def test_budget_slows_ebay_scan_when_needed():
     s = Settings(scan_interval_s=30)
     assert plan_interval(s, 1)[0] == 30
     interval, calls = plan_interval(s, 3)
     assert interval > 30 and calls <= s.daily_call_limit * 0.9
 
 
-def test_parse_listing_adds_postage():
+def test_ebay_listing_adds_postage():
     l = parse_listing({"itemId": "v1|1|0", "title": "RTX 3060", "price": {"value": "150.00", "currency": "GBP"},
                        "shippingOptions": [{"shippingCost": {"value": "4.99", "currency": "GBP"}}],
                        "itemWebUrl": "https://ebay.co.uk/itm/1"}, "GBP")
@@ -64,23 +85,70 @@ def test_parse_listing_adds_postage():
     assert parse_listing({"itemId": "x", "price": {"value": "1", "currency": "USD"}}, "GBP") is None
 
 
-def test_evaluate_needs_discount_and_profit():
-    s = Settings(discount_pct=25, min_profit=15, resale_fee_pct=0, resale_postage=0)
-    assert evaluate(listing(1, "rtx 3060", 140), GPU, (200, 20), s).est_profit == 60
-    assert evaluate(listing(1, "rtx 3060", 180), GPU, (200, 20), s) is None   # only 10% off
-    assert evaluate(listing(1, "rtx 3060", 140), GPU, (200, 2), s) is None    # too few samples
-    assert evaluate(listing(1, "rtx 3060", 50), GPU, (200, 20), s) is None    # under min_price
+# ---------- Vinted ----------
+
+def vinted_page(items):
+    """A page shaped like Vinted's: listings inside a Next.js flight chunk."""
+    flight = '0:{"other":1}\n5:["$","div",null,{"items":{"items":' + json.dumps(items) + ',"uiState":"SUCCESS"}}]'
+    return f'<html><script>self.__next_f.push([1,{json.dumps(flight)}])</script></html>'
 
 
-class FakeEbay:
-    def __init__(self):
-        self.calls, self.recent, self.newest = 0, [], []
+def vinted_item(id_, title, price, total, brand="PlayStation", condition="Very good"):
+    return {"id": id_, "productItem": {
+        "id": id_, "title": title, "url": f"/items/{id_}-x",
+        "price": {"amount": f"{price:.2f}", "currencyCode": "GBP"},
+        "totalItemPrice": {"amount": f"{total:.2f}", "currencyCode": "GBP"},
+        "thumbnailUrl": "https://img/1.webp", "itemBox": {"firstLine": brand, "secondLine": condition}}}
 
-    def search_recent(self, q, since, max_pages):
+
+def test_vinted_page_parsed_with_buyer_fee_and_postage():
+    [l] = parse_catalog_page(vinted_page([vinted_item(7, "PS5 Disc Edition", 300, 315.70)]), "www.vinted.co.uk", 3.0)
+    assert (l.source, l.id, l.item_price, l.fee, l.postage, l.price) == ("vinted", "7", 300, 15.70, 3.0, 318.70)
+    assert l.url == "https://www.vinted.co.uk/items/7-x" and l.brand == "PlayStation" and l.condition == "Very good"
+
+
+def test_vinted_layout_change_is_reported():
+    try:
+        parse_catalog_page("<html>nothing here</html>", "www.vinted.co.uk", 3.0)
+        assert False
+    except VintedError as e:
+        assert "layout changed" in str(e)
+
+
+def test_vinted_feed_url_uses_newest_first():
+    assert Feed((3025,)).params() == [("catalog[]", "3025"), ("order", "newest_first")]
+    assert ("page", "2") in Feed((1, 2), "nike").params(2)
+
+
+class FakeVintedClient:
+    def __init__(self, pages):
+        self.pages, self.calls = pages, []
+
+    def catalog(self, feed, page=1):
+        self.calls.append((feed.catalog_ids, page))
+        return self.pages.get((feed.catalog_ids, page), [])
+
+
+def test_vinted_source_pauses_between_page_loads():
+    sleeps = []
+    client = FakeVintedClient({((1,), 1): [listing(1, "a", 1, "vinted")], ((2,), 1): [listing(2, "b", 1, "vinted")]})
+    src = VintedSource(client, [Feed((1,)), Feed((2,))], 60, baseline_pages=3, gap_s=3, sleep=sleeps.append)
+    assert [l.id for l in src.scan()] == ["1", "2"] and sleeps == [3]
+    src.baseline(None)
+    assert client.calls[2:] == [((1,), 1), ((1,), 2), ((2,), 1), ((2,), 2)]  # stops at an empty page
+
+
+# ---------- the main loop ----------
+
+class FakeSource:
+    def __init__(self, name):
+        self.name, self.interval_s, self.recent, self.newest = name, 30, [], []
+
+    def baseline(self, since):
         return self.recent
 
-    def search(self, q, **kw):
-        return self.newest, False
+    def scan(self):
+        return self.newest
 
 
 class FakeAlerter:
@@ -91,35 +159,64 @@ class FakeAlerter:
         self.sent.append(deal)
 
 
+def make_bot(*sources, now=None):
+    return Bot(Settings(**NO_FEES), ITEMS, Store(":memory:"), list(sources), FakeAlerter(),
+               now=now or (lambda: 1_800_000_000.0))
+
+
 def test_full_flow_baseline_then_alerts_by_category():
-    ebay, alerter = FakeEbay(), FakeAlerter()
+    ebay = FakeSource("ebay")
     clock = [datetime(2026, 12, 14, tzinfo=timezone.utc).timestamp()]
-    bot = Bot(Settings(resale_fee_pct=0, resale_postage=0), ITEMS, Store(":memory:"), ebay, alerter, now=lambda: clock[0])
-
+    bot = make_bot(ebay, now=lambda: clock[0])
     ebay.recent = [listing(i, f"RTX 3060 12GB #{i}", 200 + i) for i in range(10)] + \
-                  [listing(100 + i, f"Sony PS5 Console {i}", 400 + i) for i in range(10)]
-    assert bot.baseline_due()
-    bot.run_baseline()
-    assert not bot.baseline_due()
-    assert bot.store.get_baseline("RTX 3060")[1] == 10
+                  [listing(100 + i, f"Sony PS5 Disc {i}", 400 + i) for i in range(10)]
+    assert bot.baseline_due(ebay)
+    bot.run_baseline(ebay)
+    assert not bot.baseline_due(ebay)
+    assert bot.store.get_baseline("ebay", "RTX 3060")[1] == 10
 
-    ebay.newest = ebay.recent[:3] + [listing(500, "RTX 3060 bargain", 130), listing(501, "PS5 console", 280),
+    ebay.newest = ebay.recent[:3] + [listing(500, "RTX 3060 bargain", 130), listing(501, "PS5 disc", 280),
                                      listing(502, "RTX 3060 normal", 205)]
-    deals = bot.run_scan()
+    deals = bot.run_scan(ebay)
     assert [d.listing.id for d in deals] == ["500", "501"]
     assert [d.item.category for d in deals] == ["pc", "consoles"]
-
-    assert bot.run_scan() == []  # already seen: no repeat alerts
+    assert bot.run_scan(ebay) == []  # already seen: no repeat alerts
     clock[0] += 25 * 3600
-    assert bot.baseline_due()
+    assert bot.baseline_due(ebay)
 
 
-def test_first_scan_without_baseline_is_warmup():
-    ebay, alerter = FakeEbay(), FakeAlerter()
-    bot = Bot(Settings(), ITEMS, Store(":memory:"), ebay, alerter)
-    ebay.newest = [listing(1, "RTX 3060", 10)]
-    assert bot.run_scan() == []
+def test_each_site_has_its_own_usual_price_and_shows_the_others():
+    ebay, vinted = FakeSource("ebay"), FakeSource("vinted")
+    bot = make_bot(ebay, vinted)
+    ebay.recent = [listing(i, "RTX 3060", 250) for i in range(10)]
+    vinted.recent = [listing(100 + i, "RTX 3060", 200, "vinted") for i in range(10)]
+    bot.run_baseline(ebay)
+    bot.run_baseline(vinted)
+    vinted.newest = [listing(900, "RTX 3060 quick sale", 140, "vinted")]
+    [deal] = bot.run_scan(vinted)
+    assert deal.median == 200 and deal.elsewhere == {"ebay": 250}
 
+
+def test_first_scan_without_history_is_warmup():
+    src = FakeSource("vinted")
+    bot = make_bot(src)
+    src.newest = [listing(1, "RTX 3060", 10, "vinted")]
+    assert bot.run_scan(src) == []
+
+
+def test_rate_limit_slows_only_that_site():
+    class Limited(FakeSource):
+        def scan(self):
+            raise RateLimited("Vinted", 120)
+    ebay, vinted = FakeSource("ebay"), Limited("vinted")
+    bot = make_bot(ebay, vinted)
+    bot.store.set_meta("last_baseline:vinted", str(1_800_000_000.0))
+    bot.store.set_meta("last_baseline:ebay", str(1_800_000_000.0))
+    assert bot.tick(vinted) == 120
+    assert bot.tick(ebay) == 30
+
+
+# ---------- Discord ----------
 
 class FakeResponse:
     status_code = 204
@@ -137,14 +234,24 @@ class FakeSession:
 def test_alerts_go_to_each_categorys_webhook_with_its_bot_name():
     session = FakeSession()
     alerter = Alerter(CATS, {"pc": "https://discord/pc", "consoles": "https://discord/consoles"}, session)
-    s = Settings(resale_fee_pct=0, resale_postage=0)
+    s = Settings(**NO_FEES)
     alerter.send(evaluate(listing(1, "RTX 3060", 140), GPU, (200, 20), s))
-    alerter.send(evaluate(listing(2, "PS5 console", 280), PS5, (400, 20), s))
+    alerter.send(evaluate(listing(2, "PS5 disc", 280, "vinted"), PS5, (400, 20), s))
     assert [(u, p["username"]) for u, p in session.posts] == [
         ("https://discord/pc", "PC Parts Bot"), ("https://discord/consoles", "Console Bot")]
+    assert session.posts[1][1]["embeds"][0]["footer"]["text"] == "Vinted"
+
+
+def test_vinted_alert_shows_fee_and_estimated_postage():
+    l = Listing("vinted", "1", "PS5", 318.70, 300, 3.0, "u", fee=15.70, postage_estimated=True)
+    deal = evaluate(l, PS5, (450, 20), Settings(**NO_FEES), {"ebay": 470})
+    fields = {f["name"]: f["value"] for f in build_message(deal, CATS["consoles"])["embeds"][0]["fields"]}
+    assert fields["You pay"] == "£318.70 (£300.00 + £15.70 buyer fee + ~£3.00 postage)"
+    assert fields["Usual on Vinted"].startswith("£450.00") and fields["Usual on eBay"] == "£470.00"
 
 
 def test_sample_watchlist_loads():
     settings, categories, items = load_watchlist("watchlist.yaml")
     assert set(categories) == {"pc", "consoles", "clothes"}
+    assert categories["consoles"].vinted_catalog_ids == (3025,)
     assert all(i.category in categories for i in items)
