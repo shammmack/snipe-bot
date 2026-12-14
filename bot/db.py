@@ -77,6 +77,9 @@ class Store:
                 "last_seen=excluded.last_seen, title=excluded.title, url=excluded.url",
                 (key, kind, category, item, product, condition, title, url, price, price, price, now, now))
 
+    def catalog_size(self) -> int:
+        return self.conn.execute("SELECT COUNT(*) FROM catalog").fetchone()[0]
+
     def catalog_rows(self) -> list[dict]:
         cur = self.conn.execute(
             "SELECT * FROM catalog ORDER BY category, item, kind, condition, count DESC, product")

@@ -20,6 +20,7 @@ from .db import Store
 from .deals import Deal
 from .ebay import EbayClient, EbaySource, build_queries
 from .models import Listing
+from .github import GitHubFile
 from .products import catalog_csv, load_products
 from .runner import Bot, plan_interval
 from .vinted import Feed, VintedClient, VintedSource
@@ -135,14 +136,31 @@ def main(argv=None) -> int:
         if not alerter.send_file(f"products-{day}.csv", data, message):
             raise RuntimeError("could not post the product list to Discord")
 
+    syncer = None
+    gh_token, gh_repo = os.environ.get("GITHUB_TOKEN", "").strip(), os.environ.get("GITHUB_REPO", "").strip()
+    if gh_token and gh_repo:
+        gh_file = GitHubFile(gh_token, gh_repo, os.environ.get("GITHUB_BRANCH", "product-list").strip(), "products.csv")
+
+        def syncer() -> None:
+            rows = store.catalog_rows()
+            saved = gh_file.write(catalog_csv(rows, products),
+                                  f"Product list: {len(rows)} rows "
+                                  f"({sum(1 for r in rows if r['kind'] == 'title')} unsorted)")
+            if saved:
+                log.info("Product list saved to GitHub: %s, branch %s (%d rows)", gh_repo, gh_file.branch, len(rows))
+    else:
+        log.info("Product list isn't saved to GitHub (set GITHUB_TOKEN and GITHUB_REPO to turn it on)")
+
     if args.command == "export":
         export()
+        if syncer:
+            syncer()
         return 0
 
     sources = build_sources(settings, categories, items, secrets, log)
     if not sources:
         raise SystemExit("Nothing to watch: add eBay keys or Vinted categories.")
-    bot = Bot(settings, items, store, sources, alerter, products=products, exporter=export)
+    bot = Bot(settings, items, store, sources, alerter, products=products, exporter=export, syncer=syncer)
     stop = threading.Event()
     signal.signal(signal.SIGTERM, lambda *_: stop.set())  # Railway sends this on redeploy
     signal.signal(signal.SIGINT, lambda *_: stop.set())

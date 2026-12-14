@@ -35,11 +35,12 @@ def plan_interval(settings: Settings, n_queries: int) -> tuple[int, float]:
 
 class Bot:
     def __init__(self, settings: Settings, items: list[Item], store: Store, sources: list, alerter, now=time.time,
-                 products=(), exporter=None):
+                 products=(), exporter=None, syncer=None):
         self.settings, self.items, self.store, self.sources, self.alerter, self.now = \
             settings, items, store, sources, alerter, now
         self.products = ProductMatcher(list(products))
         self.exporter = exporter  # called with no arguments when the weekly product list is due
+        self.syncer = syncer      # called with no arguments to save the product list to GitHub
         self.matcher = Matcher(items, settings.global_exclude)
         self._delay = {src.name: src.interval_s for src in sources}
 
@@ -161,6 +162,25 @@ class Bot:
             except Exception:
                 log.exception("Weekly product list failed; will retry next check")
 
+    def maybe_sync(self) -> None:
+        """Saves the product list to GitHub every github_sync_minutes if new products were added
+        (and at least once a day, so counts and prices stay fresh)."""
+        if not self.syncer:
+            return
+        now = self.now()
+        last = float(self.store.get_meta("last_sync") or 0)
+        if now - last < self.settings.github_sync_minutes * 60:
+            return
+        size = self.store.catalog_size()
+        if size == int(self.store.get_meta("last_sync_size") or -1) and now - last < 86400:
+            return
+        try:
+            self.syncer()
+            self.store.set_meta("last_sync_size", str(size))
+        except Exception:
+            log.exception("Saving the product list to GitHub failed; will retry")
+        self.store.set_meta("last_sync", str(now))
+
     def run_forever(self, stop: threading.Event) -> None:
         if self.store.get_meta("first_start") is None:
             self.store.set_meta("first_start", str(self.now()))
@@ -174,6 +194,7 @@ class Bot:
                 if time.monotonic() >= next_run[src.name]:
                     next_run[src.name] = time.monotonic() + self.tick(src)
                     self.maybe_export()
+                    self.maybe_sync()
             stop.wait(max(0.5, min(next_run.values()) - time.monotonic()))
         log.info("Stopped.")
 

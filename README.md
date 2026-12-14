@@ -33,6 +33,14 @@ clothes it keeps each distinct listing title as an "unsorted title", so they can
 products (e.g. "Ralph Lauren Harrington Jacket"). Two days after first starting, and then every 7 days, it
 sends this list as a CSV in a DM from the product list bot.
 
+**Saved to GitHub as it grows:** with `GITHUB_TOKEN` and `GITHUB_REPO` set, the bot saves the product
+list as `products.csv` on the `product-list` branch of the repo every 15 minutes when something new was
+added (and at least daily). It never writes to `main`, because every change there redeploys the bot.
+To make the token: GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained
+tokens** → Generate new token → Repository access: **Only select repositories** → snipe-bot →
+Permissions → **Contents: Read and write** → Generate. Put it in Railway as `GITHUB_TOKEN`, and set
+`GITHUB_REPO` to `owner/snipe-bot`.
+
 **Weekly routine:** download the CSV from the DM and send it to Claude. Claude adds products and sell
 price estimates to `products.yaml` and pushes them; Railway redeploys with the new prices.
 `python -m bot export` sends the list straight away.

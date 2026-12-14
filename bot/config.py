@@ -59,6 +59,7 @@ class Settings:
     history_days: int = 7
     detailed_categories: tuple[str, ...] = ("clothes",)  # record each listing title, to sort into products
     export_every_days: float = 7
+    github_sync_minutes: float = 15     # save the product list to GitHub this often, if anything new was added
     first_export_after_days: float = 2
     vinted_buy_postage: float = 3.0
     vinted_request_gap_s: float = 3.0
