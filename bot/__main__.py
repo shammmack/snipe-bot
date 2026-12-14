@@ -1,7 +1,7 @@
 """Usage:
   python -m bot              run the bot
   python -m bot check        show what's watched where, and request rates
-  python -m bot test-alert   send a sample message to every category's Discord channel
+  python -m bot test-alert   send a sample DM from every category's Discord bot
   python -m bot export       post the product list to Discord now (and save it as data/products.csv)
 """
 from __future__ import annotations
@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .alerts import Alerter, build_message
-from .config import Category, Item, Settings, load_secrets, load_watchlist, webhooks_from_env
+from .config import Category, Item, Settings, discord_from_env, load_secrets, load_watchlist
 from .db import Store
 from .deals import Deal
 from .ebay import EbayClient, EbaySource, build_queries
@@ -67,17 +67,17 @@ def main(argv=None) -> int:
 
     settings, categories, items = load_watchlist(args.watchlist)
     products = load_products(args.products, items)
-    webhooks = webhooks_from_env(categories)
+    dms, products_dm = discord_from_env(categories)
     secrets = load_secrets()
-    products_webhook = os.environ.get("DISCORD_WEBHOOK_PRODUCTS", "").strip()
 
     if args.command == "check":
         priced = sum(1 for p in products if p.sell_new or p.sell_used)
         print(f"{len(items)} items in {len(categories)} categories; {len(products)} products, {priced} with sell prices")
         for cat in categories.values():
             names = ", ".join(i.name for i in items if i.category == cat.key) or "(no items)"
-            hook = "webhook set" if cat.key in webhooks else f"no webhook: set {cat.webhook_env}"
-            print(f"  {cat.name} [{hook}]: {names}")
+            dm = "DMs you" if cat.key in dms else f"no bot yet: set DISCORD_USER_ID and {cat.token_env} or DISCORD_BOT_TOKEN"
+            print(f"  {cat.name} [{dm}]: {names}")
+        print(f"  Weekly product list [{'DMs you' if products_dm else 'no bot yet: set DISCORD_BOT_TOKEN_PRODUCTS or DISCORD_BOT_TOKEN'}]")
         queries = build_queries([i.query for i in items], settings.max_query_chars)
         interval, calls = plan_interval(settings, len(queries))
         print(f"\neBay ({'on' if secrets.ebay_client_id else 'off: no keys yet'}): {len(queries)} combined search(es), "
@@ -94,21 +94,24 @@ def main(argv=None) -> int:
             print("\nVinted (off)")
         return 0
 
-    alerter = Alerter(categories, webhooks)
+    alerter = Alerter(categories, dms, products_dm)
+    if not os.environ.get("DISCORD_USER_ID", "").strip():
+        log.warning("DISCORD_USER_ID isn't set, so no DMs will be sent; deals will only be logged")
     for cat in categories.values():
-        if cat.key not in webhooks:
-            log.warning("%s has no Discord webhook (set %s or DISCORD_WEBHOOK_URL); its deals will only be logged",
-                        cat.name, cat.webhook_env)
+        if os.environ.get("DISCORD_USER_ID") and cat.key not in dms:
+            log.warning("%s has no Discord bot (set %s or DISCORD_BOT_TOKEN); its deals will only be logged",
+                        cat.name, cat.token_env)
 
     if args.command == "test-alert":
         for cat in categories.values():
-            if cat.key not in webhooks:
+            if cat.key not in dms:
+                print(f"{cat.name}: no bot set up")
                 continue
             item = next((i for i in items if i.category == cat.key), Item("Example", "example", cat.key, ("example",)))
             listing = Listing("vinted", "0", f"TEST: {item.name}, this is a sample alert", 84.75, 75.0, 3.0,
                               "https://www.vinted.co.uk/", fee=6.75, postage_estimated=True)
             deal = Deal(listing, item, 120.0, 14, 29.4, 20.25, False, {"ebay": 135.0})
-            ok = alerter.post(webhooks[cat.key], build_message(deal, cat))
+            ok = alerter.discord.send(dms[cat.key], build_message(deal, cat))
             print(f"{cat.name}: {'sent' if ok else 'FAILED'}")
         return 0
 
@@ -123,12 +126,13 @@ def main(argv=None) -> int:
         day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         unsorted = sum(1 for r in rows if r["kind"] == "title")
         log.info("Product list: %d rows (%d unsorted titles) saved to %s", len(rows), unsorted, out)
-        if not products_webhook:
-            log.warning("Set DISCORD_WEBHOOK_PRODUCTS to get the weekly product list in Discord")
+        if not products_dm:
+            log.warning("Set DISCORD_USER_ID and DISCORD_BOT_TOKEN_PRODUCTS (or DISCORD_BOT_TOKEN) to get the "
+                        "weekly product list in your Discord DMs")
             return
         message = (f"Weekly product list ({day}): {len(rows)} rows, {unsorted} unsorted titles. "
                    "Send this file to Claude to get sell price estimates added.")
-        if not alerter.post_file(products_webhook, f"products-{day}.csv", data, message):
+        if not alerter.send_file(f"products-{day}.csv", data, message):
             raise RuntimeError("could not post the product list to Discord")
 
     if args.command == "export":

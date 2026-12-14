@@ -31,11 +31,11 @@ Edit `watchlist.yaml` to change items, categories and thresholds.
 The bot also keeps a **product list** of everything it has seen, in its database (never deleted). For
 clothes it keeps each distinct listing title as an "unsorted title", so they can be turned into specific
 products (e.g. "Ralph Lauren Harrington Jacket"). Two days after first starting, and then every 7 days, it
-posts this list as a CSV to the Discord channel in `DISCORD_WEBHOOK_PRODUCTS`.
+sends this list as a CSV in a DM from the product list bot.
 
-**Weekly routine:** download the CSV from Discord and send it to Claude. Claude adds products and sell
+**Weekly routine:** download the CSV from the DM and send it to Claude. Claude adds products and sell
 price estimates to `products.yaml` and pushes them; Railway redeploys with the new prices.
-`python -m bot export` posts the list straight away.
+`python -m bot export` sends the list straight away.
 
 ## 1. eBay API keys (free)
 1. Sign up at developer.ebay.com, then create a **Production** keyset.
@@ -43,11 +43,28 @@ price estimates to `products.yaml` and pushes them; Railway redeploys with the n
    user data, so choose the option to apply for an exemption.
 3. Copy the **App ID** to `EBAY_CLIENT_ID` and the **Cert ID** to `EBAY_CLIENT_SECRET`.
 
-## 2. Discord webhooks (one per category)
-In each channel: Edit Channel → Integrations → Webhooks → New Webhook → Copy URL.
-Category `pc` uses `DISCORD_WEBHOOK_PC`, `consoles` uses `DISCORD_WEBHOOK_CONSOLES`, and so on.
-`DISCORD_WEBHOOK_URL` is the fallback for any category without its own.
-Make one more channel (e.g. #product-list) for the weekly product list: `DISCORD_WEBHOOK_PRODUCTS`.
+## 2. Discord bots (they DM you)
+Each category can have its own bot, so deals arrive in separate DM chats (PC Parts Bot, Console Bot,
+Clothes Bot, plus one for the weekly product list). Or make one bot and use it for everything.
+
+For each bot:
+1. Go to discord.com/developers/applications, click **New Application**, and name it (e.g. "PC Parts Bot").
+2. Open **Bot**, click **Reset Token**, and copy the token. Keep it secret: it controls the bot.
+3. Open **OAuth2 → URL Generator**, tick **bot**, open the link at the bottom, and add the bot to a server
+   you're in (a private server of your own is fine). A bot can only DM people it shares a server with.
+
+Then:
+- Your user ID: in Discord, **Settings → Advanced → Developer Mode** on, then right-click your name →
+  **Copy User ID**.
+- In that server's **Privacy Settings**, keep **Direct Messages** allowed.
+
+Railway variables:
+- `DISCORD_USER_ID`: your user ID
+- `DISCORD_BOT_TOKEN_PC`, `DISCORD_BOT_TOKEN_CONSOLES`, `DISCORD_BOT_TOKEN_CLOTHES`,
+  `DISCORD_BOT_TOKEN_PRODUCTS`: one token per bot
+- or just `DISCORD_BOT_TOKEN` to use one bot for everything (it also fills in any category left blank)
+
+Check it works with `python -m bot test-alert` (Railway: the service's shell), which sends a sample DM from each bot.
 
 ## 3. Railway
 1. Push this folder to a GitHub repo, then on Railway: New Project → Deploy from GitHub repo.

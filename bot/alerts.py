@@ -1,8 +1,11 @@
-"""Posts deals to Discord: each category goes to its own webhook, under its own bot name."""
+"""Sends deals to you as Discord DMs. Each category can have its own Discord bot (its own DM chat),
+or all categories can share one bot."""
 from __future__ import annotations
 
+import json
 import logging
 import time
+from dataclasses import dataclass
 
 import requests
 
@@ -50,52 +53,87 @@ def build_message(deal: Deal, category: Category) -> dict:
         embed["description"] = "⚠️ Unusually cheap: check photos, seller feedback and description before buying."
     if l.image:
         embed["thumbnail"] = {"url": l.image}
-    return {"username": category.name, "embeds": [embed]}
+    return {"embeds": [embed]}
+
+
+API = "https://discord.com/api/v10"
+
+
+@dataclass(frozen=True)
+class DM:
+    """Who sends (a bot's token) and who receives (your Discord user id)."""
+    token: str
+    user_id: str
+
+
+class Discord:
+    """The few Discord API calls needed to DM someone as a bot."""
+
+    def __init__(self, session=None, sleep=time.sleep):
+        self.session = session or requests.Session()
+        self.sleep = sleep
+        self._channels: dict[DM, str] = {}
+
+    def _request(self, dm: DM, path: str, **kwargs):
+        headers = {"Authorization": f"Bot {dm.token}"}
+        for _ in range(3):
+            try:
+                r = self.session.post(f"{API}{path}", headers=headers, timeout=60, **kwargs)
+            except requests.RequestException as e:
+                log.warning("Discord request failed: %s", e)
+                return None
+            if r.status_code == 429:  # rate limited: wait as told, then retry
+                try:
+                    wait = float(r.json().get("retry_after", 1))
+                except ValueError:
+                    wait = 1.0
+                self.sleep(min(wait, 10))
+                continue
+            if r.status_code == 401:
+                log.warning("Discord says the bot token is wrong (check the DISCORD_BOT_TOKEN variables)")
+            elif r.status_code == 403 or (r.status_code == 400 and "50007" in r.text):
+                log.warning("Discord won't let the bot DM you: the bot must be in a server you're in, "
+                            "and that server must allow DMs from members (%s)", r.text[:150])
+            elif r.status_code >= 400:
+                log.warning("Discord rejected the request (%s): %s", r.status_code, r.text[:200])
+            return r
+        return None
+
+    def channel(self, dm: DM) -> str | None:
+        if dm not in self._channels:
+            r = self._request(dm, "/users/@me/channels", json={"recipient_id": dm.user_id})
+            if r is None or r.status_code >= 400:
+                return None
+            self._channels[dm] = r.json()["id"]
+        return self._channels[dm]
+
+    def send(self, dm: DM, payload: dict, file: tuple[str, bytes] | None = None) -> bool:
+        channel = self.channel(dm)
+        if channel is None:
+            return False
+        if file:
+            r = self._request(dm, f"/channels/{channel}/messages", data={"payload_json": json.dumps(payload)},
+                              files={"files[0]": file})
+        else:
+            r = self._request(dm, f"/channels/{channel}/messages", json=payload)
+        return r is not None and r.status_code < 400
 
 
 class Alerter:
-    def __init__(self, categories: dict[str, Category], webhooks: dict[str, str], session=None):
-        self.categories, self.webhooks = categories, webhooks
-        self.session = session or requests.Session()
+    def __init__(self, categories: dict[str, Category], dms: dict[str, DM], products_dm: DM | None = None,
+                 discord: Discord | None = None):
+        self.categories, self.dms, self.products_dm = categories, dms, products_dm
+        self.discord = discord or Discord()
 
     def send(self, deal: Deal) -> None:
         category = self.categories[deal.item.category]
         log.info("[%s] %s DEAL £%.2f (usual £%.2f, ~£%.2f profit): %s %s", category.name, site_name(deal.listing.source),
                  deal.listing.price, deal.median, deal.est_profit, deal.listing.title, deal.listing.url)
-        url = self.webhooks.get(category.key)
-        if url:
-            self.post(url, build_message(deal, category))
+        dm = self.dms.get(category.key)
+        if dm:
+            self.discord.send(dm, build_message(deal, category))
 
-    def post_file(self, url: str, filename: str, data: bytes, message: str, username: str = "Product List") -> bool:
-        """Posts a file (e.g. the weekly product list) to a Discord webhook."""
-        import json as _json
-        try:
-            r = self.session.post(url, data={"payload_json": _json.dumps({"username": username, "content": message})},
-                                  files={"files[0]": (filename, data)}, timeout=60)
-        except requests.RequestException as e:
-            log.warning("Discord file upload failed: %s", e)
+    def send_file(self, filename: str, data: bytes, message: str) -> bool:
+        if not self.products_dm:
             return False
-        if r.status_code >= 400:
-            log.warning("Discord rejected the file (%s): %s", r.status_code, r.text[:200])
-            return False
-        return True
-
-    def post(self, url: str, payload: dict) -> bool:
-        for _ in range(3):
-            try:
-                r = self.session.post(url, json=payload, timeout=15)
-            except requests.RequestException as e:
-                log.warning("Discord post failed: %s", e)
-                return False
-            if r.status_code == 429:  # Discord rate limit: wait as told, then retry
-                try:
-                    wait = float(r.json().get("retry_after", 1))
-                except ValueError:
-                    wait = 1.0
-                time.sleep(min(wait, 10))
-                continue
-            if r.status_code >= 400:
-                log.warning("Discord rejected the message (%s): %s", r.status_code, r.text[:200])
-                return False
-            return True
-        return False
+        return self.discord.send(self.products_dm, {"content": message}, (filename, data))

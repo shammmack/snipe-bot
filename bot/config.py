@@ -14,7 +14,7 @@ class Category:
     key: str
     name: str          # name the Discord bot posts as, e.g. "Clothes Bot"
     color: int         # embed colour
-    webhook_env: str   # env var holding this category's Discord webhook URL
+    token_env: str     # env var holding the token of this category's Discord bot
     vinted_catalog_ids: tuple[int, ...] = ()  # Vinted categories to watch for this category's items
     vinted_search: str | None = None          # optional words to narrow the Vinted category search
 
@@ -100,7 +100,7 @@ def load_watchlist(path: str | Path) -> tuple[Settings, dict[str, Category], lis
             key=key,
             name=str(entry.get("name") or f"{key.title()} Bot"),
             color=_color(entry.get("color")),
-            webhook_env=f"DISCORD_WEBHOOK_{key.upper()}",
+            token_env=f"DISCORD_BOT_TOKEN_{key.upper()}",
             vinted_catalog_ids=tuple(int(c) for c in (entry.get("vinted_catalog_ids") or ())),
             vinted_search=(str(entry["vinted_search"]).strip() or None) if entry.get("vinted_search") else None,
         )
@@ -166,15 +166,22 @@ def _make_item(entry, defaults: dict, names: set, categories: dict, where: str) 
     )
 
 
-def webhooks_from_env(categories: dict[str, Category]) -> dict[str, str]:
-    """Maps category key -> webhook URL. DISCORD_WEBHOOK_URL is the fallback for any category without its own."""
-    fallback = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
-    out = {}
+def discord_from_env(categories: dict[str, Category]):
+    """Returns ({category key: DM}, DM for the weekly product list or None).
+    DISCORD_USER_ID is who gets the DMs. Each category uses DISCORD_BOT_TOKEN_<CATEGORY>, or DISCORD_BOT_TOKEN
+    if it has no bot of its own; the product list uses DISCORD_BOT_TOKEN_PRODUCTS, or DISCORD_BOT_TOKEN."""
+    from .alerts import DM
+    user = os.environ.get("DISCORD_USER_ID", "").strip()
+    if not user:
+        return {}, None
+    fallback = os.environ.get("DISCORD_BOT_TOKEN", "").strip()
+    dms = {}
     for key, cat in categories.items():
-        url = os.environ.get(cat.webhook_env, "").strip() or fallback
-        if url:
-            out[key] = url
-    return out
+        token = os.environ.get(cat.token_env, "").strip() or fallback
+        if token:
+            dms[key] = DM(token, user)
+    products_token = os.environ.get("DISCORD_BOT_TOKEN_PRODUCTS", "").strip() or fallback
+    return dms, (DM(products_token, user) if products_token else None)
 
 
 def load_secrets() -> Secrets:

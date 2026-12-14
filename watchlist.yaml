@@ -1,8 +1,9 @@
 # Everything the bot watches. Edit this, then push: Railway redeploys by itself.
 #
-# Each category posts to its own Discord channel under its own bot name.
-# The webhook URL for category "pc" goes in the Railway variable DISCORD_WEBHOOK_PC,
-# for "consoles" in DISCORD_WEBHOOK_CONSOLES, and so on.
+# Each category's deals come as Discord DMs from its own bot. The bot's token for category "pc"
+# goes in the Railway variable DISCORD_BOT_TOKEN_PC, for "consoles" in DISCORD_BOT_TOKEN_CONSOLES,
+# and so on (or DISCORD_BOT_TOKEN for one bot doing everything). `name` is only used in the logs:
+# the name shown in Discord is the bot's own name, set on the Discord developer site.
 #
 # vinted_catalog_ids: the Vinted categories to watch (the number in a Vinted category link,
 #   e.g. vinted.co.uk/catalog/3602-graphics-cards is 3602). Each check loads the newest

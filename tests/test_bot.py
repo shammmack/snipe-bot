@@ -219,27 +219,67 @@ def test_rate_limit_slows_only_that_site():
 # ---------- Discord ----------
 
 class FakeResponse:
-    status_code = 204
+    def __init__(self, status, body=None):
+        self.status_code, self._body = status, body or {}
+        self.text = json.dumps(self._body)
+
+    def json(self):
+        return self._body
 
 
-class FakeSession:
-    def __init__(self):
-        self.posts = []
+class FakeDiscordSession:
+    """Pretends to be Discord: opening a DM channel returns an id per bot+user; messages succeed."""
+    def __init__(self, responses=None):
+        self.calls, self.responses = [], list(responses or [])
 
-    def post(self, url, json, timeout):
-        self.posts.append((url, json))
-        return FakeResponse()
+    def post(self, url, headers, timeout, json=None, data=None, files=None):
+        self.calls.append((url.replace("https://discord.com/api/v10", ""), headers["Authorization"], json, data, files))
+        if self.responses:
+            return self.responses.pop(0)
+        if url.endswith("/users/@me/channels"):
+            return FakeResponse(200, {"id": f"dm-{headers['Authorization'][-2:]}-{json['recipient_id']}"})
+        return FakeResponse(200, {"id": "msg"})
 
 
-def test_alerts_go_to_each_categorys_webhook_with_its_bot_name():
-    session = FakeSession()
-    alerter = Alerter(CATS, {"pc": "https://discord/pc", "consoles": "https://discord/consoles"}, session)
+def test_each_category_dms_you_from_its_own_bot():
+    from bot.alerts import DM, Discord
+    session = FakeDiscordSession()
+    dms = {"pc": DM("token-pc", "123"), "consoles": DM("token-co", "123")}
+    alerter = Alerter(CATS, dms, discord=Discord(session))
     s = Settings(**NO_FEES)
     alerter.send(evaluate(listing(1, "RTX 3060", 140), GPU, (200, 20), s))
-    alerter.send(evaluate(listing(2, "PS5 disc", 280, "vinted"), PS5, (400, 20), s))
-    assert [(u, p["username"]) for u, p in session.posts] == [
-        ("https://discord/pc", "PC Parts Bot"), ("https://discord/consoles", "Console Bot")]
-    assert session.posts[1][1]["embeds"][0]["footer"]["text"] == "Vinted"
+    alerter.send(evaluate(listing(2, "RTX 3060", 150), GPU, (200, 20), s))
+    alerter.send(evaluate(listing(3, "PS5 disc", 280, "vinted"), PS5, (400, 20), s))
+    assert [(path, auth) for path, auth, *_ in session.calls] == [
+        ("/users/@me/channels", "Bot token-pc"),          # open the DM once per bot...
+        ("/channels/dm-pc-123/messages", "Bot token-pc"),
+        ("/channels/dm-pc-123/messages", "Bot token-pc"),  # ...then reuse it
+        ("/users/@me/channels", "Bot token-co"),
+        ("/channels/dm-co-123/messages", "Bot token-co"),
+    ]
+    assert session.calls[0][2] == {"recipient_id": "123"}
+    assert session.calls[4][2]["embeds"][0]["footer"]["text"] == "Vinted"
+
+
+def test_weekly_file_is_sent_as_an_attachment():
+    from bot.alerts import DM, Discord
+    session = FakeDiscordSession()
+    alerter = Alerter(CATS, {}, DM("token-pl", "123"), discord=Discord(session))
+    assert alerter.send_file("products.csv", b"a,b\n", "Weekly product list")
+    path, _, _, data, files = session.calls[1]
+    assert path == "/channels/dm-pl-123/messages"
+    assert json.loads(data["payload_json"]) == {"content": "Weekly product list"}
+    assert files == {"files[0]": ("products.csv", b"a,b\n")}
+
+
+def test_discord_rate_limit_waits_and_retries_and_setup_errors_dont_crash():
+    from bot.alerts import DM, Discord
+    waits = []
+    session = FakeDiscordSession([FakeResponse(200, {"id": "c1"}), FakeResponse(429, {"retry_after": 2.5})])
+    assert Discord(session, sleep=waits.append).send(DM("t", "1"), {"content": "hi"})
+    assert waits == [2.5] and len(session.calls) == 3
+    blocked = FakeDiscordSession([FakeResponse(403, {"code": 50007, "message": "Cannot send messages to this user"})])
+    assert not Discord(blocked).send(DM("t", "1"), {"content": "hi"})
 
 
 def test_vinted_alert_shows_fee_and_estimated_postage():
