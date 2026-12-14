@@ -18,10 +18,20 @@ class Listing:
     fee: float = 0.0       # buyer fee (e.g. Vinted buyer protection)
     postage_estimated: bool = False
     category: str | None = None  # set when the site feed belongs to one category: only its items can match
+    condition_group: str = "used"  # "new", "used" or "faulty" (faulty listings are ignored)
 
     @property
     def match_text(self) -> str:
         return f"{self.brand} {self.title}" if self.brand else self.title
+
+
+NEW, USED, FAULTY = "new", "used", "faulty"
+CONDITIONS = (NEW, USED)
+
+
+def price_key(item_name: str, condition_group: str) -> str:
+    """New and used items have separate usual prices: 'RTX 3060 (used)'."""
+    return f"{item_name} ({condition_group})"
 
 
 class SourceError(Exception):

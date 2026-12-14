@@ -14,7 +14,7 @@ from .config import Item, Settings
 from .db import Store
 from .deals import Deal, evaluate, in_bounds
 from .matcher import Matcher
-from .models import RateLimited
+from .models import CONDITIONS, FAULTY, RateLimited, price_key
 from .stats import robust_median
 
 log = logging.getLogger(__name__)
@@ -51,13 +51,21 @@ class Bot:
         self._record(source, listings, now)
         # usual price = every matching listing seen in the last history_days (baseline pulls + scans)
         prices = self.store.history_prices(source.name, now - s.history_days * 86400)
+        ready = waiting = 0
         for item in self.items:
-            median, n = robust_median(prices.get(item.name, []))
-            if median is None:
-                log.warning("[%s] baseline: no usable listings for %s", source.name, item.name)
-                continue
-            self.store.set_baseline(source.name, item.name, median, n, now)
-            log.info("[%s] baseline: %-22s usual £%.2f from %d listings", source.name, item.name, median, n)
+            for cond in CONDITIONS:
+                key = price_key(item.name, cond)
+                median, n = robust_median(prices.get(key, []))
+                if median is None:
+                    continue
+                self.store.set_baseline(source.name, key, median, n, now)
+                if n >= s.min_samples:
+                    ready += 1
+                    log.info("[%s] usual price: %-34s £%.2f from %d listings", source.name, key, median, n)
+                else:
+                    waiting += 1
+        log.info("[%s] %d price tags ready, %d still collecting listings (need %d each)",
+                 source.name, ready, waiting, s.min_samples)
         self.store.mark_seen(source.name, [l.id for l in listings], now)  # old listings shouldn't alert later
         self.store.prune_seen(now - 7 * 86400)
         self.store.prune_history(now - max(30, s.history_days) * 86400)
@@ -66,9 +74,11 @@ class Bot:
     def _record(self, source, listings, now: float) -> None:
         rows = []
         for listing in listings:
+            if listing.condition_group == FAULTY:
+                continue
             item = self.matcher.match_listing(listing)
             if item and in_bounds(listing.price, item):
-                rows.append((listing.id, item.name, listing.price))
+                rows.append((listing.id, price_key(item.name, listing.condition_group), listing.price))
         self.store.add_history(source.name, rows, now)
 
     def run_scan(self, source) -> list[Deal]:
@@ -81,12 +91,12 @@ class Bot:
             return []
         deals = []
         for listing in listings:
-            if listing.id not in new_ids:
+            if listing.id not in new_ids or listing.condition_group == FAULTY:
                 continue
             item = self.matcher.match_listing(listing)
             if not item:
                 continue
-            baselines = self.store.get_baselines(item.name)
+            baselines = self.store.get_baselines(price_key(item.name, listing.condition_group))
             elsewhere = {src: med for src, (med, n) in baselines.items()
                          if src != source.name and n >= self.settings.min_samples}
             deal = evaluate(listing, item, baselines.get(source.name), self.settings, elsewhere)

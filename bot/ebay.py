@@ -8,7 +8,7 @@ from datetime import datetime
 
 import requests
 
-from .models import Listing, RateLimited, SourceError
+from .models import FAULTY, NEW, USED, Listing, RateLimited, SourceError
 
 log = logging.getLogger(__name__)
 
@@ -41,6 +41,21 @@ def build_queries(queries: list[str], max_chars: int) -> list[str]:
     return groups
 
 
+def condition_group(condition_id, label: str | None) -> str:
+    """eBay condition ids: 1000 New, 1500 New other, 1750 New with defects, 2000-2750 Refurbished,
+    3000-6000 Used, 7000 For parts or not working."""
+    try:
+        cid = int(condition_id)
+    except (TypeError, ValueError):
+        cid = None
+    text = (label or "").lower()
+    if cid == 7000 or "for parts" in text or "not working" in text:
+        return FAULTY
+    if cid in (1000, 1500) or (cid is None and text.startswith("new") and "defect" not in text):
+        return NEW
+    return USED
+
+
 def parse_listing(summary: dict, currency: str) -> Listing | None:
     price = summary.get("price") or {}
     if price.get("currency") != currency or "itemId" not in summary:
@@ -67,6 +82,7 @@ def parse_listing(summary: dict, currency: str) -> Listing | None:
         url=summary.get("itemWebUrl", ""),
         image=(summary.get("image") or {}).get("imageUrl"),
         condition=summary.get("condition"),
+        condition_group=condition_group(summary.get("conditionId"), summary.get("condition")),
     )
 
 

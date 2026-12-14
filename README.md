@@ -17,6 +17,10 @@ If Vinted changes its site, the log says "Vinted page layout changed" and that p
   if it's at least `discount_pct` under the usual price and the estimated profit is at least `min_profit`,
   it's posted to that item's category channel.
 
+Every item has two usual prices, one for **new** and one for **used** listings, and each listing is
+compared with the one for its condition. **Faulty** listings (eBay "For parts or not working", or titles
+with words like faulty / damaged / not working) are ignored completely.
+
 Edit `watchlist.yaml` to change items, categories and thresholds.
 
 ## 1. eBay API keys (free)

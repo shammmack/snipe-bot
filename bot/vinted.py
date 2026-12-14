@@ -14,7 +14,7 @@ from dataclasses import dataclass
 
 import requests
 
-from .models import Listing, RateLimited, SourceError
+from .models import FAULTY, NEW, USED, Listing, RateLimited, SourceError
 
 log = logging.getLogger(__name__)
 
@@ -46,6 +46,16 @@ class Feed:
         if page > 1:
             params.append(("page", str(page)))
         return params
+
+
+def condition_group(label: str | None) -> str:
+    """Vinted conditions: New with tags / New without tags / Very good / Good / Satisfactory."""
+    text = (label or "").lower()
+    if text.startswith("new"):
+        return NEW
+    if any(w in text for w in ("not fully functional", "for parts", "faulty", "damaged")):
+        return FAULTY
+    return USED
 
 
 def _money(obj) -> float | None:
@@ -85,6 +95,7 @@ def parse_catalog_page(html: str, domain: str, buy_postage: float, category: str
             image=p.get("thumbnailUrl"),
             brand=box.get("firstLine") or None,
             condition=box.get("secondLine") or None,
+            condition_group=condition_group(box.get("secondLine")),
             category=category,
         ))
     return out

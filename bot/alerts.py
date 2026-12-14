@@ -33,13 +33,13 @@ def build_message(deal: Deal, category: Category) -> dict:
     site = site_name(l.source)
     fields = [
         {"name": "You pay", "value": price_breakdown(l), "inline": True},
-        {"name": f"Usual on {site}", "value": f"£{deal.median:.2f} ({deal.samples} listings)", "inline": True},
+        {"name": f"Usual {l.condition_group} on {site}", "value": f"£{deal.median:.2f} ({deal.samples} listings)", "inline": True},
         {"name": "Est. profit", "value": f"£{deal.est_profit:.2f} ({deal.discount_pct:.0f}% under)", "inline": True},
         {"name": "Item", "value": deal.item.name, "inline": True},
     ]
     for other, median in deal.elsewhere.items():
-        fields.append({"name": f"Usual on {site_name(other)}", "value": f"£{median:.2f}", "inline": True})
-    details = " · ".join(x for x in (l.brand, l.condition) if x)
+        fields.append({"name": f"Usual {l.condition_group} on {site_name(other)}", "value": f"£{median:.2f}", "inline": True})
+    details = " · ".join(x for x in (l.brand, l.condition or l.condition_group.title()) if x)
     if details:
         fields.append({"name": "Details", "value": details, "inline": True})
     embed = {"title": l.title[:256], "url": l.url, "color": category.color, "fields": fields,

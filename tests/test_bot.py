@@ -5,12 +5,12 @@ from bot.alerts import Alerter, build_message
 from bot.config import Category, Item, Settings, load_watchlist
 from bot.db import Store
 from bot.deals import evaluate
-from bot.ebay import build_queries, parse_listing
+from bot.ebay import build_queries, condition_group as ebay_condition, parse_listing
 from bot.matcher import Matcher, normalize
 from bot.models import Listing, RateLimited
 from bot.runner import Bot, plan_interval
 from bot.stats import robust_median
-from bot.vinted import Feed, VintedError, VintedSource, parse_catalog_page
+from bot.vinted import Feed, VintedError, VintedSource, condition_group as vinted_condition, parse_catalog_page
 
 CATS = {"pc": Category("pc", "PC Parts Bot", 1, "DISCORD_WEBHOOK_PC"),
         "consoles": Category("consoles", "Console Bot", 2, "DISCORD_WEBHOOK_CONSOLES")}
@@ -173,7 +173,7 @@ def test_full_flow_baseline_then_alerts_by_category():
     assert bot.baseline_due(ebay)
     bot.run_baseline(ebay)
     assert not bot.baseline_due(ebay)
-    assert bot.store.get_baseline("ebay", "RTX 3060")[1] == 10
+    assert bot.store.get_baseline("ebay", "RTX 3060 (used)")[1] == 10
 
     ebay.newest = ebay.recent[:3] + [listing(500, "RTX 3060 bargain", 130), listing(501, "PS5 disc", 280),
                                      listing(502, "RTX 3060 normal", 205)]
@@ -247,7 +247,7 @@ def test_vinted_alert_shows_fee_and_estimated_postage():
     deal = evaluate(l, PS5, (450, 20), Settings(**NO_FEES), {"ebay": 470})
     fields = {f["name"]: f["value"] for f in build_message(deal, CATS["consoles"])["embeds"][0]["fields"]}
     assert fields["You pay"] == "£318.70 (£300.00 + £15.70 buyer fee + ~£3.00 postage)"
-    assert fields["Usual on Vinted"].startswith("£450.00") and fields["Usual on eBay"] == "£470.00"
+    assert fields["Usual used on Vinted"].startswith("£450.00") and fields["Usual used on eBay"] == "£470.00"
 
 
 def test_sample_watchlist_loads():
@@ -263,16 +263,16 @@ def test_usual_price_builds_up_from_scans_over_days():
     bot = make_bot(src, now=lambda: clock[0])
     src.recent = [listing(i, "RTX 3060", 200) for i in range(3)]     # day 1 pull: too few listings
     bot.run_baseline(src)
-    assert bot.store.get_baseline("vinted", "RTX 3060") == (200, 3)
+    assert bot.store.get_baseline("vinted", "RTX 3060 (used)") == (200, 3)
     src.newest = [listing(100 + i, "RTX 3060", 210) for i in range(4)]  # scans spot 4 more
     bot.run_scan(src)
     clock[0] += 86400
     src.recent = []
     bot.run_baseline(src)                                            # day 2: history counts
-    assert bot.store.get_baseline("vinted", "RTX 3060")[1] == 7
+    assert bot.store.get_baseline("vinted", "RTX 3060 (used)")[1] == 7
     clock[0] += 8 * 86400
     bot.run_baseline(src)                                            # older than history_days: dropped
-    assert bot.store.get_baseline("vinted", "RTX 3060") == (210, 7)  # no fresh data: keeps the last one
+    assert bot.store.get_baseline("vinted", "RTX 3060 (used)") == (210, 7)  # no fresh data: keeps the last one
 
 
 def test_cheap_items_skipped_by_min_usual_price():
@@ -296,3 +296,35 @@ def test_vinted_loads_more_pages_only_when_a_whole_page_is_new():
     pages[((1,), 1)] = [listing(i, "x", 1, "vinted") for i in range(205, 215)]   # half new
     src.scan()
     assert client.calls[3:] == [((1,), 1)]
+
+
+
+def test_condition_groups_from_each_site():
+    assert [vinted_condition(c) for c in ("New with tags", "New without tags", "Very good", "Good", "Satisfactory")] \
+        == ["new", "new", "used", "used", "used"]
+    assert ebay_condition(1000, "New") == "new"
+    assert ebay_condition(1500, "Opened – never used") == "new"
+    assert ebay_condition(3000, "Used") == "used"
+    assert ebay_condition(2500, "Refurbished") == "used"
+    assert ebay_condition(7000, "For parts or not working") == "faulty"
+    assert ebay_condition(None, "For parts or not working") == "faulty"
+
+
+def cond_listing(i, price, cond, source="vinted"):
+    return Listing(source, str(i), "RTX 3060", price, price, 0, "u", condition_group=cond)
+
+
+def test_new_and_used_have_separate_usual_prices_and_faulty_is_ignored():
+    src = FakeSource("vinted")
+    bot = make_bot(src)
+    src.recent = [cond_listing(i, 300, "new") for i in range(6)] + \
+                 [cond_listing(100 + i, 200, "used") for i in range(6)] + \
+                 [cond_listing(200 + i, 50, "faulty") for i in range(6)]
+    bot.run_baseline(src)
+    assert bot.store.get_baseline("vinted", "RTX 3060 (new)") == (300, 6)
+    assert bot.store.get_baseline("vinted", "RTX 3060 (used)") == (200, 6)
+    src.newest = [cond_listing(900, 210, "new"),     # new at 210: 30% under new price -> deal
+                  cond_listing(901, 190, "used"),    # used at 190: barely under used price -> no deal
+                  cond_listing(902, 60, "faulty")]   # faulty: never alerts
+    deals = bot.run_scan(src)
+    assert [(d.listing.id, d.median) for d in deals] == [("900", 300)]
