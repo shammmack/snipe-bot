@@ -36,6 +36,7 @@ class Feed:
     """One Vinted search page to watch: newest listings in these categories (optionally narrowed by search words)."""
     catalog_ids: tuple[int, ...]
     search_text: str | None = None
+    category: str | None = None  # the watchlist category this feed is for
 
     def params(self, page: int = 1) -> list[tuple[str, str]]:
         params = [("catalog[]", str(c)) for c in self.catalog_ids]
@@ -54,7 +55,7 @@ def _money(obj) -> float | None:
         return None
 
 
-def parse_catalog_page(html: str, domain: str, buy_postage: float) -> list[Listing]:
+def parse_catalog_page(html: str, domain: str, buy_postage: float, category: str | None = None) -> list[Listing]:
     flight = "".join(json.loads(c) for c in _CHUNK.findall(html))
     start = flight.find(_ITEMS_MARKER)
     if start < 0:
@@ -84,6 +85,7 @@ def parse_catalog_page(html: str, domain: str, buy_postage: float) -> list[Listi
             image=p.get("thumbnailUrl"),
             brand=box.get("firstLine") or None,
             condition=box.get("secondLine") or None,
+            category=category,
         ))
     return out
 
@@ -103,7 +105,7 @@ class VintedClient:
             raise RateLimited("Vinted", float(retry) if retry and retry.isdigit() else None)
         if r.status_code >= 400:
             raise VintedError(f"Vinted returned {r.status_code}")
-        return parse_catalog_page(r.text, self.domain, self.buy_postage)
+        return parse_catalog_page(r.text, self.domain, self.buy_postage, feed.category)
 
 
 class VintedSource:
@@ -111,26 +113,55 @@ class VintedSource:
     name = "vinted"
 
     def __init__(self, client: VintedClient, feeds: list[Feed], interval_s: int, baseline_pages: int,
-                 gap_s: float = 3.0, sleep=time.sleep):
+                 gap_s: float = 3.0, sleep=time.sleep, max_pages_per_check: int = 3):
         self.client, self.feeds, self.interval_s = client, feeds, interval_s
         self.baseline_pages, self.gap_s, self.sleep = baseline_pages, gap_s, sleep
+        self.max_pages_per_check = max_pages_per_check
+        self._newest: dict[Feed, int] = {}  # highest listing id seen per feed
+        self._loads = 0
+
+    def _load(self, feed: Feed, page: int) -> list[Listing]:
+        if self._loads:
+            self.sleep(self.gap_s)
+        self._loads += 1
+        return self.client.catalog(feed, page)
+
+    @staticmethod
+    def _top_id(listings) -> int:
+        return max((int(l.id) for l in listings if l.id.isdigit()), default=0)
+
+    def scan(self) -> list[Listing]:
+        """Page 1 of each feed. If (nearly) every listing on a page is newer than anything seen last time,
+        listings may have been missed, so the next page is loaded too (up to max_pages_per_check)."""
+        out: list[Listing] = []
+        for feed in self.feeds:
+            last_top = self._newest.get(feed)
+            got: list[Listing] = []
+            for page in range(1, self.max_pages_per_check + 1):
+                listings = self._load(feed, page)
+                got.extend(listings)
+                if not listings or last_top is None:
+                    break
+                newer = sum(1 for l in listings if l.id.isdigit() and int(l.id) > last_top)
+                if newer < 0.9 * len(listings):
+                    break
+                if page == self.max_pages_per_check:
+                    log.warning("[vinted] more new listings than %d pages per check for %s; "
+                                "some may be missed (check more often or split the category)",
+                                self.max_pages_per_check, feed.catalog_ids)
+            self._newest[feed] = max(self._newest.get(feed, 0), self._top_id(got))
+            out.extend(got)
+        return out
 
     def _pages(self, pages: int) -> list[Listing]:
         out: list[Listing] = []
-        first = True
         for feed in self.feeds:
             for page in range(1, pages + 1):
-                if not first:
-                    self.sleep(self.gap_s)
-                first = False
-                listings = self.client.catalog(feed, page)
+                listings = self._load(feed, page)
                 out.extend(listings)
                 if not listings:
                     break
         return out
-
-    def scan(self) -> list[Listing]:
-        return self._pages(1)
 
     def baseline(self, since) -> list[Listing]:
         # Vinted search results carry no listing date, so the baseline is the newest N pages per feed.

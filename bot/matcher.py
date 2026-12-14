@@ -27,12 +27,17 @@ class Matcher:
             for item in items
         ]
 
-    def match(self, title: str) -> Item | None:
+    def match_listing(self, listing) -> Item | None:
+        return self.match(listing.match_text, listing.category)
+
+    def match(self, title: str, category: str | None = None) -> Item | None:
         padded = f" {normalize(title)} "
         if any(f" {g} " in padded for g in self._global):
             return None
         best, best_score = None, -1
         for item, must, exclude in self._items:
+            if category and item.category != category:
+                continue
             if not must or not all(any(f" {a} " in padded for a in alts) for alts in must):
                 continue
             if any(f" {x} " in padded for x in exclude):

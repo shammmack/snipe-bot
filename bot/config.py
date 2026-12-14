@@ -28,6 +28,9 @@ class Item:
     exclude: tuple[str, ...] = ()  # none of these may appear in the title
     min_price: float = 0.0
     max_price: float | None = None
+    min_usual_price: float = 0.0        # ignore items whose usual price is below this
+    discount_pct: float | None = None   # overrides settings.discount_pct
+    min_profit: float | None = None     # overrides settings.min_profit
 
 
 @dataclass
@@ -51,7 +54,9 @@ class Settings:
     vinted_enabled: bool = True
     vinted_domain: str = "www.vinted.co.uk"
     vinted_interval_s: int = 60
-    vinted_baseline_pages: int = 5
+    vinted_baseline_pages: int = 30
+    vinted_max_pages_per_check: int = 3
+    history_days: int = 7
     vinted_buy_postage: float = 3.0
     vinted_request_gap_s: float = 3.0
 
@@ -98,29 +103,62 @@ def load_watchlist(path: str | Path) -> tuple[Settings, dict[str, Category], lis
     items: list[Item] = []
     names: set[str] = set()
     for i, entry in enumerate(data.get("items") or [], start=1):
-        query = str(entry.get("query", "")).strip()
-        if not query:
-            raise ValueError(f"Item #{i} has no query")
-        name = str(entry.get("name") or query)
-        if name in names:
-            raise ValueError(f"Duplicate item name: {name}")
-        names.add(name)
-        category = str(entry.get("category") or "").strip().lower()
-        if category not in categories:
-            raise ValueError(f"Item '{name}' has unknown category '{category}'")
-        max_price = entry.get("max_price")
-        items.append(Item(
-            name=name,
-            query=query,
-            category=category,
-            must=tuple(entry.get("must") or query.split()),
-            exclude=tuple(entry.get("exclude") or ()),
-            min_price=float(entry.get("min_price") or 0),
-            max_price=float(max_price) if max_price is not None else None,
-        ))
+        items.append(_make_item(entry, {}, names, categories, f"item #{i}"))
+    for g, group in enumerate(data.get("groups") or [], start=1):
+        defaults = {k: v for k, v in group.items() if k not in ("items", "brands", "types")}
+        for entry in group.get("items") or []:
+            items.append(_make_item(entry, defaults, names, categories, f"group #{g}"))
+        brands, types = group.get("brands") or {}, group.get("types") or {}
+        for brand, brand_words in brands.items():
+            for type_name, type_words in types.items():
+                entry = {"name": f"{brand} {type_name}", "query": str(brand_words).split("|")[0],
+                         "must": [str(brand_words), str(type_words)]}
+                items.append(_make_item(entry, defaults, names, categories, f"group #{g}"))
     if not items:
         raise ValueError("Watchlist has no items")
     return settings, categories, items
+
+
+_LIST_KEYS = ("exclude",)
+_ITEM_KEYS = {"name", "query", "category", "must", "exclude", "min_price", "max_price",
+              "min_usual_price", "discount_pct", "min_profit"}
+
+
+def _make_item(entry, defaults: dict, names: set, categories: dict, where: str) -> Item:
+    if isinstance(entry, str):
+        entry = {"name": entry}
+    merged = {**defaults, **entry}
+    for key in _LIST_KEYS:  # lists add up: group excludes + item excludes
+        merged[key] = list(defaults.get(key) or []) + list(entry.get(key) or [])
+    unknown = set(merged) - _ITEM_KEYS
+    if unknown:
+        raise ValueError(f"Unknown keys in {where}: {', '.join(sorted(unknown))}")
+    name = str(merged.get("name") or merged.get("query") or "").strip()
+    if not name:
+        raise ValueError(f"An item in {where} has no name")
+    if name in names:
+        raise ValueError(f"Duplicate item name: {name}")
+    names.add(name)
+    category = str(merged.get("category") or "").strip().lower()
+    if category not in categories:
+        raise ValueError(f"Item '{name}' has unknown category '{category}'")
+    query = str(merged.get("query") or name).strip().lower()
+
+    def num(key):
+        return float(merged[key]) if merged.get(key) is not None else None
+
+    return Item(
+        name=name,
+        query=query,
+        category=category,
+        must=tuple(str(m) for m in (entry.get("must") or str(entry.get("query") or name).split())),
+        exclude=tuple(str(x) for x in merged["exclude"]),
+        min_price=num("min_price") or 0.0,
+        max_price=num("max_price"),
+        min_usual_price=num("min_usual_price") or 0.0,
+        discount_pct=num("discount_pct"),
+        min_profit=num("min_profit"),
+    )
 
 
 def webhooks_from_env(categories: dict[str, Category]) -> dict[str, str]:

@@ -8,7 +8,6 @@ import logging
 import math
 import threading
 import time
-from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
 from .config import Item, Settings
@@ -47,13 +46,11 @@ class Bot:
     def run_baseline(self, source) -> None:
         s = self.settings
         since = datetime.fromtimestamp(self.now(), timezone.utc) - timedelta(hours=s.baseline_window_h)
-        prices: dict[str, list[float]] = defaultdict(list)
         listings = source.baseline(since)
-        for listing in listings:
-            item = self.matcher.match(listing.match_text)
-            if item and in_bounds(listing.price, item):
-                prices[item.name].append(listing.price)
         now = self.now()
+        self._record(source, listings, now)
+        # usual price = every matching listing seen in the last history_days (baseline pulls + scans)
+        prices = self.store.history_prices(source.name, now - s.history_days * 86400)
         for item in self.items:
             median, n = robust_median(prices.get(item.name, []))
             if median is None:
@@ -63,20 +60,30 @@ class Bot:
             log.info("[%s] baseline: %-22s usual £%.2f from %d listings", source.name, item.name, median, n)
         self.store.mark_seen(source.name, [l.id for l in listings], now)  # old listings shouldn't alert later
         self.store.prune_seen(now - 7 * 86400)
+        self.store.prune_history(now - max(30, s.history_days) * 86400)
         self.store.set_meta(f"last_baseline:{source.name}", str(now))
+
+    def _record(self, source, listings, now: float) -> None:
+        rows = []
+        for listing in listings:
+            item = self.matcher.match_listing(listing)
+            if item and in_bounds(listing.price, item):
+                rows.append((listing.id, item.name, listing.price))
+        self.store.add_history(source.name, rows, now)
 
     def run_scan(self, source) -> list[Deal]:
         warmup = not self.store.has_seen_any(source.name)  # first ever scan: just remember what's there
         listings = list({l.id: l for l in source.scan()}.values())
         new_ids = self.store.unseen(source.name, [l.id for l in listings])
         self.store.mark_seen(source.name, new_ids, self.now())
+        self._record(source, [l for l in listings if l.id in new_ids], self.now())
         if warmup:
             return []
         deals = []
         for listing in listings:
             if listing.id not in new_ids:
                 continue
-            item = self.matcher.match(listing.match_text)
+            item = self.matcher.match_listing(listing)
             if not item:
                 continue
             baselines = self.store.get_baselines(item.name)

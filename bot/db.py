@@ -11,6 +11,10 @@ CREATE TABLE IF NOT EXISTS seen (
 CREATE TABLE IF NOT EXISTS baseline (
     source TEXT NOT NULL, item TEXT NOT NULL, median REAL NOT NULL, samples INTEGER NOT NULL,
     updated_at REAL NOT NULL, PRIMARY KEY (source, item));
+CREATE TABLE IF NOT EXISTS history (
+    source TEXT NOT NULL, listing_id TEXT NOT NULL, item TEXT NOT NULL, price REAL NOT NULL,
+    seen_at REAL NOT NULL, PRIMARY KEY (source, listing_id));
+CREATE INDEX IF NOT EXISTS history_item ON history (source, item, seen_at);
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 """
 
@@ -44,6 +48,23 @@ class Store:
     def prune_seen(self, older_than: float) -> None:
         with self.conn:
             self.conn.execute("DELETE FROM seen WHERE first_seen < ?", (older_than,))
+
+    def add_history(self, source: str, rows, now: float) -> None:
+        """rows: (listing_id, item name, price) for listings matched to an item."""
+        with self.conn:
+            self.conn.executemany("INSERT OR IGNORE INTO history VALUES (?, ?, ?, ?, ?)",
+                                  [(source, lid, item, price, now) for lid, item, price in rows])
+
+    def history_prices(self, source: str, since: float) -> dict[str, list[float]]:
+        out: dict[str, list[float]] = {}
+        for item, price in self.conn.execute(
+                "SELECT item, price FROM history WHERE source=? AND seen_at >= ?", (source, since)):
+            out.setdefault(item, []).append(price)
+        return out
+
+    def prune_history(self, older_than: float) -> None:
+        with self.conn:
+            self.conn.execute("DELETE FROM history WHERE seen_at < ?", (older_than,))
 
     def set_baseline(self, source: str, item: str, median: float, samples: int, now: float) -> None:
         with self.conn:

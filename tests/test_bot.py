@@ -255,3 +255,44 @@ def test_sample_watchlist_loads():
     assert set(categories) == {"pc", "consoles", "clothes"}
     assert categories["consoles"].vinted_catalog_ids == (3025,)
     assert all(i.category in categories for i in items)
+
+
+def test_usual_price_builds_up_from_scans_over_days():
+    src = FakeSource("vinted")
+    clock = [1_800_000_000.0]
+    bot = make_bot(src, now=lambda: clock[0])
+    src.recent = [listing(i, "RTX 3060", 200) for i in range(3)]     # day 1 pull: too few listings
+    bot.run_baseline(src)
+    assert bot.store.get_baseline("vinted", "RTX 3060") == (200, 3)
+    src.newest = [listing(100 + i, "RTX 3060", 210) for i in range(4)]  # scans spot 4 more
+    bot.run_scan(src)
+    clock[0] += 86400
+    src.recent = []
+    bot.run_baseline(src)                                            # day 2: history counts
+    assert bot.store.get_baseline("vinted", "RTX 3060")[1] == 7
+    clock[0] += 8 * 86400
+    bot.run_baseline(src)                                            # older than history_days: dropped
+    assert bot.store.get_baseline("vinted", "RTX 3060") == (210, 7)  # no fresh data: keeps the last one
+
+
+def test_cheap_items_skipped_by_min_usual_price():
+    item = Item("GTX 1060", "gtx", "pc", ("1060",), min_usual_price=100)
+    s = Settings(**NO_FEES)
+    assert evaluate(listing(1, "GTX 1060", 30), item, (80, 20), s) is None
+    assert evaluate(listing(1, "GTX 1060", 60), item, (120, 20), s) is not None
+
+
+def test_vinted_loads_more_pages_only_when_a_whole_page_is_new():
+    pages = {}
+    client = FakeVintedClient(pages)
+    src = VintedSource(client, [Feed((1,))], 60, 1, gap_s=0, sleep=lambda s: None, max_pages_per_check=3)
+    pages[((1,), 1)] = [listing(i, "x", 1, "vinted") for i in range(100, 110)]
+    src.scan()
+    assert len(client.calls) == 1                  # first check: just page 1
+    pages[((1,), 1)] = [listing(i, "x", 1, "vinted") for i in range(200, 210)]   # all newer
+    pages[((1,), 2)] = [listing(i, "x", 1, "vinted") for i in range(105, 115)]   # reaches old ones
+    src.scan()
+    assert client.calls[1:] == [((1,), 1), ((1,), 2)]
+    pages[((1,), 1)] = [listing(i, "x", 1, "vinted") for i in range(205, 215)]   # half new
+    src.scan()
+    assert client.calls[3:] == [((1,), 1)]

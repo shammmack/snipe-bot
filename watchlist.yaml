@@ -1,18 +1,18 @@
-# Everything the bot watches. Edit this, then redeploy.
+# Everything the bot watches. Edit this, then push: Railway redeploys by itself.
 #
 # Each category posts to its own Discord channel under its own bot name.
 # The webhook URL for category "pc" goes in the Railway variable DISCORD_WEBHOOK_PC,
 # for "consoles" in DISCORD_WEBHOOK_CONSOLES, and so on.
 #
 # vinted_catalog_ids: the Vinted categories to watch (the number in a Vinted category link,
-#   e.g. vinted.co.uk/catalog/3602-graphics-cards is 3602). Each category's newest listings
-#   are checked; the bot then matches them to your items itself.
-# vinted_search: optional words to narrow that Vinted search (e.g. a brand).
+#   e.g. vinted.co.uk/catalog/3602-graphics-cards is 3602). Each check loads the newest
+#   listings in those categories; the bot matches them to your items itself.
 categories:
   pc:
     name: PC Parts Bot
     color: "#3B82F6"
-    vinted_catalog_ids: [3602, 3603]      # Graphics cards, RAM units
+    # CPUs, motherboards, graphics cards, RAM, cooling, internal storage
+    vinted_catalog_ids: [3599, 3600, 3602, 3603, 3604, 3607]
   consoles:
     name: Console Bot
     color: "#22C55E"
@@ -20,80 +20,298 @@ categories:
   clothes:
     name: Clothes Bot
     color: "#F97316"
-    vinted_catalog_ids: [267, 1812, 582]  # Men's hoodies, zip-through hoodies, tracksuits
-    vinted_search: nike tech
+    vinted_catalog_ids: [2050]            # Men's clothing
 
 settings:
-  scan_interval_s: 30        # how often to check for new listings (slowed automatically if over eBay's limit)
-  baseline_interval_h: 24    # how often to recalculate usual prices...
-  baseline_window_h: 48      # ...from listings posted in this many hours
-  discount_pct: 25           # alert when at least this % under the usual price
+  scan_interval_s: 30        # eBay: how often to check (slowed automatically if over eBay's daily limit)
+  vinted_interval_s: 60      # Vinted: how often to check (one page load per category above)
+  baseline_interval_h: 24    # how often to recalculate each item's usual price
+  history_days: 7            # usual price = median of matching listings seen in this many days
+  discount_pct: 25           # alert when at least this % under the usual price...
   min_profit: 15             # ...and estimated profit is at least this many £
-  resale_fee_pct: 13         # fees when you resell (eBay business sellers ~13%; private UK sellers 0%)
+  resale_fee_pct: 0          # your fee when reselling: 0 for Vinted / private eBay sellers, ~13 for eBay business
   resale_postage: 4          # postage you'll pay when you resell
   min_samples: 5             # need this many listings before trusting an item's usual price
-
-  vinted_interval_s: 60      # how often to check Vinted (one page load per category each time)
   vinted_buy_postage: 3.0    # Vinted shows postage only at checkout, so this estimate is added to every price
-  vinted_baseline_pages: 5   # pages (96 listings each) per category used to work out usual Vinted prices
-  global_exclude:            # titles with any of these are ignored everywhere
-    - box only
-    - empty box
+  vinted_baseline_pages: 30  # pages (96 listings each) per category loaded once a day for usual prices
+  global_exclude:            # a title with any of these is ignored everywhere
     - faulty
+    - damaged
+    - broken
+    - not working
     - for parts
     - spares
     - repair
-    - broken
-    - not working
     - untested
-    - job lot
-    - cracked
+    - box only
+    - empty box
     - read description
+    - as is
+    - cracked
+    - job lot
+    - gaming pc              # whole PCs would skew parts prices
+    - pc build
+    - full pc
+    - custom pc
+    - prebuilt
+    - desktop pc
+    - gaming computer
+    - pc tower
 
-# query:     the words searched for (all queries are combined into one eBay search)
-# must:      optional; words that must all be in the title (default: the query's words).
-#            Use | for alternatives: "ps5|playstation 5" matches either.
-# exclude:   words that rule a listing out for this item
-# min_price / max_price: ignore listings outside this range (kills accessories and joke prices)
-items:
-  - name: RTX 3060
-    category: pc
-    query: rtx 3060
-    exclude: [ti, laptop]
-    min_price: 120
-    max_price: 350
+# How items work:
+#   name:     what the alert calls it. By default, every word of the name must be in the listing title.
+#   must:     the words that must be in the title, if not the name's words. "a|b" means either a or b.
+#   exclude:  words that rule a listing out
+#   min_price / max_price: ignore listings outside this range (kills accessories and joke prices)
+#   min_usual_price: skip the item if its usual price is below this
+#   discount_pct / min_profit: override the settings above for these items
+#   query:    the word(s) eBay searches for (all queries are combined into as few eBay searches as possible)
+# A group's settings apply to every item in it; group and item excludes add up.
 
-  - name: RTX 3070
-    category: pc
-    query: rtx 3070
-    exclude: [ti, laptop]
-    min_price: 180
-    max_price: 450
+groups:
+  # ---------------- Graphics cards: GTX 1060 up to RTX 5080 (no 4090/5090) ----------------
+  - category: pc
+    query: geforce
+    min_price: 40
+    min_usual_price: 100
+    exclude: [laptop, notebook, mobile, mhz, ddr3, ddr4, ddr5,
+              fan only, fans only, replacement fan, backplate only, bracket only, water block, waterblock,
+              riser, cable only]
+    items:
+      - {name: GTX 1060, must: ["1060"]}
+      - {name: GTX 1070, must: ["1070"]}
+      - {name: GTX 1070 Ti, must: ["1070", ti]}
+      - {name: GTX 1080, must: ["1080"]}
+      - {name: GTX 1080 Ti, must: ["1080", ti]}
+      - {name: GTX 1660, must: ["1660"]}
+      - {name: GTX 1660 Super, must: ["1660", super]}
+      - {name: GTX 1660 Ti, must: ["1660", ti]}
+      - {name: RTX 2060, must: ["2060"]}
+      - {name: RTX 2060 Super, must: ["2060", super]}
+      - {name: RTX 2070, must: ["2070"]}
+      - {name: RTX 2070 Super, must: ["2070", super]}
+      - {name: RTX 2080, must: ["2080"]}
+      - {name: RTX 2080 Super, must: ["2080", super]}
+      - {name: RTX 2080 Ti, must: ["2080", ti]}
+      - {name: RTX 3050, must: ["3050"]}
+      - {name: RTX 3060, must: ["3060"]}
+      - {name: RTX 3060 Ti, must: ["3060", ti]}
+      - {name: RTX 3070, must: ["3070"]}
+      - {name: RTX 3070 Ti, must: ["3070", ti]}
+      - {name: RTX 3080, must: ["3080"]}
+      - {name: RTX 3080 Ti, must: ["3080", ti]}
+      - {name: RTX 3090, must: ["3090"]}
+      - {name: RTX 3090 Ti, must: ["3090", ti]}
+      - {name: RTX 4060, must: ["4060"]}
+      - {name: RTX 4060 Ti, must: ["4060", ti]}
+      - {name: RTX 4070, must: ["4070"]}
+      - {name: RTX 4070 Super, must: ["4070", super]}
+      - {name: RTX 4070 Ti, must: ["4070", ti]}
+      - {name: RTX 4070 Ti Super, must: ["4070", ti, super]}
+      - {name: RTX 4080, must: ["4080"]}
+      - {name: RTX 4080 Super, must: ["4080", super]}
+      - {name: RTX 5060, must: ["5060"]}
+      - {name: RTX 5060 Ti, must: ["5060", ti]}
+      - {name: RTX 5070, must: ["5070"]}
+      - {name: RTX 5070 Ti, must: ["5070", ti]}
+      - {name: RTX 5080, must: ["5080"]}
+  - category: pc
+    query: radeon
+    min_price: 40
+    min_usual_price: 100
+    exclude: [laptop, notebook, mobile, ryzen, mhz,
+              fan only, fans only, replacement fan, backplate only, bracket only, water block, waterblock,
+              riser, cable only]
+    items:
+      - {name: RX 580, must: ["rx|radeon", "580"]}
+      - {name: RX 5600 XT, must: ["rx|radeon", "5600", xt]}
+      - {name: RX 5700 XT, must: ["rx|radeon", "5700", xt]}
+      - {name: RX 6600, must: ["rx|radeon", "6600"]}
+      - {name: RX 6600 XT, must: ["rx|radeon", "6600", xt]}
+      - {name: RX 6650 XT, must: ["rx|radeon", "6650", xt]}
+      - {name: RX 6700 XT, must: ["rx|radeon", "6700", xt]}
+      - {name: RX 6750 XT, must: ["rx|radeon", "6750", xt]}
+      - {name: RX 6800, must: ["rx|radeon", "6800"]}
+      - {name: RX 6800 XT, must: ["rx|radeon", "6800", xt]}
+      - {name: RX 6900 XT, must: ["rx|radeon", "6900", xt]}
+      - {name: RX 6950 XT, must: ["rx|radeon", "6950", xt]}
+      - {name: RX 7600, must: ["rx|radeon", "7600"]}
+      - {name: RX 7600 XT, must: ["rx|radeon", "7600", xt]}
+      - {name: RX 7700 XT, must: ["rx|radeon", "7700", xt]}
+      - {name: RX 7800 XT, must: ["rx|radeon", "7800", xt]}
+      - {name: RX 7900 GRE, must: ["rx|radeon", "7900", gre]}
+      - {name: RX 7900 XT, must: ["rx|radeon", "7900", xt]}
+      - {name: RX 7900 XTX, must: ["rx|radeon", "7900", xtx]}
+      - {name: RX 9060 XT, must: ["rx|radeon", "9060", xt]}
+      - {name: RX 9070, must: ["rx|radeon", "9070"]}
+      - {name: RX 9070 XT, must: ["rx|radeon", "9070", xt]}
 
-  - name: DDR4 16GB 3200
-    category: pc
-    query: ddr4 16gb 3200
-    exclude: [laptop, sodimm, so dimm]
-    min_price: 15
-    max_price: 80
+  # ---------------- RAM: desktop DDR3/4/5, laptop DDR4/5 ----------------
+  # Bigger sizes are listed first so "32GB (2x16GB)" counts as 32GB.
+  - category: pc
+    query: ddr
+    min_price: 5
+    exclude: [sodimm, so dimm, laptop, notebook, macbook, server, ecc, registered, rdimm]
+    items:
+      - {name: DDR5 64GB, must: [ddr5, 64gb]}
+      - {name: DDR5 32GB, must: [ddr5, 32gb]}
+      - {name: DDR5 16GB, must: [ddr5, 16gb]}
+      - {name: DDR4 64GB, must: [ddr4, 64gb]}
+      - {name: DDR4 32GB, must: [ddr4, 32gb]}
+      - {name: DDR4 16GB, must: [ddr4, 16gb]}
+      - {name: DDR4 8GB, must: [ddr4, 8gb]}
+      - {name: DDR3 32GB, must: [ddr3, 32gb]}
+      - {name: DDR3 16GB, must: [ddr3, 16gb]}
+      - {name: DDR3 8GB, must: [ddr3, 8gb]}
+  - category: pc
+    query: sodimm
+    min_price: 5
+    exclude: [server, ecc, registered]
+    items:
+      - {name: Laptop DDR5 64GB, must: [ddr5, 64gb, "sodimm|so dimm|laptop|notebook"]}
+      - {name: Laptop DDR5 32GB, must: [ddr5, 32gb, "sodimm|so dimm|laptop|notebook"]}
+      - {name: Laptop DDR5 16GB, must: [ddr5, 16gb, "sodimm|so dimm|laptop|notebook"]}
+      - {name: Laptop DDR4 32GB, must: [ddr4, 32gb, "sodimm|so dimm|laptop|notebook"]}
+      - {name: Laptop DDR4 16GB, must: [ddr4, 16gb, "sodimm|so dimm|laptop|notebook"]}
+      - {name: Laptop DDR4 8GB, must: [ddr4, 8gb, "sodimm|so dimm|laptop|notebook"]}
 
-  - name: PS5 Disc
-    category: consoles
-    query: ps5 disc console
-    must: ["ps5|playstation 5"]
-    exclude: [digital, pro, controller, games only]
-    min_price: 250
-    max_price: 900
-
-  - name: Switch OLED
-    category: consoles
-    query: switch oled console
-    must: [switch, oled]
-    min_price: 150
-    max_price: 300
-
-  - name: Nike Tech Fleece
-    category: clothes
-    query: nike tech fleece
+  # ---------------- AMD CPUs that sell well ----------------
+  - category: pc
+    query: ryzen
     min_price: 20
-    max_price: 120
+    exclude: [bundle, combo, motherboard, laptop, cooler only]
+    items:
+      - {name: Ryzen 5 3600, must: [ryzen, "3600"]}
+      - {name: Ryzen 5 5600, must: [ryzen, "5600"], exclude: [5600g]}
+      - {name: Ryzen 5 5600X, must: [ryzen, 5600x]}
+      - {name: Ryzen 7 5700X, must: [ryzen, 5700x]}
+      - {name: Ryzen 7 5700X3D, must: [ryzen, 5700x3d]}
+      - {name: Ryzen 7 5800X, must: [ryzen, 5800x]}
+      - {name: Ryzen 7 5800X3D, must: [ryzen, 5800x3d]}
+      - {name: Ryzen 9 5900X, must: [ryzen, 5900x]}
+      - {name: Ryzen 9 5950X, must: [ryzen, 5950x]}
+      - {name: Ryzen 5 7600, must: [ryzen, "7600"]}
+      - {name: Ryzen 5 7600X, must: [ryzen, 7600x]}
+      - {name: Ryzen 7 7700, must: [ryzen, "7700"]}
+      - {name: Ryzen 7 7700X, must: [ryzen, 7700x]}
+      - {name: Ryzen 7 7800X3D, must: [ryzen, 7800x3d]}
+      - {name: Ryzen 9 7900X, must: [ryzen, 7900x]}
+      - {name: Ryzen 9 7950X, must: [ryzen, 7950x]}
+      - {name: Ryzen 5 9600X, must: [ryzen, 9600x]}
+      - {name: Ryzen 7 9700X, must: [ryzen, 9700x]}
+      - {name: Ryzen 7 9800X3D, must: [ryzen, 9800x3d]}
+      - {name: Ryzen 9 9900X, must: [ryzen, 9900x]}
+      - {name: Ryzen 9 9950X, must: [ryzen, 9950x]}
+
+  # ---------------- Motherboards (by chipset) ----------------
+  - category: pc
+    query: motherboard
+    min_price: 20
+    exclude: [bundle, combo, with cpu, and cpu, with ram, laptop, io shield, backplate]
+    items:
+      - {name: B450 Motherboard, must: [b450]}
+      - {name: B550 Motherboard, must: [b550]}
+      - {name: X570 Motherboard, must: [x570]}
+      - {name: B650 Motherboard, must: [b650]}
+      - {name: X670 Motherboard, must: [x670]}
+      - {name: B850 Motherboard, must: [b850]}
+      - {name: X870 Motherboard, must: [x870]}
+      - {name: B760 Motherboard, must: [b760]}
+      - {name: Z690 Motherboard, must: [z690]}
+      - {name: Z790 Motherboard, must: [z790]}
+
+  # ---------------- CPU coolers ----------------
+  - category: pc
+    query: cooler
+    min_price: 20
+    exclude: [fan only, pump only, mounting kit, bracket only, headset, headphones, razer]
+    items:
+      - {name: NZXT Kraken 360, must: [kraken, "360"]}
+      - {name: NZXT Kraken 280, must: [kraken, "280"]}
+      - {name: NZXT Kraken 240, must: [kraken, "240"]}
+      - {name: Arctic Liquid Freezer 420, must: [liquid freezer, "420"]}
+      - {name: Arctic Liquid Freezer 360, must: [liquid freezer, "360"]}
+      - {name: Corsair H150i, must: [h150i]}
+      - {name: Corsair H100i, must: [h100i]}
+      - {name: Lian Li Galahad 360, must: [galahad, "360"]}
+      - {name: DeepCool 360 AIO, must: [deepcool, "ls720|lt720|ld360|lq360|360"]}
+      - {name: Noctua NH-D15, must: [nh-d15]}
+
+  # ---------------- SSDs: 2.5" SATA and NVMe (1TB+) ----------------
+  - category: pc
+    query: ssd
+    min_price: 10
+    exclude: [nvme, m.2, m2, msata, pcie, "2230", "2242", "2280", external, portable, enclosure, caddy, adapter,
+              hdd, hard drive]
+    items:
+      - {name: 2.5in SSD 2TB, must: [ssd, 2tb]}
+      - {name: 2.5in SSD 1TB, must: [ssd, 1tb]}
+      - {name: 2.5in SSD 500GB, must: [ssd, "480gb|500gb|512gb"]}
+  - category: pc
+    query: nvme
+    min_price: 20
+    exclude: [enclosure, caddy, adapter, external, portable, heatsink only, hdd]
+    items:
+      - {name: NVMe SSD 4TB, must: ["nvme|m.2|m2|pcie|2230|2242|2280", 4tb]}
+      - {name: NVMe SSD 2TB, must: ["nvme|m.2|m2|pcie|2230|2242|2280", 2tb]}
+      - {name: NVMe SSD 1TB, must: ["nvme|m.2|m2|pcie|2230|2242|2280", 1tb]}
+
+  # ---------------- Consoles ----------------
+  - category: consoles
+    query: console
+    items:
+      - {name: PS5 Disc, must: ["ps5|playstation 5"], exclude: [digital, pro, controller, games only],
+         min_price: 250, max_price: 900}
+      - {name: Switch OLED, must: [switch, oled], min_price: 150, max_price: 350}
+
+  # ---------------- Clothes: every brand x type ----------------
+  # Clothes prices vary a lot within a brand, so alerts need a bigger discount.
+  - category: clothes
+    min_price: 10
+    discount_pct: 40
+    min_profit: 20
+    exclude: [rep, reps, replica, fake, inspired, dupe, "1:1", kids, boys, girls, junior, age, years,
+              tear, ripped, hole, holes, stain, stained]
+    brands:
+      Ralph Lauren: "ralph lauren|polo ralph lauren"
+      Jordan: "jordan|air jordan"
+      Nike: nike
+      The North Face: "north face|tnf"
+      Stone Island: stone island
+      C.P. Company: "cp company|c.p. company|c p company"
+      Moncler: moncler
+      Arc'teryx: "arcteryx|arc'teryx|arc teryx"
+      Canada Goose: canada goose
+      Barbour: barbour
+      Burberry: burberry
+      Patagonia: patagonia
+      Montbell: "montbell|mont bell|mont-bell"
+      Acne Studios: acne studios
+      Stussy: "stussy|stüssy"
+      Represent: represent
+      Cole Buxton: cole buxton
+      Corteiz: "corteiz|crtz"
+      Trapstar: trapstar
+      Palace: palace
+      Supreme: supreme
+      Carhartt: carhartt
+    types:
+      Jacket: "jacket|coat|parka|puffer|gilet|bodywarmer|overshirt|windbreaker|anorak|shell|bomber|shacket"
+      Hoodie & Knit: "hoodie|hoody|sweatshirt|jumper|sweater|knit|knitwear|cardigan|crewneck|crew neck|quarter zip|half zip"
+      Top: "t shirt|tshirt|tee|polo|shirt|top|vest|jersey"
+      Bottoms: "trousers|joggers|jeans|shorts|cargos|cargo|pants|bottoms|chinos"
+      Tracksuit: "tracksuit|track suit"
+
+  # Nike Tech Fleece is priced separately from other Nike (it's more specific, so it wins the match)
+  - category: clothes
+    min_price: 15
+    discount_pct: 35
+    min_profit: 20
+    exclude: [rep, reps, replica, fake, inspired, dupe, kids, boys, girls, junior, age, years,
+              tear, ripped, hole, holes, stain, stained]
+    brands:
+      Nike Tech Fleece: nike tech fleece
+    types:
+      Hoodie: "hoodie|jacket|zip|top|windrunner"
+      Joggers: "joggers|bottoms|pants|trousers|shorts"
+      Tracksuit: "tracksuit|set|full"

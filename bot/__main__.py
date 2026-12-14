@@ -25,7 +25,7 @@ def vinted_feeds(categories: dict[str, Category]) -> list[Feed]:
     feeds = []
     for cat in categories.values():
         if cat.vinted_catalog_ids:
-            feed = Feed(cat.vinted_catalog_ids, cat.vinted_search)
+            feed = Feed(cat.vinted_catalog_ids, cat.vinted_search, cat.key)
             if feed not in feeds:
                 feeds.append(feed)
     return feeds
@@ -45,7 +45,8 @@ def build_sources(settings: Settings, categories, items, secrets, log) -> list:
     if settings.vinted_enabled and feeds:
         client = VintedClient(settings.vinted_domain, buy_postage=settings.vinted_buy_postage)
         sources.append(VintedSource(client, feeds, settings.vinted_interval_s, settings.vinted_baseline_pages,
-                                    settings.vinted_request_gap_s))
+                                    settings.vinted_request_gap_s,
+                                    max_pages_per_check=settings.vinted_max_pages_per_check))
     elif settings.vinted_enabled:
         log.warning("Vinted is off: no category has vinted_catalog_ids")
     return sources

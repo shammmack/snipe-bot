@@ -17,6 +17,7 @@ class Listing:
     brand: str | None = None
     fee: float = 0.0       # buyer fee (e.g. Vinted buyer protection)
     postage_estimated: bool = False
+    category: str | None = None  # set when the site feed belongs to one category: only its items can match
 
     @property
     def match_text(self) -> str:
