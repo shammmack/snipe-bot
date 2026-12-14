@@ -1,0 +1,137 @@
+"""Vinted: reads the newest listings from a category's search page.
+
+Vinted has no public API. Its website builds search results into the page as data
+(Next.js "flight" chunks), so we load the same page a browser does and read that data.
+If Vinted changes its site, parse_catalog_page raises VintedError("layout changed").
+"""
+from __future__ import annotations
+
+import json
+import logging
+import re
+import time
+from dataclasses import dataclass
+
+import requests
+
+from .models import Listing, RateLimited, SourceError
+
+log = logging.getLogger(__name__)
+
+_CHUNK = re.compile(r'self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)')
+_ITEMS_MARKER = '"items":{"items":'
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml",
+    "Accept-Language": "en-GB,en;q=0.9",
+}
+
+
+class VintedError(SourceError):
+    pass
+
+
+@dataclass(frozen=True)
+class Feed:
+    """One Vinted search page to watch: newest listings in these categories (optionally narrowed by search words)."""
+    catalog_ids: tuple[int, ...]
+    search_text: str | None = None
+
+    def params(self, page: int = 1) -> list[tuple[str, str]]:
+        params = [("catalog[]", str(c)) for c in self.catalog_ids]
+        if self.search_text:
+            params.append(("search_text", self.search_text))
+        params.append(("order", "newest_first"))
+        if page > 1:
+            params.append(("page", str(page)))
+        return params
+
+
+def _money(obj) -> float | None:
+    try:
+        return float(obj["amount"]) if obj and obj.get("currencyCode") == "GBP" else None
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def parse_catalog_page(html: str, domain: str, buy_postage: float) -> list[Listing]:
+    flight = "".join(json.loads(c) for c in _CHUNK.findall(html))
+    start = flight.find(_ITEMS_MARKER)
+    if start < 0:
+        raise VintedError("Vinted page layout changed: no listings found in the page data")
+    try:
+        items, _ = json.JSONDecoder().raw_decode(flight, start + len(_ITEMS_MARKER))
+    except json.JSONDecodeError as e:
+        raise VintedError(f"Vinted page layout changed: {e}") from e
+
+    out = []
+    for entry in items:
+        p = (entry or {}).get("productItem") or {}
+        price, total = _money(p.get("price")), _money(p.get("totalItemPrice"))
+        if not p.get("id") or price is None or total is None:
+            continue
+        box = p.get("itemBox") or {}
+        out.append(Listing(
+            source="vinted",
+            id=str(p["id"]),
+            title=p.get("title") or "",
+            price=round(total + buy_postage, 2),
+            item_price=price,
+            postage=buy_postage,
+            postage_estimated=True,
+            fee=round(total - price, 2),
+            url=f"https://{domain}{p.get('url', '')}",
+            image=p.get("thumbnailUrl"),
+            brand=box.get("firstLine") or None,
+            condition=box.get("secondLine") or None,
+        ))
+    return out
+
+
+class VintedClient:
+    def __init__(self, domain: str = "www.vinted.co.uk", *, buy_postage: float = 3.0, session=None, timeout: int = 30):
+        self.domain, self.buy_postage, self.timeout = domain, buy_postage, timeout
+        self.session = session or requests.Session()
+        self.session.headers.update(HEADERS)
+        self.calls = 0
+
+    def catalog(self, feed: Feed, page: int = 1) -> list[Listing]:
+        r = self.session.get(f"https://{self.domain}/catalog", params=feed.params(page), timeout=self.timeout)
+        self.calls += 1
+        if r.status_code in (403, 429):
+            retry = r.headers.get("Retry-After")
+            raise RateLimited("Vinted", float(retry) if retry and retry.isdigit() else None)
+        if r.status_code >= 400:
+            raise VintedError(f"Vinted returned {r.status_code}")
+        return parse_catalog_page(r.text, self.domain, self.buy_postage)
+
+
+class VintedSource:
+    """Each check loads page 1 (newest first) of every feed, pausing between page loads."""
+    name = "vinted"
+
+    def __init__(self, client: VintedClient, feeds: list[Feed], interval_s: int, baseline_pages: int,
+                 gap_s: float = 3.0, sleep=time.sleep):
+        self.client, self.feeds, self.interval_s = client, feeds, interval_s
+        self.baseline_pages, self.gap_s, self.sleep = baseline_pages, gap_s, sleep
+
+    def _pages(self, pages: int) -> list[Listing]:
+        out: list[Listing] = []
+        first = True
+        for feed in self.feeds:
+            for page in range(1, pages + 1):
+                if not first:
+                    self.sleep(self.gap_s)
+                first = False
+                listings = self.client.catalog(feed, page)
+                out.extend(listings)
+                if not listings:
+                    break
+        return out
+
+    def scan(self) -> list[Listing]:
+        return self._pages(1)
+
+    def baseline(self, since) -> list[Listing]:
+        # Vinted search results carry no listing date, so the baseline is the newest N pages per feed.
+        return self._pages(self.baseline_pages)

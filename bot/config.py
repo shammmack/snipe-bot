@@ -15,6 +15,8 @@ class Category:
     name: str          # name the Discord bot posts as, e.g. "Clothes Bot"
     color: int         # embed colour
     webhook_env: str   # env var holding this category's Discord webhook URL
+    vinted_catalog_ids: tuple[int, ...] = ()  # Vinted categories to watch for this category's items
+    vinted_search: str | None = None          # optional words to narrow the Vinted category search
 
 
 @dataclass(frozen=True)
@@ -46,12 +48,18 @@ class Settings:
     resale_postage: float = 4
     suspicious_discount_pct: float = 60
     global_exclude: tuple[str, ...] = ()
+    vinted_enabled: bool = True
+    vinted_domain: str = "www.vinted.co.uk"
+    vinted_interval_s: int = 60
+    vinted_baseline_pages: int = 5
+    vinted_buy_postage: float = 3.0
+    vinted_request_gap_s: float = 3.0
 
 
 @dataclass(frozen=True)
 class Secrets:
-    ebay_client_id: str
-    ebay_client_secret: str
+    ebay_client_id: str | None   # None until you have eBay keys: eBay is skipped
+    ebay_client_secret: str | None
     db_path: str
 
 
@@ -83,6 +91,8 @@ def load_watchlist(path: str | Path) -> tuple[Settings, dict[str, Category], lis
             name=str(entry.get("name") or f"{key.title()} Bot"),
             color=_color(entry.get("color")),
             webhook_env=f"DISCORD_WEBHOOK_{key.upper()}",
+            vinted_catalog_ids=tuple(int(c) for c in (entry.get("vinted_catalog_ids") or ())),
+            vinted_search=(str(entry["vinted_search"]).strip() or None) if entry.get("vinted_search") else None,
         )
 
     items: list[Item] = []
@@ -125,8 +135,8 @@ def webhooks_from_env(categories: dict[str, Category]) -> dict[str, str]:
 
 
 def load_secrets() -> Secrets:
-    cid = os.environ.get("EBAY_CLIENT_ID", "").strip()
-    secret = os.environ.get("EBAY_CLIENT_SECRET", "").strip()
-    if not cid or not secret:
-        raise SystemExit("Set EBAY_CLIENT_ID and EBAY_CLIENT_SECRET (your eBay production App ID and Cert ID).")
+    cid = os.environ.get("EBAY_CLIENT_ID", "").strip() or None
+    secret = os.environ.get("EBAY_CLIENT_SECRET", "").strip() or None
+    if not (cid and secret):
+        cid = secret = None
     return Secrets(cid, secret, os.environ.get("DB_PATH", "data/bot.db"))

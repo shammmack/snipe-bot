@@ -9,7 +9,8 @@ CREATE TABLE IF NOT EXISTS seen (
     source TEXT NOT NULL, listing_id TEXT NOT NULL, first_seen REAL NOT NULL,
     PRIMARY KEY (source, listing_id));
 CREATE TABLE IF NOT EXISTS baseline (
-    item TEXT PRIMARY KEY, median REAL NOT NULL, samples INTEGER NOT NULL, updated_at REAL NOT NULL);
+    source TEXT NOT NULL, item TEXT NOT NULL, median REAL NOT NULL, samples INTEGER NOT NULL,
+    updated_at REAL NOT NULL, PRIMARY KEY (source, item));
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 """
 
@@ -44,16 +45,19 @@ class Store:
         with self.conn:
             self.conn.execute("DELETE FROM seen WHERE first_seen < ?", (older_than,))
 
-    def set_baseline(self, item: str, median: float, samples: int, now: float) -> None:
+    def set_baseline(self, source: str, item: str, median: float, samples: int, now: float) -> None:
         with self.conn:
-            self.conn.execute(
-                "INSERT INTO baseline VALUES (?, ?, ?, ?) ON CONFLICT(item) DO UPDATE SET "
-                "median=excluded.median, samples=excluded.samples, updated_at=excluded.updated_at",
-                (item, median, samples, now))
+            self.conn.execute("INSERT OR REPLACE INTO baseline VALUES (?, ?, ?, ?, ?)",
+                              (source, item, median, samples, now))
 
-    def get_baseline(self, item: str) -> tuple[float, int] | None:
-        row = self.conn.execute("SELECT median, samples FROM baseline WHERE item=?", (item,)).fetchone()
+    def get_baseline(self, source: str, item: str) -> tuple[float, int] | None:
+        row = self.conn.execute(
+            "SELECT median, samples FROM baseline WHERE source=? AND item=?", (source, item)).fetchone()
         return (row[0], row[1]) if row else None
+
+    def get_baselines(self, item: str) -> dict[str, tuple[float, int]]:
+        rows = self.conn.execute("SELECT source, median, samples FROM baseline WHERE item=?", (item,))
+        return {r[0]: (r[1], r[2]) for r in rows}
 
     def get_meta(self, key: str) -> str | None:
         row = self.conn.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()

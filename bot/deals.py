@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .config import Item, Settings
-from .ebay import Listing
+from .models import Listing
 
 
 @dataclass(frozen=True)
@@ -15,13 +15,15 @@ class Deal:
     discount_pct: float
     est_profit: float
     suspicious: bool
+    elsewhere: dict[str, float] = field(default_factory=dict)  # usual price on other sites
 
 
 def in_bounds(price: float, item: Item) -> bool:
     return price >= item.min_price and (item.max_price is None or price <= item.max_price)
 
 
-def evaluate(listing: Listing, item: Item, baseline: tuple[float, int] | None, s: Settings) -> Deal | None:
+def evaluate(listing: Listing, item: Item, baseline: tuple[float, int] | None, s: Settings,
+             elsewhere: dict[str, float] | None = None) -> Deal | None:
     if baseline is None:
         return None
     median, samples = baseline
@@ -33,4 +35,4 @@ def evaluate(listing: Listing, item: Item, baseline: tuple[float, int] | None, s
     if discount < s.discount_pct or profit < s.min_profit:
         return None
     return Deal(listing, item, median, samples, round(discount, 1), round(profit, 2),
-                suspicious=discount >= s.suspicious_discount_pct)
+                suspicious=discount >= s.suspicious_discount_pct, elsewhere=elsewhere or {})

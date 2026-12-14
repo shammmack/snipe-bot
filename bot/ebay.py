@@ -4,10 +4,11 @@ from __future__ import annotations
 import base64
 import logging
 import time
-from dataclasses import dataclass
 from datetime import datetime
 
 import requests
+
+from .models import Listing, RateLimited, SourceError
 
 log = logging.getLogger(__name__)
 
@@ -17,27 +18,8 @@ SCOPE = "https://api.ebay.com/oauth/api_scope"
 PAGE_SIZE = 200
 
 
-class EbayError(Exception):
+class EbayError(SourceError):
     pass
-
-
-class RateLimited(EbayError):
-    def __init__(self, retry_after: float | None = None):
-        super().__init__(f"eBay rate limit hit (retry after {retry_after}s)")
-        self.retry_after = retry_after
-
-
-@dataclass(frozen=True)
-class Listing:
-    source: str
-    id: str
-    title: str
-    price: float       # item + postage: what you'd actually pay
-    item_price: float
-    postage: float
-    url: str
-    image: str | None = None
-    condition: str | None = None
 
 
 def build_queries(queries: list[str], max_chars: int) -> list[str]:
@@ -139,7 +121,7 @@ class EbayClient:
             break
         if r.status_code == 429:
             retry = r.headers.get("Retry-After")
-            raise RateLimited(float(retry) if retry and retry.isdigit() else None)
+            raise RateLimited("eBay", float(retry) if retry and retry.isdigit() else None)
         if r.status_code >= 400:
             raise EbayError(f"eBay search failed ({r.status_code}): {r.text[:300]}")
         body = r.json()
@@ -153,4 +135,24 @@ class EbayClient:
             out.extend(listings)
             if not more:
                 break
+        return out
+
+
+class EbaySource:
+    """One combined search per check; the baseline pages through the last N hours."""
+    name = "ebay"
+
+    def __init__(self, client: EbayClient, queries: list[str], interval_s: int, baseline_pages: int):
+        self.client, self.queries, self.interval_s, self.baseline_pages = client, queries, interval_s, baseline_pages
+
+    def scan(self) -> list[Listing]:
+        out: list[Listing] = []
+        for q in self.queries:
+            out.extend(self.client.search(q)[0])
+        return out
+
+    def baseline(self, since: datetime) -> list[Listing]:
+        out: list[Listing] = []
+        for q in self.queries:
+            out.extend(self.client.search_recent(q, since, self.baseline_pages))
         return out

@@ -1,0 +1,35 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Listing:
+    source: str            # "ebay", "vinted", ...
+    id: str
+    title: str
+    price: float           # total you'd pay: item + fees + postage
+    item_price: float      # the seller's price
+    postage: float
+    url: str
+    image: str | None = None
+    condition: str | None = None
+    brand: str | None = None
+    fee: float = 0.0       # buyer fee (e.g. Vinted buyer protection)
+    postage_estimated: bool = False
+
+    @property
+    def match_text(self) -> str:
+        return f"{self.brand} {self.title}" if self.brand else self.title
+
+
+class SourceError(Exception):
+    """A marketplace request failed."""
+
+
+class RateLimited(SourceError):
+    """The site asked us to slow down (or blocked us for a while)."""
+
+    def __init__(self, site: str, retry_after: float | None = None):
+        super().__init__(f"{site} rate limit hit" + (f" (retry after {retry_after:.0f}s)" if retry_after else ""))
+        self.retry_after = retry_after
