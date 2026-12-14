@@ -15,6 +15,11 @@ CREATE TABLE IF NOT EXISTS history (
     source TEXT NOT NULL, listing_id TEXT NOT NULL, item TEXT NOT NULL, price REAL NOT NULL,
     seen_at REAL NOT NULL, PRIMARY KEY (source, listing_id));
 CREATE INDEX IF NOT EXISTS history_item ON history (source, item, seen_at);
+CREATE TABLE IF NOT EXISTS catalog (
+    key TEXT PRIMARY KEY, kind TEXT NOT NULL, category TEXT NOT NULL, item TEXT NOT NULL,
+    product TEXT NOT NULL, condition TEXT NOT NULL, title TEXT NOT NULL, url TEXT NOT NULL,
+    count INTEGER NOT NULL, min_price REAL NOT NULL, max_price REAL NOT NULL, total REAL NOT NULL,
+    first_seen REAL NOT NULL, last_seen REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 """
 
@@ -49,11 +54,34 @@ class Store:
         with self.conn:
             self.conn.execute("DELETE FROM seen WHERE first_seen < ?", (older_than,))
 
-    def add_history(self, source: str, rows, now: float) -> None:
-        """rows: (listing_id, item name, price) for listings matched to an item."""
+    def add_history(self, source: str, rows, now: float) -> set[str]:
+        """rows: (listing_id, price key, price) for listings matched to an item.
+        Returns the listing ids that weren't recorded before."""
+        added = set()
         with self.conn:
-            self.conn.executemany("INSERT OR IGNORE INTO history VALUES (?, ?, ?, ?, ?)",
-                                  [(source, lid, item, price, now) for lid, item, price in rows])
+            for lid, item, price in rows:
+                cur = self.conn.execute("INSERT OR IGNORE INTO history VALUES (?, ?, ?, ?, ?)",
+                                        (source, lid, item, price, now))
+                if cur.rowcount:
+                    added.add(lid)
+        return added
+
+    def add_to_catalog(self, key: str, kind: str, category: str, item: str, product: str, condition: str,
+                       title: str, url: str, price: float, now: float) -> None:
+        """Products are only ever added or updated, never removed."""
+        with self.conn:
+            self.conn.execute(
+                "INSERT INTO catalog VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?) ON CONFLICT(key) DO UPDATE SET "
+                "count=count+1, min_price=MIN(min_price, excluded.min_price), "
+                "max_price=MAX(max_price, excluded.max_price), total=total+excluded.total, "
+                "last_seen=excluded.last_seen, title=excluded.title, url=excluded.url",
+                (key, kind, category, item, product, condition, title, url, price, price, price, now, now))
+
+    def catalog_rows(self) -> list[dict]:
+        cur = self.conn.execute(
+            "SELECT * FROM catalog ORDER BY category, item, kind, condition, count DESC, product")
+        cols = [c[0] for c in cur.description]
+        return [dict(zip(cols, r)) for r in cur]
 
     def history_prices(self, source: str, since: float) -> dict[str, list[float]]:
         out: dict[str, list[float]] = {}

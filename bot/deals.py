@@ -16,6 +16,8 @@ class Deal:
     est_profit: float
     suspicious: bool
     elsewhere: dict[str, float] = field(default_factory=dict)  # usual price on other sites
+    product: str | None = None            # the product from products.yaml, if one matched
+    price_from: str = "listings"          # "estimate" (products.yaml) or "listings" (recent listings)
 
 
 def in_bounds(price: float, item: Item) -> bool:
@@ -23,11 +25,16 @@ def in_bounds(price: float, item: Item) -> bool:
 
 
 def evaluate(listing: Listing, item: Item, baseline: tuple[float, int] | None, s: Settings,
-             elsewhere: dict[str, float] | None = None) -> Deal | None:
-    if baseline is None:
+             elsewhere: dict[str, float] | None = None, product=None) -> Deal | None:
+    """Uses the product's estimated sell price if there is one, otherwise the usual price from recent listings."""
+    estimate = product.sell_price(listing.condition_group) if product else None
+    if estimate:
+        median, samples, price_from = estimate, (baseline or (0, 0))[1], "estimate"
+    elif baseline is not None and baseline[1] >= s.min_samples:
+        (median, samples), price_from = baseline, "listings"
+    else:
         return None
-    median, samples = baseline
-    if samples < s.min_samples or median <= 0 or median < item.min_usual_price or not in_bounds(listing.price, item):
+    if median <= 0 or median < item.min_usual_price or not in_bounds(listing.price, item):
         return None
     discount = (1 - listing.price / median) * 100
     resale = median * (1 - s.resale_fee_pct / 100) - s.resale_postage
@@ -37,4 +44,5 @@ def evaluate(listing: Listing, item: Item, baseline: tuple[float, int] | None, s
     if discount < min_discount or profit < min_profit:
         return None
     return Deal(listing, item, median, samples, round(discount, 1), round(profit, 2),
-                suspicious=discount >= s.suspicious_discount_pct, elsewhere=elsewhere or {})
+                suspicious=discount >= s.suspicious_discount_pct, elsewhere=elsewhere or {},
+                product=product.name if product else None, price_from=price_from)

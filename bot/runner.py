@@ -14,6 +14,7 @@ from .config import Item, Settings
 from .db import Store
 from .deals import Deal, evaluate, in_bounds
 from .matcher import Matcher
+from .products import ProductMatcher, title_signature
 from .models import CONDITIONS, FAULTY, RateLimited, price_key
 from .stats import robust_median
 
@@ -33,9 +34,12 @@ def plan_interval(settings: Settings, n_queries: int) -> tuple[int, float]:
 
 
 class Bot:
-    def __init__(self, settings: Settings, items: list[Item], store: Store, sources: list, alerter, now=time.time):
+    def __init__(self, settings: Settings, items: list[Item], store: Store, sources: list, alerter, now=time.time,
+                 products=(), exporter=None):
         self.settings, self.items, self.store, self.sources, self.alerter, self.now = \
             settings, items, store, sources, alerter, now
+        self.products = ProductMatcher(list(products))
+        self.exporter = exporter  # called with no arguments when the weekly product list is due
         self.matcher = Matcher(items, settings.global_exclude)
         self._delay = {src.name: src.interval_s for src in sources}
 
@@ -72,14 +76,32 @@ class Bot:
         self.store.set_meta(f"last_baseline:{source.name}", str(now))
 
     def _record(self, source, listings, now: float) -> None:
-        rows = []
+        matched = {}
         for listing in listings:
             if listing.condition_group == FAULTY:
                 continue
             item = self.matcher.match_listing(listing)
             if item and in_bounds(listing.price, item):
-                rows.append((listing.id, price_key(item.name, listing.condition_group), listing.price))
-        self.store.add_history(source.name, rows, now)
+                matched[listing.id] = (listing, item)
+        added = self.store.add_history(
+            source.name, [(l.id, price_key(i.name, l.condition_group), l.price) for l, i in matched.values()], now)
+        for lid in added:
+            self._catalog(*matched[lid], now)
+
+    def _catalog(self, listing, item, now: float) -> None:
+        """Adds the listing to the product catalog: under its product, or (for detailed categories)
+        as an unsorted title waiting to be made into a product."""
+        cond = listing.condition_group
+        product = self.products.match(item, listing.match_text)
+        specific = product is not None and bool(product.must)
+        if not specific and item.category in self.settings.detailed_categories:
+            sig = title_signature(listing.title) or "(no title)"
+            self.store.add_to_catalog(f"title|{item.name}|{cond}|{sig}", "title", item.category, item.name, sig,
+                                      cond, listing.title, listing.url, listing.price, now)
+        else:
+            name = product.name if product else item.name
+            self.store.add_to_catalog(f"product|{name}|{cond}", "product", item.category, item.name, name,
+                                      cond, listing.title, listing.url, listing.price, now)
 
     def run_scan(self, source) -> list[Deal]:
         warmup = not self.store.has_seen_any(source.name)  # first ever scan: just remember what's there
@@ -99,7 +121,8 @@ class Bot:
             baselines = self.store.get_baselines(price_key(item.name, listing.condition_group))
             elsewhere = {src: med for src, (med, n) in baselines.items()
                          if src != source.name and n >= self.settings.min_samples}
-            deal = evaluate(listing, item, baselines.get(source.name), self.settings, elsewhere)
+            product = self.products.match(item, listing.match_text)
+            deal = evaluate(listing, item, baselines.get(source.name), self.settings, elsewhere, product)
             if deal:
                 deals.append(deal)
                 self.alerter.send(deal)
@@ -123,7 +146,24 @@ class Bot:
             log.exception("[%s] check failed; retrying in %.0fs", source.name, delay)
         return self._delay[source.name]
 
+    def export_due(self) -> bool:
+        last = self.store.get_meta("last_export")
+        if last is None:  # first list comes a couple of days after the very first start
+            first_start = float(self.store.get_meta("first_start") or self.now())
+            return self.now() - first_start >= self.settings.first_export_after_days * 86400
+        return self.now() - float(last) >= self.settings.export_every_days * 86400
+
+    def maybe_export(self) -> None:
+        if self.exporter and self.export_due():
+            try:
+                self.exporter()
+                self.store.set_meta("last_export", str(self.now()))
+            except Exception:
+                log.exception("Weekly product list failed; will retry next check")
+
     def run_forever(self, stop: threading.Event) -> None:
+        if self.store.get_meta("first_start") is None:
+            self.store.set_meta("first_start", str(self.now()))
         for src in self.sources:
             log.info("Watching %s every %ss", src.name, src.interval_s)
         next_run = {src.name: 0.0 for src in self.sources}
@@ -133,6 +173,7 @@ class Bot:
                     break
                 if time.monotonic() >= next_run[src.name]:
                     next_run[src.name] = time.monotonic() + self.tick(src)
+                    self.maybe_export()
             stop.wait(max(0.5, min(next_run.values()) - time.monotonic()))
         log.info("Stopped.")
 

@@ -1,0 +1,263 @@
+# The product file: what each product sells for, new and used.
+#
+# The bot uses these sell prices to decide if a listing is a good flip. Where a price is blank,
+# it uses the usual price from recent listings instead.
+#
+# Every week the bot posts its product list (everything it has seen) to Discord. Send that file to
+# Claude, who fills in sell_new / sell_used here and adds new products. Products are never removed.
+#
+#   name:      the product. If it's the same as a watchlist item, the price covers that whole item.
+#   item:      for a more specific product: the watchlist item it belongs to
+#   must:      for a more specific product: words that pick it out ("a|b" means either)
+#   sell_new / sell_used: estimated sell price in £ (blank = not estimated yet)
+products:
+
+  # ---- PC Parts Bot ----
+  - {name: GTX 1060, sell_new: , sell_used: }
+  - {name: GTX 1070, sell_new: , sell_used: }
+  - {name: GTX 1070 Ti, sell_new: , sell_used: }
+  - {name: GTX 1080, sell_new: , sell_used: }
+  - {name: GTX 1080 Ti, sell_new: , sell_used: }
+  - {name: GTX 1660, sell_new: , sell_used: }
+  - {name: GTX 1660 Super, sell_new: , sell_used: }
+  - {name: GTX 1660 Ti, sell_new: , sell_used: }
+  - {name: RTX 2060, sell_new: , sell_used: }
+  - {name: RTX 2060 Super, sell_new: , sell_used: }
+  - {name: RTX 2070, sell_new: , sell_used: }
+  - {name: RTX 2070 Super, sell_new: , sell_used: }
+  - {name: RTX 2080, sell_new: , sell_used: }
+  - {name: RTX 2080 Super, sell_new: , sell_used: }
+  - {name: RTX 2080 Ti, sell_new: , sell_used: }
+  - {name: RTX 3050, sell_new: , sell_used: }
+  - {name: RTX 3060, sell_new: , sell_used: }
+  - {name: RTX 3060 Ti, sell_new: , sell_used: }
+  - {name: RTX 3070, sell_new: , sell_used: }
+  - {name: RTX 3070 Ti, sell_new: , sell_used: }
+  - {name: RTX 3080, sell_new: , sell_used: }
+  - {name: RTX 3080 Ti, sell_new: , sell_used: }
+  - {name: RTX 3090, sell_new: , sell_used: }
+  - {name: RTX 3090 Ti, sell_new: , sell_used: }
+  - {name: RTX 4060, sell_new: , sell_used: }
+  - {name: RTX 4060 Ti, sell_new: , sell_used: }
+  - {name: RTX 4070, sell_new: , sell_used: }
+  - {name: RTX 4070 Super, sell_new: , sell_used: }
+  - {name: RTX 4070 Ti, sell_new: , sell_used: }
+  - {name: RTX 4070 Ti Super, sell_new: , sell_used: }
+  - {name: RTX 4080, sell_new: , sell_used: }
+  - {name: RTX 4080 Super, sell_new: , sell_used: }
+  - {name: RTX 5060, sell_new: , sell_used: }
+  - {name: RTX 5060 Ti, sell_new: , sell_used: }
+  - {name: RTX 5070, sell_new: , sell_used: }
+  - {name: RTX 5070 Ti, sell_new: , sell_used: }
+  - {name: RTX 5080, sell_new: , sell_used: }
+  - {name: RX 580, sell_new: , sell_used: }
+  - {name: RX 5600 XT, sell_new: , sell_used: }
+  - {name: RX 5700 XT, sell_new: , sell_used: }
+  - {name: RX 6600, sell_new: , sell_used: }
+  - {name: RX 6600 XT, sell_new: , sell_used: }
+  - {name: RX 6650 XT, sell_new: , sell_used: }
+  - {name: RX 6700 XT, sell_new: , sell_used: }
+  - {name: RX 6750 XT, sell_new: , sell_used: }
+  - {name: RX 6800, sell_new: , sell_used: }
+  - {name: RX 6800 XT, sell_new: , sell_used: }
+  - {name: RX 6900 XT, sell_new: , sell_used: }
+  - {name: RX 6950 XT, sell_new: , sell_used: }
+  - {name: RX 7600, sell_new: , sell_used: }
+  - {name: RX 7600 XT, sell_new: , sell_used: }
+  - {name: RX 7700 XT, sell_new: , sell_used: }
+  - {name: RX 7800 XT, sell_new: , sell_used: }
+  - {name: RX 7900 GRE, sell_new: , sell_used: }
+  - {name: RX 7900 XT, sell_new: , sell_used: }
+  - {name: RX 7900 XTX, sell_new: , sell_used: }
+  - {name: RX 9060 XT, sell_new: , sell_used: }
+  - {name: RX 9070, sell_new: , sell_used: }
+  - {name: RX 9070 XT, sell_new: , sell_used: }
+  - {name: DDR5 64GB, sell_new: , sell_used: }
+  - {name: DDR5 32GB, sell_new: , sell_used: }
+  - {name: DDR5 16GB, sell_new: , sell_used: }
+  - {name: DDR4 64GB, sell_new: , sell_used: }
+  - {name: DDR4 32GB, sell_new: , sell_used: }
+  - {name: DDR4 16GB, sell_new: , sell_used: }
+  - {name: DDR4 8GB, sell_new: , sell_used: }
+  - {name: DDR3 32GB, sell_new: , sell_used: }
+  - {name: DDR3 16GB, sell_new: , sell_used: }
+  - {name: DDR3 8GB, sell_new: , sell_used: }
+  - {name: Laptop DDR5 64GB, sell_new: , sell_used: }
+  - {name: Laptop DDR5 32GB, sell_new: , sell_used: }
+  - {name: Laptop DDR5 16GB, sell_new: , sell_used: }
+  - {name: Laptop DDR4 32GB, sell_new: , sell_used: }
+  - {name: Laptop DDR4 16GB, sell_new: , sell_used: }
+  - {name: Laptop DDR4 8GB, sell_new: , sell_used: }
+  - {name: Ryzen 5 3600, sell_new: , sell_used: }
+  - {name: Ryzen 5 5600, sell_new: , sell_used: }
+  - {name: Ryzen 5 5600X, sell_new: , sell_used: }
+  - {name: Ryzen 7 5700X, sell_new: , sell_used: }
+  - {name: Ryzen 7 5700X3D, sell_new: , sell_used: }
+  - {name: Ryzen 7 5800X, sell_new: , sell_used: }
+  - {name: Ryzen 7 5800X3D, sell_new: , sell_used: }
+  - {name: Ryzen 9 5900X, sell_new: , sell_used: }
+  - {name: Ryzen 9 5950X, sell_new: , sell_used: }
+  - {name: Ryzen 5 7600, sell_new: , sell_used: }
+  - {name: Ryzen 5 7600X, sell_new: , sell_used: }
+  - {name: Ryzen 7 7700, sell_new: , sell_used: }
+  - {name: Ryzen 7 7700X, sell_new: , sell_used: }
+  - {name: Ryzen 7 7800X3D, sell_new: , sell_used: }
+  - {name: Ryzen 9 7900X, sell_new: , sell_used: }
+  - {name: Ryzen 9 7950X, sell_new: , sell_used: }
+  - {name: Ryzen 5 9600X, sell_new: , sell_used: }
+  - {name: Ryzen 7 9700X, sell_new: , sell_used: }
+  - {name: Ryzen 7 9800X3D, sell_new: , sell_used: }
+  - {name: Ryzen 9 9900X, sell_new: , sell_used: }
+  - {name: Ryzen 9 9950X, sell_new: , sell_used: }
+  - {name: B450 Motherboard, sell_new: , sell_used: }
+  - {name: B550 Motherboard, sell_new: , sell_used: }
+  - {name: X570 Motherboard, sell_new: , sell_used: }
+  - {name: B650 Motherboard, sell_new: , sell_used: }
+  - {name: X670 Motherboard, sell_new: , sell_used: }
+  - {name: B850 Motherboard, sell_new: , sell_used: }
+  - {name: X870 Motherboard, sell_new: , sell_used: }
+  - {name: B760 Motherboard, sell_new: , sell_used: }
+  - {name: Z690 Motherboard, sell_new: , sell_used: }
+  - {name: Z790 Motherboard, sell_new: , sell_used: }
+  - {name: NZXT Kraken 360, sell_new: , sell_used: }
+  - {name: NZXT Kraken 280, sell_new: , sell_used: }
+  - {name: NZXT Kraken 240, sell_new: , sell_used: }
+  - {name: Arctic Liquid Freezer 420, sell_new: , sell_used: }
+  - {name: Arctic Liquid Freezer 360, sell_new: , sell_used: }
+  - {name: Corsair H150i, sell_new: , sell_used: }
+  - {name: Corsair H100i, sell_new: , sell_used: }
+  - {name: Lian Li Galahad 360, sell_new: , sell_used: }
+  - {name: DeepCool 360 AIO, sell_new: , sell_used: }
+  - {name: Noctua NH-D15, sell_new: , sell_used: }
+  - {name: 2.5in SSD 2TB, sell_new: , sell_used: }
+  - {name: 2.5in SSD 1TB, sell_new: , sell_used: }
+  - {name: 2.5in SSD 500GB, sell_new: , sell_used: }
+  - {name: NVMe SSD 4TB, sell_new: , sell_used: }
+  - {name: NVMe SSD 2TB, sell_new: , sell_used: }
+  - {name: NVMe SSD 1TB, sell_new: , sell_used: }
+
+  # ---- Console Bot ----
+  - {name: Nintendo Switch 2, sell_new: , sell_used: }
+  - {name: Nintendo Switch OLED, sell_new: , sell_used: }
+  - {name: PS5 Disc, sell_new: , sell_used: }
+  - {name: PS5 Digital, sell_new: , sell_used: }
+  - {name: PS5 Slim Disc, sell_new: , sell_used: }
+  - {name: PS5 Slim Digital, sell_new: , sell_used: }
+  - {name: PS5 Pro, sell_new: , sell_used: }
+  - {name: Xbox Series X, sell_new: , sell_used: }
+  - {name: Xbox Series S, sell_new: , sell_used: }
+
+  # ---- Clothes Bot ----
+  - {name: Ralph Lauren Jacket, sell_new: , sell_used: }
+  - {name: "Ralph Lauren Hoodie & Knit", sell_new: , sell_used: }
+  - {name: Ralph Lauren Top, sell_new: , sell_used: }
+  - {name: Ralph Lauren Bottoms, sell_new: , sell_used: }
+  - {name: Ralph Lauren Tracksuit, sell_new: , sell_used: }
+  - {name: Jordan Jacket, sell_new: , sell_used: }
+  - {name: "Jordan Hoodie & Knit", sell_new: , sell_used: }
+  - {name: Jordan Top, sell_new: , sell_used: }
+  - {name: Jordan Bottoms, sell_new: , sell_used: }
+  - {name: Jordan Tracksuit, sell_new: , sell_used: }
+  - {name: Nike Jacket, sell_new: , sell_used: }
+  - {name: "Nike Hoodie & Knit", sell_new: , sell_used: }
+  - {name: Nike Top, sell_new: , sell_used: }
+  - {name: Nike Bottoms, sell_new: , sell_used: }
+  - {name: Nike Tracksuit, sell_new: , sell_used: }
+  - {name: The North Face Jacket, sell_new: , sell_used: }
+  - {name: "The North Face Hoodie & Knit", sell_new: , sell_used: }
+  - {name: The North Face Top, sell_new: , sell_used: }
+  - {name: The North Face Bottoms, sell_new: , sell_used: }
+  - {name: The North Face Tracksuit, sell_new: , sell_used: }
+  - {name: Stone Island Jacket, sell_new: , sell_used: }
+  - {name: "Stone Island Hoodie & Knit", sell_new: , sell_used: }
+  - {name: Stone Island Top, sell_new: , sell_used: }
+  - {name: Stone Island Bottoms, sell_new: , sell_used: }
+  - {name: Stone Island Tracksuit, sell_new: , sell_used: }
+  - {name: C.P. Company Jacket, sell_new: , sell_used: }
+  - {name: "C.P. Company Hoodie & Knit", sell_new: , sell_used: }
+  - {name: C.P. Company Top, sell_new: , sell_used: }
+  - {name: C.P. Company Bottoms, sell_new: , sell_used: }
+  - {name: C.P. Company Tracksuit, sell_new: , sell_used: }
+  - {name: Moncler Jacket, sell_new: , sell_used: }
+  - {name: "Moncler Hoodie & Knit", sell_new: , sell_used: }
+  - {name: Moncler Top, sell_new: , sell_used: }
+  - {name: Moncler Bottoms, sell_new: , sell_used: }
+  - {name: Moncler Tracksuit, sell_new: , sell_used: }
+  - {name: "Arc'teryx Jacket", sell_new: , sell_used: }
+  - {name: "Arc'teryx Hoodie & Knit", sell_new: , sell_used: }
+  - {name: "Arc'teryx Top", sell_new: , sell_used: }
+  - {name: "Arc'teryx Bottoms", sell_new: , sell_used: }
+  - {name: "Arc'teryx Tracksuit", sell_new: , sell_used: }
+  - {name: Canada Goose Jacket, sell_new: , sell_used: }
+  - {name: "Canada Goose Hoodie & Knit", sell_new: , sell_used: }
+  - {name: Canada Goose Top, sell_new: , sell_used: }
+  - {name: Canada Goose Bottoms, sell_new: , sell_used: }
+  - {name: Canada Goose Tracksuit, sell_new: , sell_used: }
+  - {name: Barbour Jacket, sell_new: , sell_used: }
+  - {name: "Barbour Hoodie & Knit", sell_new: , sell_used: }
+  - {name: Barbour Top, sell_new: , sell_used: }
+  - {name: Barbour Bottoms, sell_new: , sell_used: }
+  - {name: Barbour Tracksuit, sell_new: , sell_used: }
+  - {name: Burberry Jacket, sell_new: , sell_used: }
+  - {name: "Burberry Hoodie & Knit", sell_new: , sell_used: }
+  - {name: Burberry Top, sell_new: , sell_used: }
+  - {name: Burberry Bottoms, sell_new: , sell_used: }
+  - {name: Burberry Tracksuit, sell_new: , sell_used: }
+  - {name: Patagonia Jacket, sell_new: , sell_used: }
+  - {name: "Patagonia Hoodie & Knit", sell_new: , sell_used: }
+  - {name: Patagonia Top, sell_new: , sell_used: }
+  - {name: Patagonia Bottoms, sell_new: , sell_used: }
+  - {name: Patagonia Tracksuit, sell_new: , sell_used: }
+  - {name: Montbell Jacket, sell_new: , sell_used: }
+  - {name: "Montbell Hoodie & Knit", sell_new: , sell_used: }
+  - {name: Montbell Top, sell_new: , sell_used: }
+  - {name: Montbell Bottoms, sell_new: , sell_used: }
+  - {name: Montbell Tracksuit, sell_new: , sell_used: }
+  - {name: Acne Studios Jacket, sell_new: , sell_used: }
+  - {name: "Acne Studios Hoodie & Knit", sell_new: , sell_used: }
+  - {name: Acne Studios Top, sell_new: , sell_used: }
+  - {name: Acne Studios Bottoms, sell_new: , sell_used: }
+  - {name: Acne Studios Tracksuit, sell_new: , sell_used: }
+  - {name: Stussy Jacket, sell_new: , sell_used: }
+  - {name: "Stussy Hoodie & Knit", sell_new: , sell_used: }
+  - {name: Stussy Top, sell_new: , sell_used: }
+  - {name: Stussy Bottoms, sell_new: , sell_used: }
+  - {name: Stussy Tracksuit, sell_new: , sell_used: }
+  - {name: Represent Jacket, sell_new: , sell_used: }
+  - {name: "Represent Hoodie & Knit", sell_new: , sell_used: }
+  - {name: Represent Top, sell_new: , sell_used: }
+  - {name: Represent Bottoms, sell_new: , sell_used: }
+  - {name: Represent Tracksuit, sell_new: , sell_used: }
+  - {name: Cole Buxton Jacket, sell_new: , sell_used: }
+  - {name: "Cole Buxton Hoodie & Knit", sell_new: , sell_used: }
+  - {name: Cole Buxton Top, sell_new: , sell_used: }
+  - {name: Cole Buxton Bottoms, sell_new: , sell_used: }
+  - {name: Cole Buxton Tracksuit, sell_new: , sell_used: }
+  - {name: Corteiz Jacket, sell_new: , sell_used: }
+  - {name: "Corteiz Hoodie & Knit", sell_new: , sell_used: }
+  - {name: Corteiz Top, sell_new: , sell_used: }
+  - {name: Corteiz Bottoms, sell_new: , sell_used: }
+  - {name: Corteiz Tracksuit, sell_new: , sell_used: }
+  - {name: Trapstar Jacket, sell_new: , sell_used: }
+  - {name: "Trapstar Hoodie & Knit", sell_new: , sell_used: }
+  - {name: Trapstar Top, sell_new: , sell_used: }
+  - {name: Trapstar Bottoms, sell_new: , sell_used: }
+  - {name: Trapstar Tracksuit, sell_new: , sell_used: }
+  - {name: Palace Jacket, sell_new: , sell_used: }
+  - {name: "Palace Hoodie & Knit", sell_new: , sell_used: }
+  - {name: Palace Top, sell_new: , sell_used: }
+  - {name: Palace Bottoms, sell_new: , sell_used: }
+  - {name: Palace Tracksuit, sell_new: , sell_used: }
+  - {name: Supreme Jacket, sell_new: , sell_used: }
+  - {name: "Supreme Hoodie & Knit", sell_new: , sell_used: }
+  - {name: Supreme Top, sell_new: , sell_used: }
+  - {name: Supreme Bottoms, sell_new: , sell_used: }
+  - {name: Supreme Tracksuit, sell_new: , sell_used: }
+  - {name: Carhartt Jacket, sell_new: , sell_used: }
+  - {name: "Carhartt Hoodie & Knit", sell_new: , sell_used: }
+  - {name: Carhartt Top, sell_new: , sell_used: }
+  - {name: Carhartt Bottoms, sell_new: , sell_used: }
+  - {name: Carhartt Tracksuit, sell_new: , sell_used: }
+  - {name: Nike Tech Fleece Hoodie, sell_new: , sell_used: }
+  - {name: Nike Tech Fleece Joggers, sell_new: , sell_used: }
+  - {name: Nike Tech Fleece Tracksuit, sell_new: , sell_used: }

@@ -33,9 +33,11 @@ def build_message(deal: Deal, category: Category) -> dict:
     site = site_name(l.source)
     fields = [
         {"name": "You pay", "value": price_breakdown(l), "inline": True},
-        {"name": f"Usual {l.condition_group} on {site}", "value": f"£{deal.median:.2f} ({deal.samples} listings)", "inline": True},
+        {"name": f"Sell price ({l.condition_group})",
+         "value": f"£{deal.median:.2f} (estimate)" if deal.price_from == "estimate"
+                  else f"£{deal.median:.2f} (usual on {site}, {deal.samples} listings)", "inline": True},
         {"name": "Est. profit", "value": f"£{deal.est_profit:.2f} ({deal.discount_pct:.0f}% under)", "inline": True},
-        {"name": "Item", "value": deal.item.name, "inline": True},
+        {"name": "Product", "value": deal.product or deal.item.name, "inline": True},
     ]
     for other, median in deal.elsewhere.items():
         fields.append({"name": f"Usual {l.condition_group} on {site_name(other)}", "value": f"£{median:.2f}", "inline": True})
@@ -63,6 +65,20 @@ class Alerter:
         url = self.webhooks.get(category.key)
         if url:
             self.post(url, build_message(deal, category))
+
+    def post_file(self, url: str, filename: str, data: bytes, message: str, username: str = "Product List") -> bool:
+        """Posts a file (e.g. the weekly product list) to a Discord webhook."""
+        import json as _json
+        try:
+            r = self.session.post(url, data={"payload_json": _json.dumps({"username": username, "content": message})},
+                                  files={"files[0]": (filename, data)}, timeout=60)
+        except requests.RequestException as e:
+            log.warning("Discord file upload failed: %s", e)
+            return False
+        if r.status_code >= 400:
+            log.warning("Discord rejected the file (%s): %s", r.status_code, r.text[:200])
+            return False
+        return True
 
     def post(self, url: str, payload: dict) -> bool:
         for _ in range(3):

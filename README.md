@@ -23,6 +23,20 @@ with words like faulty / damaged / not working) are ignored completely.
 
 Edit `watchlist.yaml` to change items, categories and thresholds.
 
+## Watchlist vs product file
+- **`watchlist.yaml`** says what to search for.
+- **`products.yaml`** says what things sell for (`sell_new` / `sell_used`). Where a product has a sell
+  price, the bot judges flips against it; where it's blank, it uses the usual price from recent listings.
+
+The bot also keeps a **product list** of everything it has seen, in its database (never deleted). For
+clothes it keeps each distinct listing title as an "unsorted title", so they can be turned into specific
+products (e.g. "Ralph Lauren Harrington Jacket"). Two days after first starting, and then every 7 days, it
+posts this list as a CSV to the Discord channel in `DISCORD_WEBHOOK_PRODUCTS`.
+
+**Weekly routine:** download the CSV from Discord and send it to Claude. Claude adds products and sell
+price estimates to `products.yaml` and pushes them; Railway redeploys with the new prices.
+`python -m bot export` posts the list straight away.
+
 ## 1. eBay API keys (free)
 1. Sign up at developer.ebay.com, then create a **Production** keyset.
 2. eBay asks how you handle "marketplace account deletion" notifications. This bot stores no eBay
@@ -33,6 +47,7 @@ Edit `watchlist.yaml` to change items, categories and thresholds.
 In each channel: Edit Channel → Integrations → Webhooks → New Webhook → Copy URL.
 Category `pc` uses `DISCORD_WEBHOOK_PC`, `consoles` uses `DISCORD_WEBHOOK_CONSOLES`, and so on.
 `DISCORD_WEBHOOK_URL` is the fallback for any category without its own.
+Make one more channel (e.g. #product-list) for the weekly product list: `DISCORD_WEBHOOK_PRODUCTS`.
 
 ## 3. Railway
 1. Push this folder to a GitHub repo, then on Railway: New Project → Deploy from GitHub repo.

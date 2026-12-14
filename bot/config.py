@@ -57,6 +57,9 @@ class Settings:
     vinted_baseline_pages: int = 30
     vinted_max_pages_per_check: int = 3
     history_days: int = 7
+    detailed_categories: tuple[str, ...] = ("clothes",)  # record each listing title, to sort into products
+    export_every_days: float = 7
+    first_export_after_days: float = 2
     vinted_buy_postage: float = 3.0
     vinted_request_gap_s: float = 3.0
 
@@ -83,6 +86,8 @@ def load_watchlist(path: str | Path) -> tuple[Settings, dict[str, Category], lis
     if unknown:
         raise ValueError(f"Unknown settings in {path}: {', '.join(sorted(unknown))}")
     raw["global_exclude"] = tuple(raw.get("global_exclude") or ())
+    if "detailed_categories" in raw:
+        raw["detailed_categories"] = tuple(raw["detailed_categories"] or ())
     settings = Settings(**raw)
 
     categories: dict[str, Category] = {}

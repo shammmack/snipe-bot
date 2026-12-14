@@ -2,6 +2,7 @@
   python -m bot              run the bot
   python -m bot check        show what's watched where, and request rates
   python -m bot test-alert   send a sample message to every category's Discord channel
+  python -m bot export       post the product list to Discord now (and save it as data/products.csv)
 """
 from __future__ import annotations
 
@@ -10,6 +11,8 @@ import logging
 import os
 import signal
 import threading
+from datetime import datetime, timezone
+from pathlib import Path
 
 from .alerts import Alerter, build_message
 from .config import Category, Item, Settings, load_secrets, load_watchlist, webhooks_from_env
@@ -17,6 +20,7 @@ from .db import Store
 from .deals import Deal
 from .ebay import EbayClient, EbaySource, build_queries
 from .models import Listing
+from .products import catalog_csv, load_products
 from .runner import Bot, plan_interval
 from .vinted import Feed, VintedClient, VintedSource
 
@@ -54,18 +58,22 @@ def build_sources(settings: Settings, categories, items, secrets, log) -> list:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="python -m bot")
-    parser.add_argument("command", nargs="?", default="run", choices=["run", "check", "test-alert"])
+    parser.add_argument("command", nargs="?", default="run", choices=["run", "check", "test-alert", "export"])
     parser.add_argument("--watchlist", default=os.environ.get("WATCHLIST_PATH", "watchlist.yaml"))
+    parser.add_argument("--products", default=os.environ.get("PRODUCTS_PATH", "products.yaml"))
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     log = logging.getLogger("bot")
 
     settings, categories, items = load_watchlist(args.watchlist)
+    products = load_products(args.products, items)
     webhooks = webhooks_from_env(categories)
     secrets = load_secrets()
+    products_webhook = os.environ.get("DISCORD_WEBHOOK_PRODUCTS", "").strip()
 
     if args.command == "check":
-        print(f"{len(items)} items in {len(categories)} categories")
+        priced = sum(1 for p in products if p.sell_new or p.sell_used)
+        print(f"{len(items)} items in {len(categories)} categories; {len(products)} products, {priced} with sell prices")
         for cat in categories.values():
             names = ", ".join(i.name for i in items if i.category == cat.key) or "(no items)"
             hook = "webhook set" if cat.key in webhooks else f"no webhook: set {cat.webhook_env}"
@@ -104,10 +112,33 @@ def main(argv=None) -> int:
             print(f"{cat.name}: {'sent' if ok else 'FAILED'}")
         return 0
 
+    store = Store(secrets.db_path)
+
+    def export() -> None:
+        rows = store.catalog_rows()
+        data = catalog_csv(rows, products)
+        out = Path(secrets.db_path).parent / "products.csv"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(data)
+        day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        unsorted = sum(1 for r in rows if r["kind"] == "title")
+        log.info("Product list: %d rows (%d unsorted titles) saved to %s", len(rows), unsorted, out)
+        if not products_webhook:
+            log.warning("Set DISCORD_WEBHOOK_PRODUCTS to get the weekly product list in Discord")
+            return
+        message = (f"Weekly product list ({day}): {len(rows)} rows, {unsorted} unsorted titles. "
+                   "Send this file to Claude to get sell price estimates added.")
+        if not alerter.post_file(products_webhook, f"products-{day}.csv", data, message):
+            raise RuntimeError("could not post the product list to Discord")
+
+    if args.command == "export":
+        export()
+        return 0
+
     sources = build_sources(settings, categories, items, secrets, log)
     if not sources:
         raise SystemExit("Nothing to watch: add eBay keys or Vinted categories.")
-    bot = Bot(settings, items, Store(secrets.db_path), sources, alerter)
+    bot = Bot(settings, items, store, sources, alerter, products=products, exporter=export)
     stop = threading.Event()
     signal.signal(signal.SIGTERM, lambda *_: stop.set())  # Railway sends this on redeploy
     signal.signal(signal.SIGINT, lambda *_: stop.set())

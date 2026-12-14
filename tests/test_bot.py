@@ -247,7 +247,8 @@ def test_vinted_alert_shows_fee_and_estimated_postage():
     deal = evaluate(l, PS5, (450, 20), Settings(**NO_FEES), {"ebay": 470})
     fields = {f["name"]: f["value"] for f in build_message(deal, CATS["consoles"])["embeds"][0]["fields"]}
     assert fields["You pay"] == "£318.70 (£300.00 + £15.70 buyer fee + ~£3.00 postage)"
-    assert fields["Usual used on Vinted"].startswith("£450.00") and fields["Usual used on eBay"] == "£470.00"
+    assert fields["Sell price (used)"] == "£450.00 (usual on Vinted, 20 listings)"
+    assert fields["Usual used on eBay"] == "£470.00"
 
 
 def test_sample_watchlist_loads():
