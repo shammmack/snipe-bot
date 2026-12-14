@@ -1,0 +1,43 @@
+# Snipe Bot
+
+Watches eBay UK for listings priced well below their usual price and posts them to Discord,
+with a separate bot and channel per category (PC parts, consoles, clothes, ...).
+
+- **Every 24h:** fetches the last 48h of listings for everything on the watchlist, then works out
+  each item's usual price (median, with junk and outliers removed).
+- **Every 30s:** one combined search for newly listed items. Each listing is sorted back to its item;
+  if it's at least `discount_pct` under the usual price and the estimated profit is at least `min_profit`,
+  it's posted to that item's category channel.
+
+Edit `watchlist.yaml` to change items, categories and thresholds.
+
+## 1. eBay API keys (free)
+1. Sign up at developer.ebay.com, then create a **Production** keyset.
+2. eBay asks how you handle "marketplace account deletion" notifications. This bot stores no eBay
+   user data, so choose the option to apply for an exemption.
+3. Copy the **App ID** to `EBAY_CLIENT_ID` and the **Cert ID** to `EBAY_CLIENT_SECRET`.
+
+## 2. Discord webhooks (one per category)
+In each channel: Edit Channel → Integrations → Webhooks → New Webhook → Copy URL.
+Category `pc` uses `DISCORD_WEBHOOK_PC`, `consoles` uses `DISCORD_WEBHOOK_CONSOLES`, and so on.
+`DISCORD_WEBHOOK_URL` is the fallback for any category without its own.
+
+## 3. Railway
+1. Push this folder to a GitHub repo, then on Railway: New Project → Deploy from GitHub repo.
+2. In the service's **Variables**, add the variables from `.env.example`.
+3. Add a **Volume** mounted at `/data` and set `DB_PATH=/data/bot.db`, so prices and seen listings
+   survive redeploys.
+4. Keep it at **1 replica**.
+
+## Commands
+```
+python -m bot check        # show categories, the combined search and the eBay call budget
+python -m bot test-alert   # post a sample message to each category's channel
+python -m bot              # run
+python -m pytest           # tests
+```
+
+## Limits
+- eBay gives about 5,000 API calls a day. If the watchlist gets long enough to need several combined
+  searches, the bot slows the scan automatically to stay under the limit (`check` shows by how much).
+- Auctions are skipped: a current bid isn't a real price.

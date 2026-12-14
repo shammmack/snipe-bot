@@ -1,0 +1,36 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from .config import Item, Settings
+from .ebay import Listing
+
+
+@dataclass(frozen=True)
+class Deal:
+    listing: Listing
+    item: Item
+    median: float
+    samples: int
+    discount_pct: float
+    est_profit: float
+    suspicious: bool
+
+
+def in_bounds(price: float, item: Item) -> bool:
+    return price >= item.min_price and (item.max_price is None or price <= item.max_price)
+
+
+def evaluate(listing: Listing, item: Item, baseline: tuple[float, int] | None, s: Settings) -> Deal | None:
+    if baseline is None:
+        return None
+    median, samples = baseline
+    if samples < s.min_samples or median <= 0 or not in_bounds(listing.price, item):
+        return None
+    discount = (1 - listing.price / median) * 100
+    resale = median * (1 - s.resale_fee_pct / 100) - s.resale_postage
+    profit = resale - listing.price
+    if discount < s.discount_pct or profit < s.min_profit:
+        return None
+    return Deal(listing, item, median, samples, round(discount, 1), round(profit, 2),
+                suspicious=discount >= s.suspicious_discount_pct)

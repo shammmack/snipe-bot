@@ -1,0 +1,85 @@
+# Everything the bot watches. Edit this, then redeploy.
+#
+# Each category posts to its own Discord channel under its own bot name.
+# The webhook URL for category "pc" goes in the Railway variable DISCORD_WEBHOOK_PC,
+# for "consoles" in DISCORD_WEBHOOK_CONSOLES, and so on.
+categories:
+  pc:
+    name: PC Parts Bot
+    color: "#3B82F6"
+  consoles:
+    name: Console Bot
+    color: "#22C55E"
+  clothes:
+    name: Clothes Bot
+    color: "#F97316"
+
+settings:
+  scan_interval_s: 30        # how often to check for new listings (slowed automatically if over eBay's limit)
+  baseline_interval_h: 24    # how often to recalculate usual prices...
+  baseline_window_h: 48      # ...from listings posted in this many hours
+  discount_pct: 25           # alert when at least this % under the usual price
+  min_profit: 15             # ...and estimated profit is at least this many £
+  resale_fee_pct: 13         # fees when you resell (eBay business sellers ~13%; private UK sellers 0%)
+  resale_postage: 4          # postage you'll pay when you resell
+  min_samples: 5             # need this many listings before trusting an item's usual price
+  global_exclude:            # titles with any of these are ignored everywhere
+    - box only
+    - empty box
+    - faulty
+    - for parts
+    - spares
+    - repair
+    - broken
+    - not working
+    - untested
+    - job lot
+    - cracked
+    - read description
+
+# query:     the words searched for (all queries are combined into one eBay search)
+# must:      optional; words that must all be in the title (default: the query's words)
+# exclude:   words that rule a listing out for this item
+# min_price / max_price: ignore listings outside this range (kills accessories and joke prices)
+items:
+  - name: RTX 3060
+    category: pc
+    query: rtx 3060
+    exclude: [ti, laptop]
+    min_price: 120
+    max_price: 350
+
+  - name: RTX 3070
+    category: pc
+    query: rtx 3070
+    exclude: [ti, laptop]
+    min_price: 180
+    max_price: 450
+
+  - name: DDR4 16GB 3200
+    category: pc
+    query: ddr4 16gb 3200
+    exclude: [laptop, sodimm, so dimm]
+    min_price: 15
+    max_price: 80
+
+  - name: PS5 Disc
+    category: consoles
+    query: ps5 disc console
+    must: [ps5, console]
+    exclude: [digital]
+    min_price: 250
+    max_price: 500
+
+  - name: Switch OLED
+    category: consoles
+    query: switch oled console
+    must: [switch, oled]
+    min_price: 150
+    max_price: 300
+
+  - name: Nike Tech Fleece
+    category: clothes
+    query: nike tech fleece
+    min_price: 20
+    max_price: 120

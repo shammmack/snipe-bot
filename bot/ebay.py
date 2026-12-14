@@ -1,0 +1,156 @@
+"""eBay Browse API client (official API: https://developer.ebay.com/api-docs/buy/browse/overview.html)."""
+from __future__ import annotations
+
+import base64
+import logging
+import time
+from dataclasses import dataclass
+from datetime import datetime
+
+import requests
+
+log = logging.getLogger(__name__)
+
+TOKEN_URL = "https://api.ebay.com/identity/v1/oauth2/token"
+SEARCH_URL = "https://api.ebay.com/buy/browse/v1/item_summary/search"
+SCOPE = "https://api.ebay.com/oauth/api_scope"
+PAGE_SIZE = 200
+
+
+class EbayError(Exception):
+    pass
+
+
+class RateLimited(EbayError):
+    def __init__(self, retry_after: float | None = None):
+        super().__init__(f"eBay rate limit hit (retry after {retry_after}s)")
+        self.retry_after = retry_after
+
+
+@dataclass(frozen=True)
+class Listing:
+    source: str
+    id: str
+    title: str
+    price: float       # item + postage: what you'd actually pay
+    item_price: float
+    postage: float
+    url: str
+    image: str | None = None
+    condition: str | None = None
+
+
+def build_queries(queries: list[str], max_chars: int) -> list[str]:
+    """Packs every watchlist query into as few eBay 'OR' searches as fit: (rtx 3060, ps5, ...)."""
+    def render(parts):
+        return parts[0] if len(parts) == 1 else "(" + ", ".join(parts) + ")"
+
+    groups, current = [], []
+    for q in dict.fromkeys(q.replace(",", " ").strip() for q in queries):
+        if not q:
+            continue
+        if current and len(render(current + [q])) > max_chars:
+            groups.append(render(current))
+            current = [q]
+        else:
+            current.append(q)
+    if current:
+        groups.append(render(current))
+    return groups
+
+
+def parse_listing(summary: dict, currency: str) -> Listing | None:
+    price = summary.get("price") or {}
+    if price.get("currency") != currency or "itemId" not in summary:
+        return None
+    try:
+        item_price = float(price["value"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    postage = 0.0
+    for option in summary.get("shippingOptions") or []:
+        cost = option.get("shippingCost") or {}
+        try:
+            postage = float(cost["value"])
+            break
+        except (KeyError, TypeError, ValueError):
+            continue
+    return Listing(
+        source="ebay",
+        id=str(summary["itemId"]),
+        title=summary.get("title", ""),
+        price=round(item_price + postage, 2),
+        item_price=item_price,
+        postage=postage,
+        url=summary.get("itemWebUrl", ""),
+        image=(summary.get("image") or {}).get("imageUrl"),
+        condition=summary.get("condition"),
+    )
+
+
+class EbayClient:
+    def __init__(self, client_id, client_secret, *, marketplace="EBAY_GB", country="GB",
+                 currency="GBP", session=None, timeout=20):
+        self.client_id, self.client_secret = client_id, client_secret
+        self.marketplace, self.country, self.currency = marketplace, country, currency
+        self.session = session or requests.Session()
+        self.timeout = timeout
+        self.calls = 0
+        self._token: str | None = None
+        self._token_expiry = 0.0
+
+    def _get_token(self) -> str:
+        if self._token and time.time() < self._token_expiry - 120:
+            return self._token
+        auth = base64.b64encode(f"{self.client_id}:{self.client_secret}".encode()).decode()
+        r = self.session.post(
+            TOKEN_URL,
+            headers={"Authorization": f"Basic {auth}", "Content-Type": "application/x-www-form-urlencoded"},
+            data={"grant_type": "client_credentials", "scope": SCOPE},
+            timeout=self.timeout)
+        if r.status_code != 200:
+            raise EbayError(f"eBay login failed ({r.status_code}): {r.text[:300]}")
+        body = r.json()
+        self._token = body["access_token"]
+        self._token_expiry = time.time() + int(body.get("expires_in", 7200))
+        return self._token
+
+    def _filter(self, since: datetime | None) -> str:
+        parts = ["buyingOptions:{FIXED_PRICE|BEST_OFFER}",  # no auctions: a current bid isn't a real price
+                 f"itemLocationCountry:{self.country}",
+                 f"priceCurrency:{self.currency}"]
+        if since:
+            parts.append(f"itemStartDate:[{since.strftime('%Y-%m-%dT%H:%M:%S.000Z')}..]")
+        return ",".join(parts)
+
+    def search(self, q: str, *, since: datetime | None = None, offset: int = 0) -> tuple[list[Listing], bool]:
+        """Newest listings first. Returns (listings, has_more_pages)."""
+        params = {"q": q, "sort": "newlyListed", "limit": PAGE_SIZE, "offset": offset,
+                  "filter": self._filter(since)}
+        for attempt in range(2):
+            r = self.session.get(
+                SEARCH_URL, params=params, timeout=self.timeout,
+                headers={"Authorization": f"Bearer {self._get_token()}",
+                         "X-EBAY-C-MARKETPLACE-ID": self.marketplace})
+            self.calls += 1
+            if r.status_code == 401 and attempt == 0:
+                self._token = None  # token expired early; log in again once
+                continue
+            break
+        if r.status_code == 429:
+            retry = r.headers.get("Retry-After")
+            raise RateLimited(float(retry) if retry and retry.isdigit() else None)
+        if r.status_code >= 400:
+            raise EbayError(f"eBay search failed ({r.status_code}): {r.text[:300]}")
+        body = r.json()
+        listings = [l for s in body.get("itemSummaries") or [] if (l := parse_listing(s, self.currency))]
+        return listings, bool(body.get("next"))
+
+    def search_recent(self, q: str, since: datetime, max_pages: int) -> list[Listing]:
+        out: list[Listing] = []
+        for page in range(max_pages):
+            listings, more = self.search(q, since=since, offset=page * PAGE_SIZE)
+            out.extend(listings)
+            if not more:
+                break
+        return out
