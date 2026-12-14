@@ -14,7 +14,7 @@ from .config import Item, Settings
 from .db import Store
 from .deals import Deal, evaluate, in_bounds
 from .matcher import Matcher
-from .products import ProductMatcher, title_signature
+from .products import ProductMatcher, group_name
 from .models import CONDITIONS, FAULTY, RateLimited, price_key
 from .stats import robust_median
 
@@ -95,7 +95,7 @@ class Bot:
         product = self.products.match(item, listing.match_text)
         specific = product is not None and bool(product.must)
         if not specific and item.category in self.settings.detailed_categories:
-            sig = title_signature(listing.title) or "(no title)"
+            sig = group_name(listing.title, item)
             self.store.add_to_catalog(f"title|{item.name}|{cond}|{sig}", "title", item.category, item.name, sig,
                                       cond, listing.title, listing.url, listing.price, now)
         else:

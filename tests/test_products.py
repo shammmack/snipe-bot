@@ -7,10 +7,10 @@ from bot.config import Item, Settings, load_watchlist
 from bot.db import Store
 from bot.deals import evaluate
 from bot.models import Listing
-from bot.products import Product, ProductMatcher, catalog_csv, load_products, title_signature
+from bot.products import Product, ProductMatcher, catalog_csv, group_name, load_products, model_and_colour
 from bot.runner import Bot
 
-RL_JACKET = Item("Ralph Lauren Jacket", "ralph lauren", "clothes", ("ralph lauren", "jacket"))
+RL_JACKET = Item("Ralph Lauren Jacket", "ralph lauren", "clothes", ("ralph lauren|polo ralph lauren", "jacket"))
 GPU = Item("RTX 3060", "geforce", "pc", ("3060",))
 HARRINGTON = Product("Ralph Lauren Harrington Jacket", "Ralph Lauren Jacket", ("harrington",), (), 120, 55)
 RL_GENERIC = Product("Ralph Lauren Jacket", "Ralph Lauren Jacket", sell_used=40)
@@ -38,9 +38,16 @@ def test_sell_estimate_is_used_before_listing_prices():
     assert evaluate(lst(3, "RTX 3060", 120), GPU, None, s, product=Product("RTX 3060", "RTX 3060")) is None
 
 
-def test_title_signature_drops_sizes_colours_and_filler():
-    assert title_signature("Polo Ralph Lauren Harrington Jacket Navy Size M BNWT") == "polo ralph lauren harrington jacket"
-    assert title_signature("Ralph Lauren harrington jacket - large, blue") == "ralph lauren harrington jacket"
+def test_clothes_grouped_by_model_and_colour():
+    assert model_and_colour("Ralph Lauren Harrington Jacket Navy Size M BNWT", RL_JACKET) == ("harrington", "navy")
+    assert group_name("Polo Ralph Lauren harrington jacket - navy, large", RL_JACKET) == "harrington · navy"
+    assert group_name("Ralph Lauren jacket navy", RL_JACKET) == "(no model) · navy"
+    assert group_name("Ralph Lauren jacket", RL_JACKET) == "(no model) · (no colour)"
+    assert group_name("Ralph Lauren quilted jacket charcoal", RL_JACKET) == "quilted · grey"   # similar colours merged
+    assert group_name("Ralph Lauren jacket light blue", RL_JACKET) == "(no model) · light blue"
+    si = Item("Stone Island Jacket", "stone island", "clothes", ("stone island", "jacket"))
+    assert group_name("Stone Island ghost jacket black", si) == "ghost · black"       # brand isn't a colour
+    assert group_name("Stone Island jacket in stone", si) == "(no model) · beige"
 
 
 def test_products_file_checks_items_exist(tmp_path):
@@ -90,25 +97,25 @@ def test_catalog_keeps_everything_and_exports_csv():
               products=[RL_GENERIC, HARRINGTON, GPU_PRICE])  # a general item price mustn't hide clothes titles
     src.recent = [lst(1, "Ralph Lauren Harrington jacket M", 50, brand="Ralph Lauren"),
                   lst(2, "Ralph Lauren Harrington jacket L", 60, brand="Ralph Lauren"),
-                  lst(3, "Ralph Lauren quilted jacket", 35, brand="Ralph Lauren"),
-                  lst(4, "Ralph Lauren Quilted Jacket black XL", 45, brand="Ralph Lauren"),
+                  lst(3, "Ralph Lauren quilted jacket black", 35, brand="Ralph Lauren"),
+                  lst(4, "Ralph Lauren Quilted Jacket Black XL", 45, brand="Ralph Lauren"),
                   lst(5, "MSI RTX 3060 12GB", 180, "new"),
                   lst(6, "RTX 3060 faulty", 30, "faulty")]
     bot.run_baseline(src)
     bot.run_baseline(src)  # seeing the same listings again doesn't count them twice
     rows = {(r["kind"], r["product"], r["condition"]): r for r in bot.store.catalog_rows()}
     assert set(rows) == {("product", "Ralph Lauren Harrington Jacket", "used"),
-                         ("title", "ralph lauren quilted jacket", "used"),
+                         ("title", "quilted · black", "used"),
                          ("product", "RTX 3060", "new")}
     assert rows[("product", "Ralph Lauren Harrington Jacket", "used")]["count"] == 2
-    q = rows[("title", "ralph lauren quilted jacket", "used")]
+    q = rows[("title", "quilted · black", "used")]
     assert (q["count"], q["min_price"], q["max_price"]) == (2, 35, 45)
 
     table = list(csv.DictReader(io.StringIO(catalog_csv(bot.store.catalog_rows(), [HARRINGTON, GPU_PRICE]).decode())))
-    by_name = {(r["product_or_title"], r["condition"]): r for r in table}
+    by_name = {(r["product_or_group"], r["condition"]): r for r in table}
     assert by_name[("Ralph Lauren Harrington Jacket", "used")]["sell_price_estimate"] == "55.00"
-    assert by_name[("ralph lauren quilted jacket", "used")]["row"] == "unsorted title"
-    assert by_name[("ralph lauren quilted jacket", "used")]["average"] == "40.00"
+    assert by_name[("quilted · black", "used")]["row"] == "unsorted (model · colour)"
+    assert by_name[("quilted · black", "used")]["average"] == "40.00"
     assert by_name[("RTX 3060", "new")]["sell_price_estimate"] == "230.00"
 
 

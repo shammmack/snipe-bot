@@ -75,6 +75,7 @@ def test_vinted_listing_only_matches_its_feeds_category():
     ("Stone Island jumper age 12", "Stone Island", None),
     ("Barbour wax jacket small tear", "Barbour", None),
     ("Plain hoodie", "Zara", None),
+    ("Polo Ralph Lauren gilets body warmer", "Polo Ralph Lauren", "Ralph Lauren Jacket"),
 ])
 def test_clothes(title, brand, expected):
     assert match(title, brand) == expected

@@ -307,11 +307,11 @@ groups:
       Supreme: supreme
       Carhartt: carhartt
     types:
-      Jacket: "jacket|coat|parka|puffer|gilet|bodywarmer|overshirt|windbreaker|anorak|shell|bomber|shacket"
-      Hoodie & Knit: "hoodie|hoody|sweatshirt|jumper|sweater|knit|knitwear|cardigan|crewneck|crew neck|quarter zip|half zip"
-      Top: "t shirt|tshirt|tee|polo|shirt|top|vest|jersey"
-      Bottoms: "trousers|joggers|jeans|shorts|cargos|cargo|pants|bottoms|chinos"
-      Tracksuit: "tracksuit|track suit"
+      Jacket: "jacket|jackets|coat|coats|parka|puffer|gilet|gilets|bodywarmer|body warmer|overshirt|windbreaker|anorak|shell|bomber|shacket"
+      Hoodie & Knit: "hoodie|hoodies|hoody|sweatshirt|sweatshirts|jumper|jumpers|sweater|sweaters|knit|knitwear|cardigan|crewneck|crew neck|quarter zip|half zip"
+      Top: "t shirt|t shirts|tshirt|tee|tees|polo|polos|shirt|shirts|top|tops|vest|jersey"
+      Bottoms: "trousers|joggers|jogger|jeans|shorts|cargos|cargo|pants|bottoms|chinos"
+      Tracksuit: "tracksuit|tracksuits|track suit"
 
   # Nike Tech Fleece is priced separately from other Nike (it's more specific, so it wins the match)
   - category: clothes

@@ -88,27 +88,81 @@ class ProductMatcher:
         return best
 
 
-# Words that say nothing about which product it is (sizes, colours, condition, filler).
+# Colours: the first one in a title is the product's colour. Similar names are merged.
+COLOURS = {
+    "black": "black", "white": "white", "cream": "cream", "ivory": "cream", "off white": "cream",
+    "grey": "grey", "gray": "grey", "charcoal": "grey", "silver": "grey",
+    "navy": "navy", "blue": "blue", "light blue": "light blue", "sky blue": "light blue", "royal blue": "blue",
+    "red": "red", "burgundy": "burgundy", "maroon": "burgundy", "wine": "burgundy",
+    "green": "green", "olive": "green", "khaki": "khaki", "forest green": "green", "bottle green": "green",
+    "brown": "brown", "tan": "brown", "camel": "camel", "beige": "beige", "sand": "beige",
+    "yellow": "yellow", "mustard": "yellow", "orange": "orange", "pink": "pink", "purple": "purple",
+    "lilac": "purple", "multi": "multicolour", "multicolour": "multicolour", "multicolor": "multicolour",
+    "camo": "camo", "camouflage": "camo", "taupe": "beige", "stone": "beige", "ecru": "cream",
+    "teal": "green", "mint": "green", "coral": "orange", "rust": "orange", "gold": "yellow",
+}
+
+# Words that say nothing about which model it is (sizes, condition, filler, generic descriptions).
 _NOISE = set("""
 xxs xs s m l xl xxl xxxl 2xl 3xl small medium large extra size sizes uk eu us fits fit mens men man womens
 women ladies unisex new used good great excellent condition vgc bnwt bnwot bnib nwt worn once twice
 genuine authentic original official rare very and with the a in of for to is it on x only free postage
-black white grey gray navy blue red green yellow orange pink purple brown beige cream khaki olive
-burgundy maroon tan charcoal multi multicolour multicolor colour color light dark
+read details description see pics photos please offers offer bundle quick sale cheap price
+logo embroidered small big classic plain slim regular relaxed oversized custom style brand designer
+full half quarter 1 4 zip zipped zip up pullover crew neck colour color dark light rl
 """.split())
 
 
-def title_signature(title: str, max_words: int = 8) -> str:
-    words, seen = [], set()
-    for w in normalize(title).split():
-        if w in _NOISE or w.isdigit() or w in seen:
+def _without_phrases(words: list[str], phrases) -> list[str]:
+    """Removes every occurrence of the given phrases (lists of words) from a list of words."""
+    phrases = sorted((p for p in phrases if p), key=len, reverse=True)
+    out, i = [], 0
+    while i < len(words):
+        for ph in phrases:
+            if words[i:i + len(ph)] == ph:
+                i += len(ph)
+                break
+        else:
+            out.append(words[i])
+            i += 1
+    return out
+
+
+def model_and_colour(title: str, item: Item | None = None, max_words: int = 3) -> tuple[str, str]:
+    """('harrington', 'navy') for 'Ralph Lauren Harrington Jacket Navy M'. The model is what's left once
+    the brand, the type of clothing, colours, sizes and filler are removed; it's '' when nothing is left."""
+    item_phrases = []
+    if item is not None:  # the item's own words (brand, type of clothing) aren't the model or the colour
+        for term in item.must:
+            item_phrases += [normalize(a).split() for a in term.split("|")]
+    words = _without_phrases(normalize(title).split(), item_phrases)  # "stone island" isn't the colour stone
+    colour = ""
+    colour_phrases = sorted(COLOURS, key=lambda c: -len(c.split()))
+    for i in range(len(words)):
+        for c in colour_phrases:
+            cw = c.split()
+            if words[i:i + len(cw)] == cw:
+                colour = COLOURS[c]
+                break
+        if colour:
+            break
+    drop = [c.split() for c in COLOURS]
+    model, seen = [], set()
+    for w in _without_phrases(words, drop):
+        if w in _NOISE or w.isdigit() or w in seen or len(w) < 2:
             continue
         seen.add(w)
-        words.append(w)
-    return " ".join(words[:max_words])
+        model.append(w)
+    return " ".join(model[:max_words]), colour
 
 
-CSV_COLUMNS = ["row", "category", "item", "product_or_title", "condition", "sell_price_estimate",
+def group_name(title: str, item: Item | None = None) -> str:
+    """How unsorted clothes are grouped in the product list: model + colour."""
+    model, colour = model_and_colour(title, item)
+    return f"{model or '(no model)'} · {colour or '(no colour)'}"
+
+
+CSV_COLUMNS = ["row", "category", "item", "product_or_group", "condition", "sell_price_estimate",
                "times_seen", "lowest", "average", "highest", "first_seen", "last_seen", "example_title", "example_link"]
 
 
@@ -126,7 +180,7 @@ def catalog_csv(rows, products: list[Product]) -> bytes:
         p = prices.get(r["product"]) if r["kind"] == "product" else None
         estimate = p.sell_price(r["condition"]) if p else None
         out.writerow([
-            "product" if r["kind"] == "product" else "unsorted title",
+            "product" if r["kind"] == "product" else "unsorted (model · colour)",
             r["category"], r["item"], r["product"], r["condition"],
             f"{estimate:.2f}" if estimate is not None else "",
             r["count"], f"{r['min_price']:.2f}", f"{r['total'] / r['count']:.2f}", f"{r['max_price']:.2f}",
