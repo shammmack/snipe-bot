@@ -533,6 +533,6 @@ products:
   - {name: "Carhartt Top", sell_new: 30, sell_used: 18}
   - {name: "Carhartt Bottoms", sell_new: 50, sell_used: 30}
   - {name: "Carhartt Tracksuit", sell_new: 75, sell_used: 45}
-  - {name: "Nike Tech Fleece Hoodie", sell_new: 75, sell_used: 45}
-  - {name: "Nike Tech Fleece Joggers", sell_new: 50, sell_used: 30}
-  - {name: "Nike Tech Fleece Tracksuit", sell_new: 120, sell_used: 70}
+  - {name: "Nike Tech Fleece Hoodie", sell_new: 70, sell_used: 32}
+  - {name: "Nike Tech Fleece Joggers", sell_new: 45, sell_used: 22}
+  - {name: "Nike Tech Fleece Tracksuit", sell_new: 110, sell_used: 50}
