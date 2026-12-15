@@ -4,8 +4,9 @@
 # it uses the usual price from recent listings instead.
 #
 # sell_new / sell_used = what it actually sells for (UK, Vinted / eBay, December 2026): the item price
-# you get, before you pay postage. These are estimates by Claude, checked against the bot's own listings
-# and UK price trackers. Update them weekly ("price the new products").
+# you get, before you pay postage. Worked out from the bot's own Vinted + eBay listings (things sell
+# for ~80% of the typical asking price, after ~£4 postage/fees), blended with Claude's estimates where
+# there are fewer than 10 listings. Update them weekly ("price the new products").
 #
 #   name:      the product. If it's the same as a watchlist item, the price covers that whole item.
 #   item:      for a more specific product: the watchlist item it belongs to
@@ -19,27 +20,27 @@ products:
   # PNY, Inno3D, Gigabyte Windforce/Eagle, Founders Edition); mid-range versions (+5%: TUF, Gaming X,
   # Gaming OC, Aorus Elite, Pulse, Hellhound...); top versions (+12%: ROG Strix, Astral, Suprim,
   # Aorus Master, Nitro+, Red Devil, Taichi, Merc, FTW3...).
-  - {name: "GTX 1060", sell_new: 105, sell_used: 90}  # basic versions
-  - {name: "GTX 1060 6GB", item: "GTX 1060", must: ["6gb"], sell_new: 115, sell_used: 100}
+  - {name: "GTX 1060", sell_new: 105, sell_used: 85}  # basic versions
+  - {name: "GTX 1060 6GB", item: "GTX 1060", must: ["6gb"], sell_new: 115, sell_used: 95}
   - {name: "GTX 1060 Mid-range", item: "GTX 1060", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 110, sell_used: 95}
   - {name: "GTX 1060 Top version", item: "GTX 1060", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 120, sell_used: 100}
-  - {name: "GTX 1070", sell_new: 135, sell_used: 115}  # basic versions
+  - {name: "GTX 1070", sell_new: 135, sell_used: 95}  # basic versions
   - {name: "GTX 1070 Mid-range", item: "GTX 1070", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 140, sell_used: 120}
   - {name: "GTX 1070 Top version", item: "GTX 1070", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 150, sell_used: 130}
   - {name: "GTX 1070 Ti", sell_new: 155, sell_used: 135}  # basic versions
   - {name: "GTX 1070 Ti Mid-range", item: "GTX 1070 Ti", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 165, sell_used: 140}
   - {name: "GTX 1070 Ti Top version", item: "GTX 1070 Ti", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 175, sell_used: 150}
-  - {name: "GTX 1080", sell_new: 175, sell_used: 150}  # basic versions
+  - {name: "GTX 1080", sell_new: 175, sell_used: 140}  # basic versions
   - {name: "GTX 1080 Mid-range", item: "GTX 1080", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 185, sell_used: 160}
   - {name: "GTX 1080 Top version", item: "GTX 1080", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 195, sell_used: 170}
   - {name: "GTX 1080 Ti", sell_new: 255, sell_used: 220}  # basic versions
   - {name: "GTX 1080 Ti Mid-range", item: "GTX 1080 Ti", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 270, sell_used: 230}
   - {name: "GTX 1080 Ti Top version", item: "GTX 1080 Ti", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 285, sell_used: 245}
-  - {name: "GTX 1660", sell_new: 130, sell_used: 110}  # basic versions
+  - {name: "GTX 1660", sell_new: 130, sell_used: 95}  # basic versions
   - {name: "GTX 1660 Mid-range", item: "GTX 1660", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 135, sell_used: 115}
   - {name: "GTX 1660 Top version", item: "GTX 1660", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 145, sell_used: 125}
-  - {name: "GTX 1660 Super", sell_new: 150, sell_used: 130}  # basic versions
-  - {name: "GTX 1660 Super Mid-range", item: "GTX 1660 Super", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 160, sell_used: 135}
+  - {name: "GTX 1660 Super", sell_new: 150, sell_used: 120}  # basic versions
+  - {name: "GTX 1660 Super Mid-range", item: "GTX 1660 Super", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 160, sell_used: 110}
   - {name: "GTX 1660 Super Top version", item: "GTX 1660 Super", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 170, sell_used: 145}
   - {name: "GTX 1660 Ti", sell_new: 150, sell_used: 130}  # basic versions
   - {name: "GTX 1660 Ti Mid-range", item: "GTX 1660 Ti", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 160, sell_used: 135}
@@ -50,50 +51,50 @@ products:
   - {name: "RTX 2060 Super", sell_new: 205, sell_used: 180}  # basic versions
   - {name: "RTX 2060 Super Mid-range", item: "RTX 2060 Super", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 215, sell_used: 190}
   - {name: "RTX 2060 Super Top version", item: "RTX 2060 Super", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 230, sell_used: 200}
-  - {name: "RTX 2070", sell_new: 220, sell_used: 190}  # basic versions
+  - {name: "RTX 2070", sell_new: 220, sell_used: 185}  # basic versions
   - {name: "RTX 2070 Mid-range", item: "RTX 2070", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 230, sell_used: 200}
   - {name: "RTX 2070 Top version", item: "RTX 2070", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 245, sell_used: 215}
-  - {name: "RTX 2070 Super", sell_new: 255, sell_used: 220}  # basic versions
+  - {name: "RTX 2070 Super", sell_new: 255, sell_used: 215}  # basic versions
   - {name: "RTX 2070 Super Mid-range", item: "RTX 2070 Super", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 270, sell_used: 230}
   - {name: "RTX 2070 Super Top version", item: "RTX 2070 Super", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 285, sell_used: 245}
-  - {name: "RTX 2080", sell_new: 275, sell_used: 240}  # basic versions
+  - {name: "RTX 2080", sell_new: 275, sell_used: 225}  # basic versions
   - {name: "RTX 2080 Mid-range", item: "RTX 2080", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 290, sell_used: 250}
   - {name: "RTX 2080 Top version", item: "RTX 2080", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 310, sell_used: 270}
-  - {name: "RTX 2080 Super", sell_new: 300, sell_used: 260}  # basic versions
+  - {name: "RTX 2080 Super", sell_new: 300, sell_used: 255}  # basic versions
   - {name: "RTX 2080 Super Mid-range", item: "RTX 2080 Super", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 315, sell_used: 275}
   - {name: "RTX 2080 Super Top version", item: "RTX 2080 Super", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 335, sell_used: 290}
-  - {name: "RTX 2080 Ti", sell_new: 345, sell_used: 300}  # basic versions
+  - {name: "RTX 2080 Ti", sell_new: 345, sell_used: 275}  # basic versions
   - {name: "RTX 2080 Ti Mid-range", item: "RTX 2080 Ti", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 360, sell_used: 315}
   - {name: "RTX 2080 Ti Top version", item: "RTX 2080 Ti", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 385, sell_used: 335}
-  - {name: "RTX 3050", sell_new: 230, sell_used: 195}  # basic versions
+  - {name: "RTX 3050", sell_new: 215, sell_used: 185}  # basic versions
   - {name: "RTX 3050 8GB", item: "RTX 3050", must: ["8gb"], sell_new: 245, sell_used: 210}
   - {name: "RTX 3050 Mid-range", item: "RTX 3050", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 240, sell_used: 205}
   - {name: "RTX 3050 Top version", item: "RTX 3050", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 260, sell_used: 220}
-  - {name: "RTX 3060", sell_new: 310, sell_used: 265}  # basic versions
+  - {name: "RTX 3060", sell_new: 305, sell_used: 245}  # basic versions
   - {name: "RTX 3060 Mid-range", item: "RTX 3060", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 325, sell_used: 280}
   - {name: "RTX 3060 Top version", item: "RTX 3060", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 345, sell_used: 295}
-  - {name: "RTX 3060 Ti", sell_new: 320, sell_used: 280}  # basic versions
+  - {name: "RTX 3060 Ti", sell_new: 320, sell_used: 250}  # basic versions
   - {name: "RTX 3060 Ti Mid-range", item: "RTX 3060 Ti", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 335, sell_used: 295}
   - {name: "RTX 3060 Ti Top version", item: "RTX 3060 Ti", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 360, sell_used: 315}
-  - {name: "RTX 3070", sell_new: 335, sell_used: 290}  # basic versions
+  - {name: "RTX 3070", sell_new: 335, sell_used: 250}  # basic versions
   - {name: "RTX 3070 Mid-range", item: "RTX 3070", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 350, sell_used: 305}
   - {name: "RTX 3070 Top version", item: "RTX 3070", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 375, sell_used: 325}
   - {name: "RTX 3070 Ti", sell_new: 380, sell_used: 330}  # basic versions
   - {name: "RTX 3070 Ti Mid-range", item: "RTX 3070 Ti", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 400, sell_used: 345}
   - {name: "RTX 3070 Ti Top version", item: "RTX 3070 Ti", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 425, sell_used: 370}
-  - {name: "RTX 3080", sell_new: 540, sell_used: 470}  # basic versions
+  - {name: "RTX 3080", sell_new: 540, sell_used: 475}  # basic versions
   - {name: "RTX 3080 12GB", item: "RTX 3080", must: ["12gb"], sell_new: 585, sell_used: 510}
   - {name: "RTX 3080 Mid-range", item: "RTX 3080", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 565, sell_used: 495}
-  - {name: "RTX 3080 Top version", item: "RTX 3080", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 605, sell_used: 525}
+  - {name: "RTX 3080 Top version", item: "RTX 3080", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 605, sell_used: 520}
   - {name: "RTX 3080 Ti", sell_new: 645, sell_used: 560}  # basic versions
   - {name: "RTX 3080 Ti Mid-range", item: "RTX 3080 Ti", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 675, sell_used: 590}
   - {name: "RTX 3080 Ti Top version", item: "RTX 3080 Ti", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 720, sell_used: 625}
   - {name: "RTX 3090", sell_new: 875, sell_used: 760}  # basic versions
   - {name: "RTX 3090 Mid-range", item: "RTX 3090", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 920, sell_used: 800}
   - {name: "RTX 3090 Top version", item: "RTX 3090", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 980, sell_used: 850}
-  - {name: "RTX 3090 Ti", sell_new: 1090, sell_used: 950}  # basic versions
+  - {name: "RTX 3090 Ti", sell_new: 1090, sell_used: 980}  # basic versions
   - {name: "RTX 3090 Ti Mid-range", item: "RTX 3090 Ti", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 1145, sell_used: 1000}
-  - {name: "RTX 3090 Ti Top version", item: "RTX 3090 Ti", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 1220, sell_used: 1065}
+  - {name: "RTX 3090 Ti Top version", item: "RTX 3090 Ti", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 1220, sell_used: 1125}
   - {name: "RTX 4060", sell_new: 340, sell_used: 295}  # basic versions
   - {name: "RTX 4060 Mid-range", item: "RTX 4060", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 355, sell_used: 310}
   - {name: "RTX 4060 Top version", item: "RTX 4060", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 380, sell_used: 330}
@@ -110,8 +111,8 @@ products:
   - {name: "RTX 4070 Ti", sell_new: 800, sell_used: 700}  # basic versions
   - {name: "RTX 4070 Ti Mid-range", item: "RTX 4070 Ti", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 840, sell_used: 735}
   - {name: "RTX 4070 Ti Top version", item: "RTX 4070 Ti", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 895, sell_used: 785}
-  - {name: "RTX 4070 Ti Super", sell_new: 970, sell_used: 850}  # basic versions
-  - {name: "RTX 4070 Ti Super Mid-range", item: "RTX 4070 Ti Super", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 1020, sell_used: 890}
+  - {name: "RTX 4070 Ti Super", sell_new: 970, sell_used: 800}  # basic versions
+  - {name: "RTX 4070 Ti Super Mid-range", item: "RTX 4070 Ti Super", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 1020, sell_used: 845}
   - {name: "RTX 4070 Ti Super Top version", item: "RTX 4070 Ti Super", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 1085, sell_used: 950}
   - {name: "RTX 4080", sell_new: 1200, sell_used: 1050}  # basic versions
   - {name: "RTX 4080 Mid-range", item: "RTX 4080", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 1260, sell_used: 1100}
@@ -119,24 +120,24 @@ products:
   - {name: "RTX 4080 Super", sell_new: 1280, sell_used: 1120}  # basic versions
   - {name: "RTX 4080 Super Mid-range", item: "RTX 4080 Super", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 1345, sell_used: 1175}
   - {name: "RTX 4080 Super Top version", item: "RTX 4080 Super", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 1435, sell_used: 1255}
-  - {name: "RTX 5060", sell_new: 400, sell_used: 330}  # basic versions
+  - {name: "RTX 5060", sell_new: 380, sell_used: 365}  # basic versions
   - {name: "RTX 5060 Mid-range", item: "RTX 5060", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 420, sell_used: 345}
   - {name: "RTX 5060 Top version", item: "RTX 5060", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 450, sell_used: 370}
-  - {name: "RTX 5060 Ti", sell_new: 500, sell_used: 420}  # basic versions
+  - {name: "RTX 5060 Ti", sell_new: 465, sell_used: 420}  # basic versions
   - {name: "RTX 5060 Ti 16GB", item: "RTX 5060 Ti", must: ["16gb"], sell_new: 580, sell_used: 490}
-  - {name: "RTX 5060 Ti Mid-range", item: "RTX 5060 Ti", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 525, sell_used: 440}
-  - {name: "RTX 5060 Ti Top version", item: "RTX 5060 Ti", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 560, sell_used: 470}
-  - {name: "RTX 5070", sell_new: 800, sell_used: 650}  # basic versions
-  - {name: "RTX 5070 Mid-range", item: "RTX 5070", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 840, sell_used: 680}
+  - {name: "RTX 5060 Ti Mid-range", item: "RTX 5060 Ti", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 500, sell_used: 440}
+  - {name: "RTX 5060 Ti Top version", item: "RTX 5060 Ti", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 540, sell_used: 470}
+  - {name: "RTX 5070", sell_new: 745, sell_used: 650}  # basic versions
+  - {name: "RTX 5070 Mid-range", item: "RTX 5070", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 775, sell_used: 680}
   - {name: "RTX 5070 Top version", item: "RTX 5070", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 895, sell_used: 730}
-  - {name: "RTX 5070 Ti", sell_new: 1150, sell_used: 950}  # basic versions
+  - {name: "RTX 5070 Ti", sell_new: 1150, sell_used: 895}  # basic versions
   - {name: "RTX 5070 Ti Mid-range", item: "RTX 5070 Ti", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 1210, sell_used: 1000}
   - {name: "RTX 5070 Ti Top version", item: "RTX 5070 Ti", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 1290, sell_used: 1065}
-  - {name: "RTX 5080", sell_new: 1550, sell_used: 1250}  # basic versions
+  - {name: "RTX 5080", sell_new: 1535, sell_used: 1250}  # basic versions
   - {name: "RTX 5080 Mid-range", item: "RTX 5080", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 1630, sell_used: 1310}
   - {name: "RTX 5080 Top version", item: "RTX 5080", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 1735, sell_used: 1400}
   - {name: "RX 580", sell_new: 80, sell_used: 65}  # basic versions
-  - {name: "RX 580 8GB", item: "RX 580", must: ["8gb"], sell_new: 90, sell_used: 75}
+  - {name: "RX 580 8GB", item: "RX 580", must: ["8gb"], sell_new: 90, sell_used: 80}
   - {name: "RX 580 Mid-range", item: "RX 580", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 85, sell_used: 70}
   - {name: "RX 580 Top version", item: "RX 580", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 90, sell_used: 75}
   - {name: "RX 5600 XT", sell_new: 130, sell_used: 110}  # basic versions
@@ -145,7 +146,7 @@ products:
   - {name: "RX 5700 XT", sell_new: 170, sell_used: 145}  # basic versions
   - {name: "RX 5700 XT Mid-range", item: "RX 5700 XT", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 180, sell_used: 150}
   - {name: "RX 5700 XT Top version", item: "RX 5700 XT", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 190, sell_used: 160}
-  - {name: "RX 6600", sell_new: 240, sell_used: 210}  # basic versions
+  - {name: "RX 6600", sell_new: 240, sell_used: 200}  # basic versions
   - {name: "RX 6600 Mid-range", item: "RX 6600", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 250, sell_used: 220}
   - {name: "RX 6600 Top version", item: "RX 6600", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 270, sell_used: 235}
   - {name: "RX 6600 XT", sell_new: 275, sell_used: 240}  # basic versions
@@ -161,7 +162,7 @@ products:
   - {name: "RX 6750 XT Mid-range", item: "RX 6750 XT", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 390, sell_used: 335}
   - {name: "RX 6750 XT Top version", item: "RX 6750 XT", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 415, sell_used: 360}
   - {name: "RX 6800", sell_new: 485, sell_used: 420}  # basic versions
-  - {name: "RX 6800 Mid-range", item: "RX 6800", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 510, sell_used: 440}
+  - {name: "RX 6800 Mid-range", item: "RX 6800", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 510, sell_used: 435}
   - {name: "RX 6800 Top version", item: "RX 6800", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 545, sell_used: 470}
   - {name: "RX 6800 XT", sell_new: 565, sell_used: 490}  # basic versions
   - {name: "RX 6800 XT Mid-range", item: "RX 6800 XT", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 595, sell_used: 515}
@@ -172,7 +173,7 @@ products:
   - {name: "RX 6950 XT", sell_new: 690, sell_used: 600}  # basic versions
   - {name: "RX 6950 XT Mid-range", item: "RX 6950 XT", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 725, sell_used: 630}
   - {name: "RX 6950 XT Top version", item: "RX 6950 XT", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 775, sell_used: 670}
-  - {name: "RX 7600", sell_new: 290, sell_used: 250}  # basic versions
+  - {name: "RX 7600", sell_new: 290, sell_used: 245}  # basic versions
   - {name: "RX 7600 Mid-range", item: "RX 7600", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 305, sell_used: 260}
   - {name: "RX 7600 Top version", item: "RX 7600", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 325, sell_used: 280}
   - {name: "RX 7600 XT", sell_new: 355, sell_used: 310}  # basic versions
@@ -193,112 +194,112 @@ products:
   - {name: "RX 7900 XTX", sell_new: 1045, sell_used: 910}  # basic versions
   - {name: "RX 7900 XTX Mid-range", item: "RX 7900 XTX", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 1095, sell_used: 955}
   - {name: "RX 7900 XTX Top version", item: "RX 7900 XTX", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 1170, sell_used: 1020}
-  - {name: "RX 9060 XT", sell_new: 430, sell_used: 350}  # basic versions
+  - {name: "RX 9060 XT", sell_new: 420, sell_used: 350}  # basic versions
   - {name: "RX 9060 XT 16GB", item: "RX 9060 XT", must: ["16gb"], sell_new: 500, sell_used: 410}
   - {name: "RX 9060 XT Mid-range", item: "RX 9060 XT", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 450, sell_used: 370}
   - {name: "RX 9060 XT Top version", item: "RX 9060 XT", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 480, sell_used: 390}
   - {name: "RX 9070", sell_new: 760, sell_used: 630}  # basic versions
   - {name: "RX 9070 Mid-range", item: "RX 9070", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 800, sell_used: 660}
   - {name: "RX 9070 Top version", item: "RX 9070", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 850, sell_used: 705}
-  - {name: "RX 9070 XT", sell_new: 950, sell_used: 785}  # basic versions
+  - {name: "RX 9070 XT", sell_new: 950, sell_used: 770}  # basic versions
   - {name: "RX 9070 XT Mid-range", item: "RX 9070 XT", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 1000, sell_used: 825}
-  - {name: "RX 9070 XT Top version", item: "RX 9070 XT", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 1065, sell_used: 880}
+  - {name: "RX 9070 XT Top version", item: "RX 9070 XT", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 1065, sell_used: 865}
 
   # ---- PC Parts Bot: RAM (prices are high in 2026 because of the memory shortage) ----
-  - {name: "DDR5 64GB", sell_new: 820, sell_used: 640}
-  - {name: "DDR5 32GB", sell_new: 420, sell_used: 320}
-  - {name: "DDR5 16GB", sell_new: 220, sell_used: 170}
-  - {name: "DDR4 64GB", sell_new: 330, sell_used: 260}  # speed not given
-  - {name: "DDR4 64GB 3000-3200MHz", item: "DDR4 64GB", must: ["3000|3200|24000|25600|3200aa"], sell_new: 400, sell_used: 320}
-  - {name: "DDR4 32GB", sell_new: 165, sell_used: 130}  # speed not given
-  - {name: "DDR4 32GB 3000-3200MHz", item: "DDR4 32GB", must: ["3000|3200|24000|25600|3200aa"], sell_new: 200, sell_used: 160}
-  - {name: "DDR4 16GB", sell_new: 80, sell_used: 60}  # speed not given
-  - {name: "DDR4 16GB 3000-3200MHz", item: "DDR4 16GB", must: ["3000|3200|24000|25600|3200aa"], sell_new: 100, sell_used: 75}
-  - {name: "DDR4 8GB", sell_new: 40, sell_used: 30}  # speed not given
-  - {name: "DDR4 8GB 3000-3200MHz", item: "DDR4 8GB", must: ["3000|3200|24000|25600|3200aa"], sell_new: 50, sell_used: 35}
+  - {name: "DDR5 64GB", sell_new: 820, sell_used: 560}
+  - {name: "DDR5 32GB", sell_new: 365, sell_used: 275}
+  - {name: "DDR5 16GB", sell_new: 210, sell_used: 185}
+  - {name: "DDR4 64GB", sell_new: 330, sell_used: 265}  # speed not given
+  - {name: "DDR4 64GB 3000-3200MHz", item: "DDR4 64GB", must: ["3000|3200|24000|25600|3200aa"], sell_new: 400, sell_used: 315}
+  - {name: "DDR4 32GB", sell_new: 145, sell_used: 140}  # speed not given
+  - {name: "DDR4 32GB 3000-3200MHz", item: "DDR4 32GB", must: ["3000|3200|24000|25600|3200aa"], sell_new: 185, sell_used: 140}
+  - {name: "DDR4 16GB", sell_new: 90, sell_used: 70}  # speed not given
+  - {name: "DDR4 16GB 3000-3200MHz", item: "DDR4 16GB", must: ["3000|3200|24000|25600|3200aa"], sell_new: 95, sell_used: 75}
+  - {name: "DDR4 8GB", sell_new: 45, sell_used: 40}  # speed not given
+  - {name: "DDR4 8GB 3000-3200MHz", item: "DDR4 8GB", must: ["3000|3200|24000|25600|3200aa"], sell_new: 45, sell_used: 40}
   - {name: "DDR3 32GB", sell_new: 55, sell_used: 40}
   - {name: "DDR3 16GB", sell_new: 30, sell_used: 22}
-  - {name: "DDR3 8GB", sell_new: 18, sell_used: 12}
+  - {name: "DDR3 8GB", sell_new: 20, sell_used: 14}
   - {name: "Laptop DDR5 64GB", sell_new: 660, sell_used: 520}
-  - {name: "Laptop DDR5 32GB", sell_new: 330, sell_used: 260}
-  - {name: "Laptop DDR5 16GB", sell_new: 170, sell_used: 130}
-  - {name: "Laptop DDR4 32GB", sell_new: 145, sell_used: 110}  # speed not given
-  - {name: "Laptop DDR4 32GB 3000-3200MHz", item: "Laptop DDR4 32GB", must: ["3000|3200|24000|25600|3200aa"], sell_new: 170, sell_used: 130}
-  - {name: "Laptop DDR4 16GB", sell_new: 70, sell_used: 50}  # speed not given
-  - {name: "Laptop DDR4 16GB 3000-3200MHz", item: "Laptop DDR4 16GB", must: ["3000|3200|24000|25600|3200aa"], sell_new: 80, sell_used: 60}
-  - {name: "Laptop DDR4 8GB", sell_new: 35, sell_used: 25}  # speed not given
-  - {name: "Laptop DDR4 8GB 3000-3200MHz", item: "Laptop DDR4 8GB", must: ["3000|3200|24000|25600|3200aa"], sell_new: 40, sell_used: 30}
+  - {name: "Laptop DDR5 32GB", sell_new: 255, sell_used: 255}
+  - {name: "Laptop DDR5 16GB", sell_new: 165, sell_used: 115}
+  - {name: "Laptop DDR4 32GB", sell_new: 135, sell_used: 110}  # speed not given
+  - {name: "Laptop DDR4 32GB 3000-3200MHz", item: "Laptop DDR4 32GB", must: ["3000|3200|24000|25600|3200aa"], sell_new: 150, sell_used: 120}
+  - {name: "Laptop DDR4 16GB", sell_new: 55, sell_used: 45}  # speed not given
+  - {name: "Laptop DDR4 16GB 3000-3200MHz", item: "Laptop DDR4 16GB", must: ["3000|3200|24000|25600|3200aa"], sell_new: 75, sell_used: 45}
+  - {name: "Laptop DDR4 8GB", sell_new: 35, sell_used: 23}  # speed not given
+  - {name: "Laptop DDR4 8GB 3000-3200MHz", item: "Laptop DDR4 8GB", must: ["3000|3200|24000|25600|3200aa"], sell_new: 45, sell_used: 23}
   - {name: "DDR4 64GB Slow (2133-2666MHz)", item: "DDR4 64GB", must: ["2133|2400|2666|17000|19200|21300|2133p|2400t|2666v"], sell_new: 290, sell_used: 230}
   - {name: "DDR4 64GB Fast (3600MHz+)", item: "DDR4 64GB", must: ["3600|3733|3866|4000|4133|4266|4400|28800"], sell_new: 450, sell_used: 360}
-  - {name: "DDR4 32GB Slow (2133-2666MHz)", item: "DDR4 32GB", must: ["2133|2400|2666|17000|19200|21300|2133p|2400t|2666v"], sell_new: 145, sell_used: 115}
-  - {name: "DDR4 32GB Fast (3600MHz+)", item: "DDR4 32GB", must: ["3600|3733|3866|4000|4133|4266|4400|28800"], sell_new: 225, sell_used: 180}
-  - {name: "DDR4 16GB Slow (2133-2666MHz)", item: "DDR4 16GB", must: ["2133|2400|2666|17000|19200|21300|2133p|2400t|2666v"], sell_new: 70, sell_used: 55}
-  - {name: "DDR4 16GB Fast (3600MHz+)", item: "DDR4 16GB", must: ["3600|3733|3866|4000|4133|4266|4400|28800"], sell_new: 110, sell_used: 85}
-  - {name: "DDR4 8GB Slow (2133-2666MHz)", item: "DDR4 8GB", must: ["2133|2400|2666|17000|19200|21300|2133p|2400t|2666v"], sell_new: 35, sell_used: 25}
-  - {name: "DDR4 8GB Fast (3600MHz+)", item: "DDR4 8GB", must: ["3600|3733|3866|4000|4133|4266|4400|28800"], sell_new: 55, sell_used: 40}
+  - {name: "DDR4 32GB Slow (2133-2666MHz)", item: "DDR4 32GB", must: ["2133|2400|2666|17000|19200|21300|2133p|2400t|2666v"], sell_new: 145, sell_used: 110}
+  - {name: "DDR4 32GB Fast (3600MHz+)", item: "DDR4 32GB", must: ["3600|3733|3866|4000|4133|4266|4400|28800"], sell_new: 225, sell_used: 145}
+  - {name: "DDR4 16GB Slow (2133-2666MHz)", item: "DDR4 16GB", must: ["2133|2400|2666|17000|19200|21300|2133p|2400t|2666v"], sell_new: 70, sell_used: 45}
+  - {name: "DDR4 16GB Fast (3600MHz+)", item: "DDR4 16GB", must: ["3600|3733|3866|4000|4133|4266|4400|28800"], sell_new: 110, sell_used: 80}
+  - {name: "DDR4 8GB Slow (2133-2666MHz)", item: "DDR4 8GB", must: ["2133|2400|2666|17000|19200|21300|2133p|2400t|2666v"], sell_new: 39, sell_used: 25}
+  - {name: "DDR4 8GB Fast (3600MHz+)", item: "DDR4 8GB", must: ["3600|3733|3866|4000|4133|4266|4400|28800"], sell_new: 55, sell_used: 50}
   - {name: "Laptop DDR4 32GB Slow (2133-2666MHz)", item: "Laptop DDR4 32GB", must: ["2133|2400|2666|17000|19200|21300|2133p|2400t|2666v"], sell_new: 135, sell_used: 105}
   - {name: "Laptop DDR4 16GB Slow (2133-2666MHz)", item: "Laptop DDR4 16GB", must: ["2133|2400|2666|17000|19200|21300|2133p|2400t|2666v"], sell_new: 65, sell_used: 50}
-  - {name: "Laptop DDR4 8GB Slow (2133-2666MHz)", item: "Laptop DDR4 8GB", must: ["2133|2400|2666|17000|19200|21300|2133p|2400t|2666v"], sell_new: 30, sell_used: 25}
+  - {name: "Laptop DDR4 8GB Slow (2133-2666MHz)", item: "Laptop DDR4 8GB", must: ["2133|2400|2666|17000|19200|21300|2133p|2400t|2666v"], sell_new: 30, sell_used: 16}
   - {name: "DDR5 64GB Slow (4800-5200MHz)", item: "DDR5 64GB", must: ["4800|5200|38400|41600"], sell_new: 720, sell_used: 565}
-  - {name: "DDR5 32GB Slow (4800-5200MHz)", item: "DDR5 32GB", must: ["4800|5200|38400|41600"], sell_new: 370, sell_used: 280}
+  - {name: "DDR5 32GB Slow (4800-5200MHz)", item: "DDR5 32GB", must: ["4800|5200|38400|41600"], sell_new: 370, sell_used: 290}
   - {name: "DDR5 16GB Slow (4800-5200MHz)", item: "DDR5 16GB", must: ["4800|5200|38400|41600"], sell_new: 195, sell_used: 150}
   - {name: "Laptop DDR5 64GB Slow (4800-5200MHz)", item: "Laptop DDR5 64GB", must: ["4800|5200|38400|41600"], sell_new: 580, sell_used: 460}
-  - {name: "Laptop DDR5 32GB Slow (4800-5200MHz)", item: "Laptop DDR5 32GB", must: ["4800|5200|38400|41600"], sell_new: 290, sell_used: 230}
-  - {name: "Laptop DDR5 16GB Slow (4800-5200MHz)", item: "Laptop DDR5 16GB", must: ["4800|5200|38400|41600"], sell_new: 150, sell_used: 115}
+  - {name: "Laptop DDR5 32GB Slow (4800-5200MHz)", item: "Laptop DDR5 32GB", must: ["4800|5200|38400|41600"], sell_new: 285, sell_used: 230}
+  - {name: "Laptop DDR5 16GB Slow (4800-5200MHz)", item: "Laptop DDR5 16GB", must: ["4800|5200|38400|41600"], sell_new: 150, sell_used: 110}
   - {name: "DDR5 64GB 6000MHz+", item: "DDR5 64GB", must: ["6000|6200|6400|6600|6800|7200|7600|8000|48000|51200"], sell_new: 900, sell_used: 705}
-  - {name: "DDR5 32GB 6000MHz+", item: "DDR5 32GB", must: ["6000|6200|6400|6600|6800|7200|7600|8000|48000|51200"], sell_new: 460, sell_used: 350}
+  - {name: "DDR5 32GB 6000MHz+", item: "DDR5 32GB", must: ["6000|6200|6400|6600|6800|7200|7600|8000|48000|51200"], sell_new: 440, sell_used: 350}
   - {name: "DDR5 16GB 6000MHz+", item: "DDR5 16GB", must: ["6000|6200|6400|6600|6800|7200|7600|8000|48000|51200"], sell_new: 240, sell_used: 185}
 
   # ---- PC Parts Bot: CPUs ----
   - {name: "Ryzen 5 3600", sell_new: 70, sell_used: 55}
   - {name: "Ryzen 5 5600", sell_new: 100, sell_used: 80}
-  - {name: "Ryzen 5 5600X", sell_new: 105, sell_used: 85}
-  - {name: "Ryzen 7 5700X", sell_new: 130, sell_used: 105}
+  - {name: "Ryzen 5 5600X", sell_new: 100, sell_used: 85}
+  - {name: "Ryzen 7 5700X", sell_new: 125, sell_used: 105}
   - {name: "Ryzen 7 5700X3D", sell_new: 210, sell_used: 170}
   - {name: "Ryzen 7 5800X", sell_new: 140, sell_used: 115}
-  - {name: "Ryzen 7 5800X3D", sell_new: 320, sell_used: 270}
+  - {name: "Ryzen 7 5800X3D", sell_new: 320, sell_used: 265}
   - {name: "Ryzen 9 5900X", sell_new: 200, sell_used: 165}
   - {name: "Ryzen 9 5950X", sell_new: 290, sell_used: 240}
   - {name: "Ryzen 5 7600", sell_new: 120, sell_used: 95}
-  - {name: "Ryzen 5 7600X", sell_new: 125, sell_used: 100}
+  - {name: "Ryzen 5 7600X", sell_new: 125, sell_used: 85}
   - {name: "Ryzen 7 7700", sell_new: 195, sell_used: 160}
-  - {name: "Ryzen 7 7700X", sell_new: 200, sell_used: 165}
-  - {name: "Ryzen 7 7800X3D", sell_new: 340, sell_used: 290}
+  - {name: "Ryzen 7 7700X", sell_new: 200, sell_used: 140}
+  - {name: "Ryzen 7 7800X3D", sell_new: 290, sell_used: 245}
   - {name: "Ryzen 9 7900X", sell_new: 280, sell_used: 230}
   - {name: "Ryzen 9 7950X", sell_new: 400, sell_used: 330}
-  - {name: "Ryzen 5 9600X", sell_new: 195, sell_used: 160}
+  - {name: "Ryzen 5 9600X", sell_new: 195, sell_used: 140}
   - {name: "Ryzen 7 9700X", sell_new: 255, sell_used: 210}
-  - {name: "Ryzen 7 9800X3D", sell_new: 460, sell_used: 400}
+  - {name: "Ryzen 7 9800X3D", sell_new: 460, sell_used: 360}
   - {name: "Ryzen 9 9900X", sell_new: 350, sell_used: 290}
-  - {name: "Ryzen 9 9950X", sell_new: 500, sell_used: 430}
-  - {name: "Ryzen 9 9950X3D", item: "Ryzen 9 9950X", must: ["9950x3d"], sell_new: 640, sell_used: 560}
+  - {name: "Ryzen 9 9950X", sell_new: 495, sell_used: 430}
+  - {name: "Ryzen 9 9950X3D", item: "Ryzen 9 9950X", must: ["9950x3d"], sell_new: 560, sell_used: 560}
 
   # ---- PC Parts Bot: motherboards (basic / mid-range +15% / top boards +40%) ----
-  - {name: "B450 Motherboard", sell_new: 75, sell_used: 50}  # basic boards
-  - {name: "B450 Mid-range Motherboard", item: "B450 Motherboard", must: ["tuf|aorus elite|aorus pro|tomahawk|steel legend|gaming plus|gaming x|pro rs|aorus"], exclude: ["rog", "strix", "aorus master", "aorus xtreme", "carbon", "taichi", "ace", "godlike", "crosshair", "maximus", "hero", "unify"], sell_new: 85, sell_used: 55}
-  - {name: "B450 Top Motherboard", item: "B450 Motherboard", must: ["rog|strix|aorus master|aorus xtreme|carbon|taichi|ace|godlike|crosshair|maximus|hero|unify"], sell_new: 105, sell_used: 70}
-  - {name: "B550 Motherboard", sell_new: 115, sell_used: 80}  # basic boards
+  - {name: "B450 Motherboard", sell_new: 80, sell_used: 50}  # basic boards
+  - {name: "B450 Mid-range Motherboard", item: "B450 Motherboard", must: ["tuf|aorus elite|aorus pro|tomahawk|steel legend|gaming plus|gaming x|pro rs|aorus"], exclude: ["rog", "strix", "aorus master", "aorus xtreme", "carbon", "taichi", "ace", "godlike", "crosshair", "maximus", "hero", "unify"], sell_new: 85, sell_used: 60}
+  - {name: "B450 Top Motherboard", item: "B450 Motherboard", must: ["rog|strix|aorus master|aorus xtreme|carbon|taichi|ace|godlike|crosshair|maximus|hero|unify"], sell_new: 110, sell_used: 70}
+  - {name: "B550 Motherboard", sell_new: 110, sell_used: 80}  # basic boards
   - {name: "B550 Mid-range Motherboard", item: "B550 Motherboard", must: ["tuf|aorus elite|aorus pro|tomahawk|steel legend|gaming plus|gaming x|pro rs|aorus"], exclude: ["rog", "strix", "aorus master", "aorus xtreme", "carbon", "taichi", "ace", "godlike", "crosshair", "maximus", "hero", "unify"], sell_new: 130, sell_used: 90}
-  - {name: "B550 Top Motherboard", item: "B550 Motherboard", must: ["rog|strix|aorus master|aorus xtreme|carbon|taichi|ace|godlike|crosshair|maximus|hero|unify"], sell_new: 160, sell_used: 110}
-  - {name: "X570 Motherboard", sell_new: 145, sell_used: 100}  # basic boards
+  - {name: "B550 Top Motherboard", item: "B550 Motherboard", must: ["rog|strix|aorus master|aorus xtreme|carbon|taichi|ace|godlike|crosshair|maximus|hero|unify"], sell_new: 160, sell_used: 105}
+  - {name: "X570 Motherboard", sell_new: 145, sell_used: 115}  # basic boards
   - {name: "X570 Mid-range Motherboard", item: "X570 Motherboard", must: ["tuf|aorus elite|aorus pro|tomahawk|steel legend|gaming plus|gaming x|pro rs|aorus"], exclude: ["rog", "strix", "aorus master", "aorus xtreme", "carbon", "taichi", "ace", "godlike", "crosshair", "maximus", "hero", "unify"], sell_new: 165, sell_used: 115}
-  - {name: "X570 Top Motherboard", item: "X570 Motherboard", must: ["rog|strix|aorus master|aorus xtreme|carbon|taichi|ace|godlike|crosshair|maximus|hero|unify"], sell_new: 205, sell_used: 140}
-  - {name: "B650 Motherboard", sell_new: 140, sell_used: 100}  # basic boards
+  - {name: "X570 Top Motherboard", item: "X570 Motherboard", must: ["rog|strix|aorus master|aorus xtreme|carbon|taichi|ace|godlike|crosshair|maximus|hero|unify"], sell_new: 205, sell_used: 165}
+  - {name: "B650 Motherboard", sell_new: 135, sell_used: 85}  # basic boards
   - {name: "B650 Mid-range Motherboard", item: "B650 Motherboard", must: ["tuf|aorus elite|aorus pro|tomahawk|steel legend|gaming plus|gaming x|pro rs|aorus"], exclude: ["rog", "strix", "aorus master", "aorus xtreme", "carbon", "taichi", "ace", "godlike", "crosshair", "maximus", "hero", "unify"], sell_new: 160, sell_used: 115}
-  - {name: "B650 Top Motherboard", item: "B650 Motherboard", must: ["rog|strix|aorus master|aorus xtreme|carbon|taichi|ace|godlike|crosshair|maximus|hero|unify"], sell_new: 195, sell_used: 140}
+  - {name: "B650 Top Motherboard", item: "B650 Motherboard", must: ["rog|strix|aorus master|aorus xtreme|carbon|taichi|ace|godlike|crosshair|maximus|hero|unify"], sell_new: 165, sell_used: 140}
   - {name: "X670 Motherboard", sell_new: 230, sell_used: 160}  # basic boards
   - {name: "X670 Mid-range Motherboard", item: "X670 Motherboard", must: ["tuf|aorus elite|aorus pro|tomahawk|steel legend|gaming plus|gaming x|pro rs|aorus"], exclude: ["rog", "strix", "aorus master", "aorus xtreme", "carbon", "taichi", "ace", "godlike", "crosshair", "maximus", "hero", "unify"], sell_new: 265, sell_used: 185}
   - {name: "X670 Top Motherboard", item: "X670 Motherboard", must: ["rog|strix|aorus master|aorus xtreme|carbon|taichi|ace|godlike|crosshair|maximus|hero|unify"], sell_new: 320, sell_used: 225}
-  - {name: "B850 Motherboard", sell_new: 170, sell_used: 130}  # basic boards
-  - {name: "B850 Mid-range Motherboard", item: "B850 Motherboard", must: ["tuf|aorus elite|aorus pro|tomahawk|steel legend|gaming plus|gaming x|pro rs|aorus"], exclude: ["rog", "strix", "aorus master", "aorus xtreme", "carbon", "taichi", "ace", "godlike", "crosshair", "maximus", "hero", "unify"], sell_new: 195, sell_used: 150}
+  - {name: "B850 Motherboard", sell_new: 160, sell_used: 125}  # basic boards
+  - {name: "B850 Mid-range Motherboard", item: "B850 Motherboard", must: ["tuf|aorus elite|aorus pro|tomahawk|steel legend|gaming plus|gaming x|pro rs|aorus"], exclude: ["rog", "strix", "aorus master", "aorus xtreme", "carbon", "taichi", "ace", "godlike", "crosshair", "maximus", "hero", "unify"], sell_new: 160, sell_used: 135}
   - {name: "B850 Top Motherboard", item: "B850 Motherboard", must: ["rog|strix|aorus master|aorus xtreme|carbon|taichi|ace|godlike|crosshair|maximus|hero|unify"], sell_new: 240, sell_used: 180}
-  - {name: "X870 Motherboard", sell_new: 250, sell_used: 180}  # basic boards
-  - {name: "X870 Mid-range Motherboard", item: "X870 Motherboard", must: ["tuf|aorus elite|aorus pro|tomahawk|steel legend|gaming plus|gaming x|pro rs|aorus"], exclude: ["rog", "strix", "aorus master", "aorus xtreme", "carbon", "taichi", "ace", "godlike", "crosshair", "maximus", "hero", "unify"], sell_new: 290, sell_used: 205}
+  - {name: "X870 Motherboard", sell_new: 245, sell_used: 180}  # basic boards
+  - {name: "X870 Mid-range Motherboard", item: "X870 Motherboard", must: ["tuf|aorus elite|aorus pro|tomahawk|steel legend|gaming plus|gaming x|pro rs|aorus"], exclude: ["rog", "strix", "aorus master", "aorus xtreme", "carbon", "taichi", "ace", "godlike", "crosshair", "maximus", "hero", "unify"], sell_new: 290, sell_used: 195}
   - {name: "X870 Top Motherboard", item: "X870 Motherboard", must: ["rog|strix|aorus master|aorus xtreme|carbon|taichi|ace|godlike|crosshair|maximus|hero|unify"], sell_new: 350, sell_used: 250}
-  - {name: "B760 Motherboard", sell_new: 110, sell_used: 80}  # basic boards
+  - {name: "B760 Motherboard", sell_new: 95, sell_used: 80}  # basic boards
   - {name: "B760 Mid-range Motherboard", item: "B760 Motherboard", must: ["tuf|aorus elite|aorus pro|tomahawk|steel legend|gaming plus|gaming x|pro rs|aorus"], exclude: ["rog", "strix", "aorus master", "aorus xtreme", "carbon", "taichi", "ace", "godlike", "crosshair", "maximus", "hero", "unify"], sell_new: 125, sell_used: 90}
   - {name: "B760 Top Motherboard", item: "B760 Motherboard", must: ["rog|strix|aorus master|aorus xtreme|carbon|taichi|ace|godlike|crosshair|maximus|hero|unify"], sell_new: 155, sell_used: 110}
-  - {name: "Z690 Motherboard", sell_new: 160, sell_used: 110}  # basic boards
+  - {name: "Z690 Motherboard", sell_new: 150, sell_used: 110}  # basic boards
   - {name: "Z690 Mid-range Motherboard", item: "Z690 Motherboard", must: ["tuf|aorus elite|aorus pro|tomahawk|steel legend|gaming plus|gaming x|pro rs|aorus"], exclude: ["rog", "strix", "aorus master", "aorus xtreme", "carbon", "taichi", "ace", "godlike", "crosshair", "maximus", "hero", "unify"], sell_new: 185, sell_used: 125}
   - {name: "Z690 Top Motherboard", item: "Z690 Motherboard", must: ["rog|strix|aorus master|aorus xtreme|carbon|taichi|ace|godlike|crosshair|maximus|hero|unify"], sell_new: 225, sell_used: 155}
   - {name: "Z790 Motherboard", sell_new: 200, sell_used: 140}  # basic boards
@@ -306,13 +307,13 @@ products:
   - {name: "Z790 Top Motherboard", item: "Z790 Motherboard", must: ["rog|strix|aorus master|aorus xtreme|carbon|taichi|ace|godlike|crosshair|maximus|hero|unify"], sell_new: 280, sell_used: 195}
 
   # ---- PC Parts Bot: coolers ----
-  - {name: "NZXT Kraken 360", sell_new: 110, sell_used: 75}
+  - {name: "NZXT Kraken 360", sell_new: 105, sell_used: 75}
   - {name: "NZXT Kraken 280", sell_new: 85, sell_used: 60}
   - {name: "NZXT Kraken 240", sell_new: 80, sell_used: 55}
   - {name: "Arctic Liquid Freezer 420", sell_new: 80, sell_used: 55}
   - {name: "Arctic Liquid Freezer 360", sell_new: 65, sell_used: 45}
-  - {name: "Corsair H150i", sell_new: 100, sell_used: 65}
-  - {name: "Corsair H100i", sell_new: 75, sell_used: 50}
+  - {name: "Corsair H150i", sell_new: 100, sell_used: 60}
+  - {name: "Corsair H100i", sell_new: 75, sell_used: 45}
   - {name: "Lian Li Galahad 360", sell_new: 85, sell_used: 55}
   - {name: "DeepCool 360 AIO", sell_new: 60, sell_used: 40}
   - {name: "Noctua NH-D15", sell_new: 80, sell_used: 55}
@@ -323,220 +324,240 @@ products:
   - {name: "Noctua NH-D15 G2", item: "Noctua NH-D15", must: ["g2"], sell_new: 120, sell_used: 90}
 
   # ---- PC Parts Bot: SSDs (fast brand-name drives are worth ~20% more) ----
-  - {name: "2.5in SSD 2TB", sell_new: 130, sell_used: 90}
+  - {name: "2.5in SSD 2TB", sell_new: 125, sell_used: 90}
   - {name: "2.5in SSD 1TB", sell_new: 85, sell_used: 60}
   - {name: "2.5in SSD 500GB", sell_new: 45, sell_used: 35}
-  - {name: "NVMe SSD 4TB", sell_new: 370, sell_used: 280}
-  - {name: "NVMe SSD 2TB", sell_new: 185, sell_used: 140}
-  - {name: "NVMe SSD 1TB", sell_new: 105, sell_used: 80}
+  - {name: "NVMe SSD 4TB", sell_new: 360, sell_used: 275}
+  - {name: "NVMe SSD 2TB", sell_new: 180, sell_used: 170}
+  - {name: "NVMe SSD 1TB", sell_new: 140, sell_used: 85}
   - {name: "NVMe SSD 4TB Fast", item: "NVMe SSD 4TB", must: ["990 pro|980 pro|9100 pro|sn850x|sn850|sn8100|t700|t705|t500|mp700|kc3000|fury renegade|firecuda|p5 plus"], sell_new: 445, sell_used: 335}
-  - {name: "NVMe SSD 2TB Fast", item: "NVMe SSD 2TB", must: ["990 pro|980 pro|9100 pro|sn850x|sn850|sn8100|t700|t705|t500|mp700|kc3000|fury renegade|firecuda|p5 plus"], sell_new: 220, sell_used: 170}
-  - {name: "NVMe SSD 1TB Fast", item: "NVMe SSD 1TB", must: ["990 pro|980 pro|9100 pro|sn850x|sn850|sn8100|t700|t705|t500|mp700|kc3000|fury renegade|firecuda|p5 plus"], sell_new: 125, sell_used: 95}
-  - {name: "2.5in SSD 1TB Samsung", item: "2.5in SSD 1TB", must: ["samsung|870|860"], sell_new: 95, sell_used: 70}
-  - {name: "2.5in SSD 2TB Samsung", item: "2.5in SSD 2TB", must: ["samsung|870|860"], sell_new: 150, sell_used: 105}
+  - {name: "NVMe SSD 2TB Fast", item: "NVMe SSD 2TB", must: ["990 pro|980 pro|9100 pro|sn850x|sn850|sn8100|t700|t705|t500|mp700|kc3000|fury renegade|firecuda|p5 plus"], sell_new: 210, sell_used: 170}
+  - {name: "NVMe SSD 1TB Fast", item: "NVMe SSD 1TB", must: ["990 pro|980 pro|9100 pro|sn850x|sn850|sn8100|t700|t705|t500|mp700|kc3000|fury renegade|firecuda|p5 plus"], sell_new: 125, sell_used: 110}
+  - {name: "2.5in SSD 1TB Samsung", item: "2.5in SSD 1TB", must: ["samsung|870|860"], sell_new: 95, sell_used: 65}
+  - {name: "2.5in SSD 2TB Samsung", item: "2.5in SSD 2TB", must: ["samsung|870|860"], sell_new: 150, sell_used: 110}
 
   # ---- Console Bot (UK RRPs went up in 2026: PS5 £569.99, Digital £519.99, Pro £789.99, Xbox Series X £669.99, Series S £429.99, Switch 2 £419.99) ----
-  - {name: "Nintendo Switch 2", sell_new: 395, sell_used: 340}
-  - {name: "Nintendo Switch OLED", sell_new: 260, sell_used: 190}
-  - {name: "PS5 Disc", sell_new: 520, sell_used: 450}  # original (fat) model
-  - {name: "PS5 Digital", sell_new: 460, sell_used: 390}
-  - {name: "PS5 Slim Disc", sell_new: 530, sell_used: 470}
-  - {name: "PS5 Slim Digital", sell_new: 480, sell_used: 410}
-  - {name: "PS5 Pro", sell_new: 750, sell_used: 660}
-  - {name: "Xbox Series X", sell_new: 620, sell_used: 520}
+  - {name: "Nintendo Switch 2", sell_new: 345, sell_used: 295}
+  - {name: "Nintendo Switch OLED", sell_new: 225, sell_used: 170}
+  - {name: "PS5 Disc", sell_new: 540, sell_used: 425}  # original (fat) model
+  - {name: "PS5 Digital", sell_new: 515, sell_used: 450}
+  - {name: "PS5 Slim Disc", sell_new: 535, sell_used: 475}
+  - {name: "PS5 Slim Digital", sell_new: 530, sell_used: 445}
+  - {name: "PS5 Pro", sell_new: 845, sell_used: 685}
+  - {name: "Xbox Series X", sell_new: 605, sell_used: 490}
   - {name: "Xbox Series X Digital", item: "Xbox Series X", must: ["digital"], sell_new: 570, sell_used: 470}
-  - {name: "Xbox Series S", sell_new: 380, sell_used: 280}  # 512GB
-  - {name: "Xbox Series S 1TB", item: "Xbox Series S", must: ["1tb"], sell_new: 420, sell_used: 330}
+  - {name: "Xbox Series S", sell_new: 445, sell_used: 270}  # 512GB
+  - {name: "Xbox Series S 1TB", item: "Xbox Series S", must: ["1tb"], sell_new: 445, sell_used: 320}
 
   # ---- Clothes Bot (prices for the usual items of each brand; known models listed under each brand) ----
-  - {name: "Ralph Lauren Jacket", sell_new: 80, sell_used: 45}
+  - {name: "Ralph Lauren Jacket", sell_new: 85, sell_used: 23}
+  - {name: "Ralph Lauren Overshirt Jacket", item: "Ralph Lauren Jacket", must: ["overshirt|over shirt|shacket|shirt jacket"], sell_new: 55, sell_used: 30}
   - {name: "Ralph Lauren Harrington Jacket", item: "Ralph Lauren Jacket", must: ["harrington"], sell_new: 90, sell_used: 50}
-  - {name: "Ralph Lauren Puffer Jacket", item: "Ralph Lauren Jacket", must: ["puffer|down"], sell_new: 150, sell_used: 90}
-  - {name: "Ralph Lauren Bomber Jacket", item: "Ralph Lauren Jacket", must: ["bomber"], sell_new: 90, sell_used: 50}
+  - {name: "Ralph Lauren Puffer Jacket", item: "Ralph Lauren Jacket", must: ["puffer|down"], sell_new: 145, sell_used: 75}
+  - {name: "Ralph Lauren Bomber Jacket", item: "Ralph Lauren Jacket", must: ["bomber"], sell_new: 90, sell_used: 45}
   - {name: "Ralph Lauren Gilet Jacket", item: "Ralph Lauren Jacket", must: ["gilet|vest"], sell_new: 70, sell_used: 40}
   - {name: "Ralph Lauren Hoodie & Knit", sell_new: 45, sell_used: 25}
-  - {name: "Ralph Lauren Cable Knit Hoodie & Knit", item: "Ralph Lauren Hoodie & Knit", must: ["cable"], sell_new: 55, sell_used: 28}
+  - {name: "Ralph Lauren Cable Knit Hoodie & Knit", item: "Ralph Lauren Hoodie & Knit", must: ["cable"], sell_new: 55, sell_used: 39}
   - {name: "Ralph Lauren Polo Bear Hoodie & Knit", item: "Ralph Lauren Hoodie & Knit", must: ["polo bear|bear"], sell_new: 130, sell_used: 70}
-  - {name: "Ralph Lauren Top", sell_new: 35, sell_used: 18}
-  - {name: "Ralph Lauren Bottoms", sell_new: 35, sell_used: 20}
+  - {name: "Ralph Lauren Top", sell_new: 40, sell_used: 15}
+  - {name: "Ralph Lauren Bottoms", sell_new: 35, sell_used: 28}
   - {name: "Ralph Lauren Tracksuit", sell_new: 70, sell_used: 40}
-  - {name: "Jordan Jacket", sell_new: 50, sell_used: 28}
-  - {name: "Jordan Hoodie & Knit", sell_new: 40, sell_used: 22}
-  - {name: "Jordan Top", sell_new: 22, sell_used: 13}
-  - {name: "Jordan Bottoms", sell_new: 30, sell_used: 16}
-  - {name: "Jordan Tracksuit", sell_new: 65, sell_used: 40}
-  - {name: "Nike Jacket", sell_new: 45, sell_used: 22}
-  - {name: "Nike ACG Jacket", item: "Nike Jacket", must: ["acg"], sell_new: 110, sell_used: 60}
-  - {name: "Nike Puffer Jacket", item: "Nike Jacket", must: ["puffer"], sell_new: 70, sell_used: 40}
+  - {name: "Jordan Jacket", sell_new: 50, sell_used: 29}
+  - {name: "Jordan Overshirt Jacket", item: "Jordan Jacket", must: ["overshirt|over shirt|shacket|shirt jacket"], sell_new: 35, sell_used: 20}
+  - {name: "Jordan Hoodie & Knit", sell_new: 40, sell_used: 19}
+  - {name: "Jordan Top", sell_new: 22, sell_used: 14}
+  - {name: "Jordan Bottoms", sell_new: 30, sell_used: 11}
+  - {name: "Jordan Tracksuit", sell_new: 65, sell_used: 38}
+  - {name: "Nike Jacket", sell_new: 50, sell_used: 15}
+  - {name: "Nike Overshirt Jacket", item: "Nike Jacket", must: ["overshirt|over shirt|shacket|shirt jacket"], sell_new: 30, sell_used: 15}
+  - {name: "Nike ACG Jacket", item: "Nike Jacket", must: ["acg"], sell_new: 110, sell_used: 40}
+  - {name: "Nike Puffer Jacket", item: "Nike Jacket", must: ["puffer"], sell_new: 75, sell_used: 37}
   - {name: "Nike Windrunner Jacket", item: "Nike Jacket", must: ["windrunner"], sell_new: 45, sell_used: 25}
-  - {name: "Nike Hoodie & Knit", sell_new: 35, sell_used: 18}
+  - {name: "Nike Hoodie & Knit", sell_new: 34, sell_used: 9}
   - {name: "Nike ACG Hoodie & Knit", item: "Nike Hoodie & Knit", must: ["acg"], sell_new: 90, sell_used: 50}
-  - {name: "Nike Top", sell_new: 20, sell_used: 11}
-  - {name: "Nike Bottoms", sell_new: 28, sell_used: 15}
-  - {name: "Nike Tracksuit", sell_new: 60, sell_used: 35}
-  - {name: "The North Face Jacket", sell_new: 110, sell_used: 60}
-  - {name: "The North Face Nuptse Jacket", item: "The North Face Jacket", must: ["nuptse"], sell_new: 220, sell_used: 120}
-  - {name: "The North Face Himalayan Jacket", item: "The North Face Jacket", must: ["himalayan"], sell_new: 300, sell_used: 180}
+  - {name: "Nike Top", sell_new: 21, sell_used: 10}
+  - {name: "Nike Bottoms", sell_new: 33, sell_used: 9}
+  - {name: "Nike Tracksuit", sell_new: 60, sell_used: 31}
+  - {name: "The North Face Jacket", sell_new: 90, sell_used: 50}
+  - {name: "The North Face Overshirt Jacket", item: "The North Face Jacket", must: ["overshirt|over shirt|shacket|shirt jacket"], sell_new: 75, sell_used: 40}
+  - {name: "The North Face Nuptse Jacket", item: "The North Face Jacket", must: ["nuptse"], sell_new: 220, sell_used: 100}
+  - {name: "The North Face Himalayan Jacket", item: "The North Face Jacket", must: ["himalayan"], sell_new: 300, sell_used: 165}
   - {name: "The North Face Mountain Light Jacket", item: "The North Face Jacket", must: ["mountain light"], sell_new: 130, sell_used: 70}
-  - {name: "The North Face Denali Jacket", item: "The North Face Jacket", must: ["denali"], sell_new: 90, sell_used: 50}
-  - {name: "The North Face Gilet Jacket", item: "The North Face Jacket", must: ["gilet|vest"], sell_new: 110, sell_used: 60}
-  - {name: "The North Face Fleece Jacket", item: "The North Face Jacket", must: ["fleece"], sell_new: 60, sell_used: 35}
-  - {name: "The North Face Hoodie & Knit", sell_new: 50, sell_used: 30}
-  - {name: "The North Face Top", sell_new: 25, sell_used: 15}
-  - {name: "The North Face Bottoms", sell_new: 40, sell_used: 25}
+  - {name: "The North Face Denali Jacket", item: "The North Face Jacket", must: ["denali"], sell_new: 90, sell_used: 45}
+  - {name: "The North Face Gilet Jacket", item: "The North Face Jacket", must: ["gilet|vest"], sell_new: 110, sell_used: 45}
+  - {name: "The North Face Fleece Jacket", item: "The North Face Jacket", must: ["fleece"], sell_new: 60, sell_used: 23}
+  - {name: "The North Face Hoodie & Knit", sell_new: 50, sell_used: 14}
+  - {name: "The North Face Top", sell_new: 26, sell_used: 12}
+  - {name: "The North Face Bottoms", sell_new: 40, sell_used: 17}
   - {name: "The North Face Tracksuit", sell_new: 70, sell_used: 45}
-  - {name: "Stone Island Jacket", sell_new: 280, sell_used: 140}
-  - {name: "Stone Island Ghost Jacket", item: "Stone Island Jacket", must: ["ghost"], sell_new: 400, sell_used: 220}
-  - {name: "Stone Island Shadow Project Jacket", item: "Stone Island Jacket", must: ["shadow project"], sell_new: 450, sell_used: 250}
+  - {name: "Stone Island Jacket", sell_new: 280, sell_used: 145}
+  - {name: "Stone Island Ghost Jacket", item: "Stone Island Jacket", must: ["ghost"], sell_new: 400, sell_used: 215}
+  - {name: "Stone Island Shadow Project Jacket", item: "Stone Island Jacket", must: ["shadow project"], sell_new: 450, sell_used: 260}
   - {name: "Stone Island Crinkle Reps Jacket", item: "Stone Island Jacket", must: ["crinkle"], sell_new: 320, sell_used: 180}
   - {name: "Stone Island Soft Shell Jacket", item: "Stone Island Jacket", must: ["soft shell|softshell"], sell_new: 250, sell_used: 130}
-  - {name: "Stone Island Membrana Jacket", item: "Stone Island Jacket", must: ["membrana"], sell_new: 280, sell_used: 150}
-  - {name: "Stone Island Overshirt Jacket", item: "Stone Island Jacket", must: ["overshirt"], sell_new: 180, sell_used: 100}
+  - {name: "Stone Island Membrana Jacket", item: "Stone Island Jacket", must: ["membrana"], sell_new: 280, sell_used: 160}
+  - {name: "Stone Island Overshirt Jacket", item: "Stone Island Jacket", must: ["overshirt"], sell_new: 180, sell_used: 105}
   - {name: "Stone Island Gilet Jacket", item: "Stone Island Jacket", must: ["gilet|vest"], sell_new: 200, sell_used: 110}
-  - {name: "Stone Island Hoodie & Knit", sell_new: 150, sell_used: 75}
-  - {name: "Stone Island Top", sell_new: 90, sell_used: 45}
-  - {name: "Stone Island Bottoms", sell_new: 120, sell_used: 65}
+  - {name: "Stone Island Hoodie & Knit", sell_new: 145, sell_used: 65}
+  - {name: "Stone Island Top", sell_new: 90, sell_used: 25}
+  - {name: "Stone Island Bottoms", sell_new: 120, sell_used: 60}
   - {name: "Stone Island Tracksuit", sell_new: 220, sell_used: 120}
-  - {name: "C.P. Company Jacket", sell_new: 240, sell_used: 120}
-  - {name: "C.P. Company Goggle Jacket", item: "C.P. Company Jacket", must: ["goggle"], sell_new: 300, sell_used: 160}
+  - {name: "C.P. Company Jacket", sell_new: 240, sell_used: 155}
+  - {name: "C.P. Company Goggle Jacket", item: "C.P. Company Jacket", must: ["goggle"], sell_new: 300, sell_used: 170}
   - {name: "C.P. Company Chrome-R Jacket", item: "C.P. Company Jacket", must: ["chrome"], sell_new: 300, sell_used: 160}
   - {name: "C.P. Company Nycra Jacket", item: "C.P. Company Jacket", must: ["nycra"], sell_new: 280, sell_used: 150}
-  - {name: "C.P. Company Overshirt Jacket", item: "C.P. Company Jacket", must: ["overshirt"], sell_new: 160, sell_used: 90}
+  - {name: "C.P. Company Overshirt Jacket", item: "C.P. Company Jacket", must: ["overshirt"], sell_new: 160, sell_used: 85}
   - {name: "C.P. Company Gilet Jacket", item: "C.P. Company Jacket", must: ["gilet|vest"], sell_new: 170, sell_used: 90}
-  - {name: "C.P. Company Hoodie & Knit", sell_new: 130, sell_used: 70}
-  - {name: "C.P. Company Goggle Hoodie & Knit", item: "C.P. Company Hoodie & Knit", must: ["goggle"], sell_new: 200, sell_used: 110}
-  - {name: "C.P. Company Top", sell_new: 75, sell_used: 40}
-  - {name: "C.P. Company Bottoms", sell_new: 100, sell_used: 55}
-  - {name: "C.P. Company Tracksuit", sell_new: 200, sell_used: 110}
-  - {name: "Moncler Jacket", sell_new: 700, sell_used: 350}
-  - {name: "Moncler Maya Jacket", item: "Moncler Jacket", must: ["maya"], sell_new: 1000, sell_used: 600}
+  - {name: "C.P. Company Hoodie & Knit", sell_new: 130, sell_used: 60}
+  - {name: "C.P. Company Goggle Hoodie & Knit", item: "C.P. Company Hoodie & Knit", must: ["goggle"], sell_new: 200, sell_used: 105}
+  - {name: "C.P. Company Top", sell_new: 75, sell_used: 38}
+  - {name: "C.P. Company Bottoms", sell_new: 100, sell_used: 50}
+  - {name: "C.P. Company Tracksuit", sell_new: 200, sell_used: 105}
+  - {name: "Moncler Jacket", sell_new: 700, sell_used: 235}
+  - {name: "Moncler Overshirt Jacket", item: "Moncler Jacket", must: ["overshirt|over shirt|shacket|shirt jacket"], sell_new: 490, sell_used: 245}
+  - {name: "Moncler Maya Jacket", item: "Moncler Jacket", must: ["maya"], sell_new: 1005, sell_used: 530}
   - {name: "Moncler Montcla Jacket", item: "Moncler Jacket", must: ["montcla"], sell_new: 900, sell_used: 550}
-  - {name: "Moncler Grenoble Jacket", item: "Moncler Jacket", must: ["grenoble"], sell_new: 1100, sell_used: 600}
+  - {name: "Moncler Grenoble Jacket", item: "Moncler Jacket", must: ["grenoble"], sell_new: 1100, sell_used: 565}
   - {name: "Moncler Gilet Jacket", item: "Moncler Jacket", must: ["gilet|bodywarmer|vest"], sell_new: 450, sell_used: 250}
   - {name: "Moncler Hoodie & Knit", sell_new: 250, sell_used: 120}
-  - {name: "Moncler Top", sell_new: 140, sell_used: 70}
+  - {name: "Moncler Top", sell_new: 140, sell_used: 60}
   - {name: "Moncler Bottoms", sell_new: 170, sell_used: 90}
   - {name: "Moncler Tracksuit", sell_new: 380, sell_used: 200}
-  - {name: "Arc'teryx Jacket", sell_new: 280, sell_used: 150}
-  - {name: "Arc'teryx Alpha Jacket", item: "Arc'teryx Jacket", must: ["alpha"], sell_new: 450, sell_used: 260}
-  - {name: "Arc'teryx Beta Jacket", item: "Arc'teryx Jacket", must: ["beta"], sell_new: 350, sell_used: 180}
+  - {name: "Arc'teryx Jacket", sell_new: 280, sell_used: 135}
+  - {name: "Arc'teryx Overshirt Jacket", item: "Arc'teryx Jacket", must: ["overshirt|over shirt|shacket|shirt jacket"], sell_new: 195, sell_used: 105}
+  - {name: "Arc'teryx Alpha Jacket", item: "Arc'teryx Jacket", must: ["alpha"], sell_new: 450, sell_used: 270}
+  - {name: "Arc'teryx Beta Jacket", item: "Arc'teryx Jacket", must: ["beta"], sell_new: 345, sell_used: 160}
   - {name: "Arc'teryx Zeta Jacket", item: "Arc'teryx Jacket", must: ["zeta"], sell_new: 280, sell_used: 150}
-  - {name: "Arc'teryx Cerium Jacket", item: "Arc'teryx Jacket", must: ["cerium"], sell_new: 260, sell_used: 140}
+  - {name: "Arc'teryx Cerium Jacket", item: "Arc'teryx Jacket", must: ["cerium"], sell_new: 260, sell_used: 145}
   - {name: "Arc'teryx Atom Jacket", item: "Arc'teryx Jacket", must: ["atom"], sell_new: 200, sell_used: 110}
-  - {name: "Arc'teryx Gamma Jacket", item: "Arc'teryx Jacket", must: ["gamma"], sell_new: 180, sell_used: 100}
+  - {name: "Arc'teryx Gamma Jacket", item: "Arc'teryx Jacket", must: ["gamma"], sell_new: 180, sell_used: 95}
   - {name: "Arc'teryx Squamish Jacket", item: "Arc'teryx Jacket", must: ["squamish"], sell_new: 130, sell_used: 70}
   - {name: "Arc'teryx Hoodie & Knit", sell_new: 120, sell_used: 70}
   - {name: "Arc'teryx Top", sell_new: 70, sell_used: 40}
   - {name: "Arc'teryx Bottoms", sell_new: 120, sell_used: 70}
   - {name: "Arc'teryx Tracksuit", sell_new: 200, sell_used: 120}
-  - {name: "Canada Goose Jacket", sell_new: 700, sell_used: 380}
+  - {name: "Canada Goose Jacket", sell_new: 700, sell_used: 400}
+  - {name: "Canada Goose Overshirt Jacket", item: "Canada Goose Jacket", must: ["overshirt|over shirt|shacket|shirt jacket"], sell_new: 490, sell_used: 265}
   - {name: "Canada Goose Expedition Jacket", item: "Canada Goose Jacket", must: ["expedition"], sell_new: 850, sell_used: 450}
-  - {name: "Canada Goose Chilliwack Jacket", item: "Canada Goose Jacket", must: ["chilliwack"], sell_new: 750, sell_used: 400}
-  - {name: "Canada Goose Langford Jacket", item: "Canada Goose Jacket", must: ["langford"], sell_new: 850, sell_used: 450}
+  - {name: "Canada Goose Chilliwack Jacket", item: "Canada Goose Jacket", must: ["chilliwack"], sell_new: 750, sell_used: 395}
+  - {name: "Canada Goose Langford Jacket", item: "Canada Goose Jacket", must: ["langford"], sell_new: 850, sell_used: 485}
   - {name: "Canada Goose Wyndham Jacket", item: "Canada Goose Jacket", must: ["wyndham"], sell_new: 850, sell_used: 450}
   - {name: "Canada Goose Macmillan Jacket", item: "Canada Goose Jacket", must: ["macmillan"], sell_new: 750, sell_used: 400}
   - {name: "Canada Goose Citadel Jacket", item: "Canada Goose Jacket", must: ["citadel"], sell_new: 700, sell_used: 380}
   - {name: "Canada Goose Crofton Jacket", item: "Canada Goose Jacket", must: ["crofton"], sell_new: 400, sell_used: 220}
-  - {name: "Canada Goose HyBridge Jacket", item: "Canada Goose Jacket", must: ["hybridge"], sell_new: 400, sell_used: 220}
+  - {name: "Canada Goose HyBridge Jacket", item: "Canada Goose Jacket", must: ["hybridge"], sell_new: 400, sell_used: 240}
   - {name: "Canada Goose Gilet Jacket", item: "Canada Goose Jacket", must: ["gilet|vest|freestyle"], sell_new: 380, sell_used: 200}
-  - {name: "Canada Goose Hoodie & Knit", sell_new: 180, sell_used: 100}
+  - {name: "Canada Goose Hoodie & Knit", sell_new: 170, sell_used: 95}
   - {name: "Canada Goose Top", sell_new: 90, sell_used: 50}
   - {name: "Canada Goose Bottoms", sell_new: 120, sell_used: 70}
   - {name: "Canada Goose Tracksuit", sell_new: 250, sell_used: 150}
-  - {name: "Barbour Jacket", sell_new: 130, sell_used: 55}
-  - {name: "Barbour Bedale Jacket", item: "Barbour Jacket", must: ["bedale"], sell_new: 200, sell_used: 90}
-  - {name: "Barbour Wax Jacket", item: "Barbour Jacket", must: ["wax|waxed"], sell_new: 130, sell_used: 55}
-  - {name: "Barbour Beaufort Jacket", item: "Barbour Jacket", must: ["beaufort"], sell_new: 200, sell_used: 90}
-  - {name: "Barbour International Jacket", item: "Barbour Jacket", must: ["international"], sell_new: 220, sell_used: 100}
+  - {name: "Barbour Jacket", sell_new: 140, sell_used: 33}
+  - {name: "Barbour Overshirt Jacket", item: "Barbour Jacket", must: ["overshirt|over shirt|shacket|shirt jacket"], sell_new: 90, sell_used: 50}
+  - {name: "Barbour Bedale Jacket", item: "Barbour Jacket", must: ["bedale"], sell_new: 200, sell_used: 95}
+  - {name: "Barbour Wax Jacket", item: "Barbour Jacket", must: ["wax|waxed"], sell_new: 135, sell_used: 90}
+  - {name: "Barbour Beaufort Jacket", item: "Barbour Jacket", must: ["beaufort"], sell_new: 200, sell_used: 105}
+  - {name: "Barbour International Jacket", item: "Barbour Jacket", must: ["international"], sell_new: 220, sell_used: 50}
   - {name: "Barbour Border Jacket", item: "Barbour Jacket", must: ["border"], sell_new: 180, sell_used: 90}
   - {name: "Barbour Spey Jacket", item: "Barbour Jacket", must: ["spey"], sell_new: 170, sell_used: 80}
   - {name: "Barbour Transport Jacket", item: "Barbour Jacket", must: ["transport"], sell_new: 170, sell_used: 80}
   - {name: "Barbour Ashby Jacket", item: "Barbour Jacket", must: ["ashby"], sell_new: 150, sell_used: 70}
-  - {name: "Barbour Quilted Jacket", item: "Barbour Jacket", must: ["quilted|quilt"], sell_new: 90, sell_used: 45}
-  - {name: "Barbour Hoodie & Knit", sell_new: 40, sell_used: 18}
-  - {name: "Barbour Top", sell_new: 40, sell_used: 20}
+  - {name: "Barbour Quilted Jacket", item: "Barbour Jacket", must: ["quilted|quilt"], sell_new: 90, sell_used: 35}
+  - {name: "Barbour Hoodie & Knit", sell_new: 40, sell_used: 12}
+  - {name: "Barbour Top", sell_new: 40, sell_used: 10}
   - {name: "Barbour Bottoms", sell_new: 45, sell_used: 25}
   - {name: "Barbour Tracksuit", sell_new: 70, sell_used: 40}
-  - {name: "Burberry Jacket", sell_new: 350, sell_used: 150}
+  - {name: "Burberry Jacket", sell_new: 350, sell_used: 115}
+  - {name: "Burberry Overshirt Jacket", item: "Burberry Jacket", must: ["overshirt|over shirt|shacket|shirt jacket"], sell_new: 245, sell_used: 105}
   - {name: "Burberry Trench Jacket", item: "Burberry Jacket", must: ["trench"], sell_new: 600, sell_used: 280}
   - {name: "Burberry Quilted Jacket", item: "Burberry Jacket", must: ["quilted|quilt"], sell_new: 320, sell_used: 160}
   - {name: "Burberry Harrington Jacket", item: "Burberry Jacket", must: ["harrington"], sell_new: 320, sell_used: 160}
-  - {name: "Burberry Hoodie & Knit", sell_new: 200, sell_used: 90}
-  - {name: "Burberry Top", sell_new: 120, sell_used: 55}
-  - {name: "Burberry Bottoms", sell_new: 130, sell_used: 60}
+  - {name: "Burberry Hoodie & Knit", sell_new: 200, sell_used: 80}
+  - {name: "Burberry Top", sell_new: 120, sell_used: 45}
+  - {name: "Burberry Bottoms", sell_new: 130, sell_used: 55}
   - {name: "Burberry Tracksuit", sell_new: 250, sell_used: 120}
-  - {name: "Patagonia Jacket", sell_new: 120, sell_used: 60}
-  - {name: "Patagonia Retro X Jacket", item: "Patagonia Jacket", must: ["retro"], sell_new: 160, sell_used: 90}
-  - {name: "Patagonia Down Sweater Jacket", item: "Patagonia Jacket", must: ["down sweater"], sell_new: 160, sell_used: 90}
+  - {name: "Patagonia Jacket", sell_new: 125, sell_used: 45}
+  - {name: "Patagonia Overshirt Jacket", item: "Patagonia Jacket", must: ["overshirt|over shirt|shacket|shirt jacket"], sell_new: 85, sell_used: 40}
+  - {name: "Patagonia Retro X Jacket", item: "Patagonia Jacket", must: ["retro"], sell_new: 160, sell_used: 65}
+  - {name: "Patagonia Down Sweater Jacket", item: "Patagonia Jacket", must: ["down sweater"], sell_new: 160, sell_used: 60}
   - {name: "Patagonia Nano Puff Jacket", item: "Patagonia Jacket", must: ["nano puff"], sell_new: 130, sell_used: 70}
   - {name: "Patagonia Torrentshell Jacket", item: "Patagonia Jacket", must: ["torrentshell"], sell_new: 90, sell_used: 50}
-  - {name: "Patagonia Hoodie & Knit", sell_new: 80, sell_used: 45}
+  - {name: "Patagonia Hoodie & Knit", sell_new: 60, sell_used: 32}
   - {name: "Patagonia Better Sweater Hoodie & Knit", item: "Patagonia Hoodie & Knit", must: ["better sweater"], sell_new: 80, sell_used: 45}
   - {name: "Patagonia Synchilla Hoodie & Knit", item: "Patagonia Hoodie & Knit", must: ["synchilla|snap t"], sell_new: 80, sell_used: 45}
-  - {name: "Patagonia Top", sell_new: 40, sell_used: 25}
-  - {name: "Patagonia Bottoms", sell_new: 60, sell_used: 35}
+  - {name: "Patagonia Top", sell_new: 40, sell_used: 17}
+  - {name: "Patagonia Bottoms", sell_new: 60, sell_used: 20}
   - {name: "Patagonia Tracksuit", sell_new: 100, sell_used: 60}
-  - {name: "Montbell Jacket", sell_new: 100, sell_used: 50}
-  - {name: "Montbell Down Jacket", item: "Montbell Jacket", must: ["down|plasma|alpine"], sell_new: 120, sell_used: 60}
-  - {name: "Montbell Hoodie & Knit", sell_new: 55, sell_used: 30}
-  - {name: "Montbell Top", sell_new: 35, sell_used: 20}
+  - {name: "Montbell Jacket", sell_new: 100, sell_used: 45}
+  - {name: "Montbell Overshirt Jacket", item: "Montbell Jacket", must: ["overshirt|over shirt|shacket|shirt jacket"], sell_new: 70, sell_used: 35}
+  - {name: "Montbell Down Jacket", item: "Montbell Jacket", must: ["down|plasma|alpine"], sell_new: 130, sell_used: 95}
+  - {name: "Montbell Hoodie & Knit", sell_new: 55, sell_used: 29}
+  - {name: "Montbell Top", sell_new: 35, sell_used: 18}
   - {name: "Montbell Bottoms", sell_new: 50, sell_used: 30}
   - {name: "Montbell Tracksuit", sell_new: 80, sell_used: 50}
-  - {name: "Acne Studios Jacket", sell_new: 250, sell_used: 120}
-  - {name: "Acne Studios Hoodie & Knit", sell_new: 140, sell_used: 70}
-  - {name: "Acne Studios Top", sell_new: 80, sell_used: 40}
-  - {name: "Acne Studios Bottoms", sell_new: 120, sell_used: 60}
+  - {name: "Acne Studios Jacket", sell_new: 250, sell_used: 115}
+  - {name: "Acne Studios Overshirt Jacket", item: "Acne Studios Jacket", must: ["overshirt|over shirt|shacket|shirt jacket"], sell_new: 175, sell_used: 85}
+  - {name: "Acne Studios Hoodie & Knit", sell_new: 135, sell_used: 65}
+  - {name: "Acne Studios Top", sell_new: 75, sell_used: 40}
+  - {name: "Acne Studios Bottoms", sell_new: 115, sell_used: 55}
   - {name: "Acne Studios Tracksuit", sell_new: 180, sell_used: 100}
-  - {name: "Stussy Jacket", sell_new: 100, sell_used: 55}
-  - {name: "Stussy Hoodie & Knit", sell_new: 80, sell_used: 45}
+  - {name: "Stussy Jacket", sell_new: 100, sell_used: 65}
+  - {name: "Stussy Overshirt Jacket", item: "Stussy Jacket", must: ["overshirt|over shirt|shacket|shirt jacket"], sell_new: 70, sell_used: 40}
+  - {name: "Stussy Hoodie & Knit", sell_new: 80, sell_used: 26}
   - {name: "Stussy 8 Ball Hoodie & Knit", item: "Stussy Hoodie & Knit", must: ["8 ball|8ball"], sell_new: 120, sell_used: 70}
-  - {name: "Stussy Top", sell_new: 45, sell_used: 25}
-  - {name: "Stussy Bottoms", sell_new: 60, sell_used: 35}
+  - {name: "Stussy Top", sell_new: 38, sell_used: 23}
+  - {name: "Stussy Bottoms", sell_new: 60, sell_used: 34}
   - {name: "Stussy Tracksuit", sell_new: 120, sell_used: 70}
-  - {name: "Represent Jacket", sell_new: 180, sell_used: 90}
-  - {name: "Represent Hoodie & Knit", sell_new: 110, sell_used: 60}
-  - {name: "Represent Top", sell_new: 60, sell_used: 35}
-  - {name: "Represent Bottoms", sell_new: 90, sell_used: 50}
+  - {name: "Represent Jacket", sell_new: 180, sell_used: 85}
+  - {name: "Represent Overshirt Jacket", item: "Represent Jacket", must: ["overshirt|over shirt|shacket|shirt jacket"], sell_new: 125, sell_used: 65}
+  - {name: "Represent Hoodie & Knit", sell_new: 95, sell_used: 22}
+  - {name: "Represent Top", sell_new: 39, sell_used: 27}
+  - {name: "Represent Bottoms", sell_new: 85, sell_used: 45}
   - {name: "Represent Tracksuit", sell_new: 180, sell_used: 100}
-  - {name: "Cole Buxton Jacket", sell_new: 200, sell_used: 100}
-  - {name: "Cole Buxton Hoodie & Knit", sell_new: 130, sell_used: 70}
-  - {name: "Cole Buxton Top", sell_new: 70, sell_used: 40}
+  - {name: "Cole Buxton Jacket", sell_new: 200, sell_used: 95}
+  - {name: "Cole Buxton Overshirt Jacket", item: "Cole Buxton Jacket", must: ["overshirt|over shirt|shacket|shirt jacket"], sell_new: 140, sell_used: 70}
+  - {name: "Cole Buxton Hoodie & Knit", sell_new: 130, sell_used: 40}
+  - {name: "Cole Buxton Top", sell_new: 70, sell_used: 25}
   - {name: "Cole Buxton Bottoms", sell_new: 100, sell_used: 55}
   - {name: "Cole Buxton Tracksuit", sell_new: 200, sell_used: 110}
-  - {name: "Corteiz Jacket", sell_new: 150, sell_used: 80}
+  - {name: "Corteiz Jacket", sell_new: 150, sell_used: 75}
+  - {name: "Corteiz Overshirt Jacket", item: "Corteiz Jacket", must: ["overshirt|over shirt|shacket|shirt jacket"], sell_new: 105, sell_used: 55}
   - {name: "Corteiz Bolo Jacket", item: "Corteiz Jacket", must: ["bolo"], sell_new: 180, sell_used: 100}
-  - {name: "Corteiz Hoodie & Knit", sell_new: 100, sell_used: 55}
-  - {name: "Corteiz Top", sell_new: 55, sell_used: 30}
-  - {name: "Corteiz Bottoms", sell_new: 90, sell_used: 50}
+  - {name: "Corteiz Hoodie & Knit", sell_new: 95, sell_used: 45}
+  - {name: "Corteiz Top", sell_new: 55, sell_used: 21}
+  - {name: "Corteiz Bottoms", sell_new: 85, sell_used: 40}
   - {name: "Corteiz Tracksuit", sell_new: 160, sell_used: 90}
-  - {name: "Trapstar Jacket", sell_new: 160, sell_used: 80}
-  - {name: "Trapstar Irongate / Arch Jacket", item: "Trapstar Jacket", must: ["irongate|arch"], sell_new: 200, sell_used: 110}
-  - {name: "Trapstar Hoodie & Knit", sell_new: 75, sell_used: 40}
+  - {name: "Trapstar Jacket", sell_new: 135, sell_used: 50}
+  - {name: "Trapstar Overshirt Jacket", item: "Trapstar Jacket", must: ["overshirt|over shirt|shacket|shirt jacket"], sell_new: 110, sell_used: 55}
+  - {name: "Trapstar Irongate / Arch Jacket", item: "Trapstar Jacket", must: ["irongate|arch"], sell_new: 190, sell_used: 110}
+  - {name: "Trapstar Hoodie & Knit", sell_new: 75, sell_used: 45}
   - {name: "Trapstar Top", sell_new: 40, sell_used: 22}
-  - {name: "Trapstar Bottoms", sell_new: 60, sell_used: 35}
-  - {name: "Trapstar Tracksuit", sell_new: 120, sell_used: 70}
+  - {name: "Trapstar Bottoms", sell_new: 60, sell_used: 29}
+  - {name: "Trapstar Tracksuit", sell_new: 120, sell_used: 65}
   - {name: "Palace Jacket", sell_new: 140, sell_used: 70}
-  - {name: "Palace Hoodie & Knit", sell_new: 100, sell_used: 55}
-  - {name: "Palace Top", sell_new: 55, sell_used: 30}
+  - {name: "Palace Overshirt Jacket", item: "Palace Jacket", must: ["overshirt|over shirt|shacket|shirt jacket"], sell_new: 100, sell_used: 50}
+  - {name: "Palace Hoodie & Knit", sell_new: 105, sell_used: 45}
+  - {name: "Palace Top", sell_new: 55, sell_used: 21}
   - {name: "Palace Bottoms", sell_new: 80, sell_used: 45}
   - {name: "Palace Tracksuit", sell_new: 150, sell_used: 80}
-  - {name: "Supreme Jacket", sell_new: 180, sell_used: 90}
-  - {name: "Supreme Hoodie & Knit", sell_new: 140, sell_used: 70}
-  - {name: "Supreme Box Logo Hoodie & Knit", item: "Supreme Hoodie & Knit", must: ["box logo|bogo"], sell_new: 450, sell_used: 250}
-  - {name: "Supreme Top", sell_new: 65, sell_used: 35}
+  - {name: "Supreme Jacket", sell_new: 170, sell_used: 140}
+  - {name: "Supreme Overshirt Jacket", item: "Supreme Jacket", must: ["overshirt|over shirt|shacket|shirt jacket"], sell_new: 125, sell_used: 65}
+  - {name: "Supreme Hoodie & Knit", sell_new: 170, sell_used: 100}
+  - {name: "Supreme Box Logo Hoodie & Knit", item: "Supreme Hoodie & Knit", must: ["box logo|bogo"], sell_new: 270, sell_used: 210}
+  - {name: "Supreme Top", sell_new: 65, sell_used: 25}
   - {name: "Supreme Box Logo Top", item: "Supreme Top", must: ["box logo|bogo"], sell_new: 150, sell_used: 80}
-  - {name: "Supreme Bottoms", sell_new: 100, sell_used: 55}
-  - {name: "Supreme Tracksuit", sell_new: 180, sell_used: 100}
-  - {name: "Carhartt Jacket", sell_new: 90, sell_used: 50}
-  - {name: "Carhartt Detroit Jacket", item: "Carhartt Jacket", must: ["detroit"], sell_new: 160, sell_used: 90}
-  - {name: "Carhartt Active Jacket", item: "Carhartt Jacket", must: ["active"], sell_new: 120, sell_used: 70}
-  - {name: "Carhartt Santa Fe Jacket", item: "Carhartt Jacket", must: ["santa fe"], sell_new: 120, sell_used: 70}
-  - {name: "Carhartt Michigan Jacket", item: "Carhartt Jacket", must: ["michigan"], sell_new: 120, sell_used: 70}
-  - {name: "Carhartt Realtree Jacket", item: "Carhartt Jacket", must: ["realtree"], sell_new: 110, sell_used: 60}
-  - {name: "Carhartt Hoodie & Knit", sell_new: 45, sell_used: 25}
-  - {name: "Carhartt Top", sell_new: 28, sell_used: 15}
-  - {name: "Carhartt Bottoms", sell_new: 45, sell_used: 25}
+  - {name: "Supreme Bottoms", sell_new: 80, sell_used: 55}
+  - {name: "Supreme Tracksuit", sell_new: 200, sell_used: 105}
+  - {name: "Carhartt Jacket", sell_new: 45, sell_used: 45}
+  - {name: "Carhartt Overshirt Jacket", item: "Carhartt Jacket", must: ["overshirt|over shirt|shacket|shirt jacket"], sell_new: 65, sell_used: 35}
+  - {name: "Carhartt Detroit Jacket", item: "Carhartt Jacket", must: ["detroit"], sell_new: 110, sell_used: 100}
+  - {name: "Carhartt Active Jacket", item: "Carhartt Jacket", must: ["active"], sell_new: 85, sell_used: 85}
+  - {name: "Carhartt Santa Fe Jacket", item: "Carhartt Jacket", must: ["santa fe"], sell_new: 120, sell_used: 75}
+  - {name: "Carhartt Michigan Jacket", item: "Carhartt Jacket", must: ["michigan"], sell_new: 120, sell_used: 80}
+  - {name: "Carhartt Realtree Jacket", item: "Carhartt Jacket", must: ["realtree"], sell_new: 110, sell_used: 55}
+  - {name: "Carhartt Hoodie & Knit", sell_new: 31, sell_used: 20}
+  - {name: "Carhartt Top", sell_new: 22, sell_used: 12}
+  - {name: "Carhartt Bottoms", sell_new: 33, sell_used: 17}
   - {name: "Carhartt Tracksuit", sell_new: 75, sell_used: 45}
-  - {name: "Nike Tech Fleece Hoodie", sell_new: 70, sell_used: 32}
-  - {name: "Nike Tech Fleece Joggers", sell_new: 45, sell_used: 22}
-  - {name: "Nike Tech Fleece Tracksuit", sell_new: 110, sell_used: 50}
+  - {name: "Nike Tech Fleece Hoodie", sell_new: 70, sell_used: 22}
+  - {name: "Nike Tech Fleece Joggers", sell_new: 45, sell_used: 21}
+  - {name: "Nike Tech Fleece Tracksuit", sell_new: 105, sell_used: 45}

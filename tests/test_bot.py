@@ -390,3 +390,19 @@ def test_new_and_used_have_separate_usual_prices_and_faulty_is_ignored():
                   cond_listing(902, 60, "faulty")]   # faulty: never alerts
     deals = bot.run_scan(src)
     assert [(d.listing.id, d.median) for d in deals] == [("900", 300)]
+
+
+def test_ebay_category_keeps_laptops_out_of_ssds():
+    from bot.ebay import our_category
+    cat = lambda *names: {"categories": [{"categoryId": str(i), "categoryName": n} for i, n in enumerate(names)]}
+    assert our_category(cat("Computers/Tablets & Networking", "Laptops & Netbooks", "PC Laptops & Netbooks")) == "other"
+    assert our_category(cat("Computers/Tablets & Networking", "Computer Components & Parts", "Solid State Drives")) == "pc"
+    assert our_category(cat("Video Games & Consoles", "Video Game Consoles")) == "consoles"
+    assert our_category(cat("Clothes, Shoes & Accessories", "Men", "Men's Clothing", "Hoodies & Sweatshirts")) == "clothes"
+    assert our_category(cat("Clothes, Shoes & Accessories", "Women", "Women's Clothing", "Coats, Jackets & Waistcoats")) == "other"
+    assert our_category({}) is None
+    s, cats, items = load_watchlist("watchlist.yaml")
+    m = Matcher(items)
+    laptop = parse_listing({"itemId": "1", "title": "Dell XPS 13 Laptop 16GB RAM 512GB SSD", "conditionId": "3000",
+                            "price": {"value": "400", "currency": "GBP"}, **cat("Computers/Tablets & Networking", "Laptops & Netbooks")}, "GBP")
+    assert m.match_listing(laptop) is None

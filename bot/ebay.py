@@ -41,6 +41,28 @@ def build_queries(queries: list[str], max_chars: int) -> list[str]:
     return groups
 
 
+# eBay's own categories decide which of our categories a listing can be in, so a laptop with a
+# "512GB SSD" isn't taken for an SSD, or a women's coat for a men's jacket.
+CATEGORY_RULES = (
+    ("pc", ("computer components & parts", "drives, storage & blank media", "solid state drives",
+            "memory (ram)", "graphics/video cards", "cpus/processors", "motherboards")),
+    ("consoles", ("video game consoles", "consoles")),
+    ("clothes", ("men's clothing",)),
+)
+OTHER = "other"  # an eBay category we don't watch: matches no item
+
+
+def our_category(summary: dict) -> str | None:
+    names = {str(c.get("categoryName", "")).strip().lower() for c in summary.get("categories") or []
+             if isinstance(c, dict)}
+    if not names:
+        return None  # eBay didn't say: match on the title alone
+    for key, wanted in CATEGORY_RULES:
+        if names & set(wanted):
+            return key
+    return OTHER
+
+
 def condition_group(condition_id, label: str | None) -> str:
     """eBay condition ids: 1000 New, 1500 New other, 1750 New with defects, 2000-2750 Refurbished,
     3000-6000 Used, 7000 For parts or not working."""
@@ -99,6 +121,7 @@ def parse_listing(summary: dict, currency: str) -> Listing | None:
         location=location,
         condition=summary.get("condition"),
         condition_group=condition_group(summary.get("conditionId"), summary.get("condition")),
+        category=our_category(summary),
     )
 
 
