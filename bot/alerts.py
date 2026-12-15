@@ -34,7 +34,7 @@ def price_breakdown(l) -> str:
 
 
 MARKETS = {"ebay": "eBay UK", "vinted": "Vinted UK"}
-_TIERS = ("Mid-range", "Top version", "Top Motherboard", "Fast", "6000MHz+")
+_TIERS = ("Mid-range", "Top version", "Top Motherboard", "Fast", "Slow", "6000MHz+", "3000-3200MHz")
 
 
 def _unix(iso: str | None) -> int | None:

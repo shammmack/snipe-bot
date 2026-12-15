@@ -208,22 +208,46 @@ products:
   - {name: "DDR5 64GB", sell_new: 900, sell_used: 720}
   - {name: "DDR5 32GB", sell_new: 460, sell_used: 360}
   - {name: "DDR5 16GB", sell_new: 240, sell_used: 190}
-  - {name: "DDR4 64GB", sell_new: 400, sell_used: 320}
-  - {name: "DDR4 32GB", sell_new: 200, sell_used: 160}
-  - {name: "DDR4 16GB", sell_new: 100, sell_used: 75}
-  - {name: "DDR4 8GB", sell_new: 50, sell_used: 35}
+  - {name: "DDR4 64GB", sell_new: 330, sell_used: 260}  # speed not given
+  - {name: "DDR4 64GB 3000-3200MHz", item: "DDR4 64GB", must: ["3000|3200|24000|25600|3200aa"], sell_new: 400, sell_used: 320}
+  - {name: "DDR4 32GB", sell_new: 165, sell_used: 130}  # speed not given
+  - {name: "DDR4 32GB 3000-3200MHz", item: "DDR4 32GB", must: ["3000|3200|24000|25600|3200aa"], sell_new: 200, sell_used: 160}
+  - {name: "DDR4 16GB", sell_new: 80, sell_used: 60}  # speed not given
+  - {name: "DDR4 16GB 3000-3200MHz", item: "DDR4 16GB", must: ["3000|3200|24000|25600|3200aa"], sell_new: 100, sell_used: 75}
+  - {name: "DDR4 8GB", sell_new: 40, sell_used: 30}  # speed not given
+  - {name: "DDR4 8GB 3000-3200MHz", item: "DDR4 8GB", must: ["3000|3200|24000|25600|3200aa"], sell_new: 50, sell_used: 35}
   - {name: "DDR3 32GB", sell_new: 55, sell_used: 40}
   - {name: "DDR3 16GB", sell_new: 30, sell_used: 22}
   - {name: "DDR3 8GB", sell_new: 18, sell_used: 12}
   - {name: "Laptop DDR5 64GB", sell_new: 720, sell_used: 580}
   - {name: "Laptop DDR5 32GB", sell_new: 360, sell_used: 290}
   - {name: "Laptop DDR5 16GB", sell_new: 185, sell_used: 145}
-  - {name: "Laptop DDR4 32GB", sell_new: 170, sell_used: 130}
-  - {name: "Laptop DDR4 16GB", sell_new: 80, sell_used: 60}
-  - {name: "Laptop DDR4 8GB", sell_new: 40, sell_used: 30}
-  - {name: "DDR5 64GB 6000MHz+", item: "DDR5 64GB", must: ["6000|6200|6400|6600|6800|7200|7600|8000"], sell_new: 990, sell_used: 790}
-  - {name: "DDR5 32GB 6000MHz+", item: "DDR5 32GB", must: ["6000|6200|6400|6600|6800|7200|7600|8000"], sell_new: 505, sell_used: 395}
-  - {name: "DDR5 16GB 6000MHz+", item: "DDR5 16GB", must: ["6000|6200|6400|6600|6800|7200|7600|8000"], sell_new: 265, sell_used: 210}
+  - {name: "Laptop DDR4 32GB", sell_new: 145, sell_used: 110}  # speed not given
+  - {name: "Laptop DDR4 32GB 3000-3200MHz", item: "Laptop DDR4 32GB", must: ["3000|3200|24000|25600|3200aa"], sell_new: 170, sell_used: 130}
+  - {name: "Laptop DDR4 16GB", sell_new: 70, sell_used: 50}  # speed not given
+  - {name: "Laptop DDR4 16GB 3000-3200MHz", item: "Laptop DDR4 16GB", must: ["3000|3200|24000|25600|3200aa"], sell_new: 80, sell_used: 60}
+  - {name: "Laptop DDR4 8GB", sell_new: 35, sell_used: 25}  # speed not given
+  - {name: "Laptop DDR4 8GB 3000-3200MHz", item: "Laptop DDR4 8GB", must: ["3000|3200|24000|25600|3200aa"], sell_new: 40, sell_used: 30}
+  - {name: "DDR4 64GB Slow (2133-2666MHz)", item: "DDR4 64GB", must: ["2133|2400|2666|17000|19200|21300|2133p|2400t|2666v"], sell_new: 290, sell_used: 230}
+  - {name: "DDR4 64GB Fast (3600MHz+)", item: "DDR4 64GB", must: ["3600|3733|3866|4000|4133|4266|4400|28800"], sell_new: 450, sell_used: 360}
+  - {name: "DDR4 32GB Slow (2133-2666MHz)", item: "DDR4 32GB", must: ["2133|2400|2666|17000|19200|21300|2133p|2400t|2666v"], sell_new: 145, sell_used: 115}
+  - {name: "DDR4 32GB Fast (3600MHz+)", item: "DDR4 32GB", must: ["3600|3733|3866|4000|4133|4266|4400|28800"], sell_new: 225, sell_used: 180}
+  - {name: "DDR4 16GB Slow (2133-2666MHz)", item: "DDR4 16GB", must: ["2133|2400|2666|17000|19200|21300|2133p|2400t|2666v"], sell_new: 70, sell_used: 55}
+  - {name: "DDR4 16GB Fast (3600MHz+)", item: "DDR4 16GB", must: ["3600|3733|3866|4000|4133|4266|4400|28800"], sell_new: 110, sell_used: 85}
+  - {name: "DDR4 8GB Slow (2133-2666MHz)", item: "DDR4 8GB", must: ["2133|2400|2666|17000|19200|21300|2133p|2400t|2666v"], sell_new: 35, sell_used: 25}
+  - {name: "DDR4 8GB Fast (3600MHz+)", item: "DDR4 8GB", must: ["3600|3733|3866|4000|4133|4266|4400|28800"], sell_new: 55, sell_used: 40}
+  - {name: "Laptop DDR4 32GB Slow (2133-2666MHz)", item: "Laptop DDR4 32GB", must: ["2133|2400|2666|17000|19200|21300|2133p|2400t|2666v"], sell_new: 135, sell_used: 105}
+  - {name: "Laptop DDR4 16GB Slow (2133-2666MHz)", item: "Laptop DDR4 16GB", must: ["2133|2400|2666|17000|19200|21300|2133p|2400t|2666v"], sell_new: 65, sell_used: 50}
+  - {name: "Laptop DDR4 8GB Slow (2133-2666MHz)", item: "Laptop DDR4 8GB", must: ["2133|2400|2666|17000|19200|21300|2133p|2400t|2666v"], sell_new: 30, sell_used: 25}
+  - {name: "DDR5 64GB Slow (4800-5200MHz)", item: "DDR5 64GB", must: ["4800|5200|38400|41600"], sell_new: 790, sell_used: 635}
+  - {name: "DDR5 32GB Slow (4800-5200MHz)", item: "DDR5 32GB", must: ["4800|5200|38400|41600"], sell_new: 405, sell_used: 315}
+  - {name: "DDR5 16GB Slow (4800-5200MHz)", item: "DDR5 16GB", must: ["4800|5200|38400|41600"], sell_new: 210, sell_used: 165}
+  - {name: "Laptop DDR5 64GB Slow (4800-5200MHz)", item: "Laptop DDR5 64GB", must: ["4800|5200|38400|41600"], sell_new: 635, sell_used: 510}
+  - {name: "Laptop DDR5 32GB Slow (4800-5200MHz)", item: "Laptop DDR5 32GB", must: ["4800|5200|38400|41600"], sell_new: 315, sell_used: 255}
+  - {name: "Laptop DDR5 16GB Slow (4800-5200MHz)", item: "Laptop DDR5 16GB", must: ["4800|5200|38400|41600"], sell_new: 165, sell_used: 130}
+  - {name: "DDR5 64GB 6000MHz+", item: "DDR5 64GB", must: ["6000|6200|6400|6600|6800|7200|7600|8000|48000|51200"], sell_new: 990, sell_used: 790}
+  - {name: "DDR5 32GB 6000MHz+", item: "DDR5 32GB", must: ["6000|6200|6400|6600|6800|7200|7600|8000|48000|51200"], sell_new: 505, sell_used: 395}
+  - {name: "DDR5 16GB 6000MHz+", item: "DDR5 16GB", must: ["6000|6200|6400|6600|6800|7200|7600|8000|48000|51200"], sell_new: 265, sell_used: 210}
 
   # ---- PC Parts Bot: CPUs ----
   - {name: "Ryzen 5 3600", sell_new: 70, sell_used: 55}
