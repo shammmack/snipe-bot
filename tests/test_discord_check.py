@@ -12,7 +12,7 @@ class FakeDiscord:
 
     def send(self, dm, payload, file=None):
         if self.works:
-            self.sent.append((dm, payload["content"]))
+            self.sent.append((dm, payload.get("content") or payload["embeds"][0]["title"]))
         return self.works
 
     def channel(self, dm):
@@ -33,7 +33,8 @@ def test_says_hello_once_then_only_checks(tmp_path, caplog):
     with caplog.at_level(logging.INFO):
         discord_startup_check(store, alerter, cats, dms, None, log)
         discord_startup_check(store, alerter, cats, dms, None, log)
-    assert len(fake.sent) == 1 and "online" in fake.sent[0][1]
+    assert len(fake.sent) == 2 and "online" in fake.sent[0][1]  # hello, then a sample deal
+    assert "TEST" in fake.sent[1][1]
     assert fake.checked == 1
     assert "Discord: OK" in caplog.text
 

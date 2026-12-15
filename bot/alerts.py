@@ -6,6 +6,8 @@ import json
 import logging
 import time
 from dataclasses import dataclass
+from datetime import datetime, timezone
+from urllib.parse import quote_plus
 
 import requests
 
@@ -31,29 +33,77 @@ def price_breakdown(l) -> str:
     return f"£{l.price:.2f}" + (f" (£{l.item_price:.2f} + " + " + ".join(parts) + ")" if parts else "")
 
 
-def build_message(deal: Deal, category: Category) -> dict:
+MARKETS = {"ebay": "eBay UK", "vinted": "Vinted UK"}
+_TIERS = ("Mid-range", "Top version", "Top Motherboard", "Fast", "6000MHz+")
+
+
+def _unix(iso: str | None) -> int | None:
+    if not iso:
+        return None
+    try:
+        return int(datetime.fromisoformat(iso.replace("Z", "+00:00")).timestamp())
+    except ValueError:
+        return None
+
+
+def search_words(deal: Deal) -> str:
+    """What to search for on eBay Sold / Vinted: the product (e.g. 'Moncler Maya Jacket'), or the
+    watchlist item when the product is just a price tier (e.g. 'RTX 5080 Top version' -> 'RTX 5080')."""
+    if deal.product and not any(t in deal.product for t in _TIERS):
+        return deal.product
+    return deal.item.name
+
+
+def buttons(deal: Deal) -> list[dict]:
+    l, q = deal.listing, quote_plus(search_words(deal))
+    links = [(f"⚡ Buy on {site_name(l.source)}", l.url),
+             ("eBay Sold", f"https://www.ebay.co.uk/sch/i.html?_nkw={q}&LH_Sold=1&LH_Complete=1"),
+             ("Vinted", f"https://www.vinted.co.uk/catalog?search_text={q}&order=newest_first")]
+    if l.seller_url:
+        links.append(("Seller", l.seller_url))
+    return [{"type": 1, "components": [{"type": 2, "style": 5, "label": label, "url": url}
+                                       for label, url in links if url]}]
+
+
+def build_message(deal: Deal, category: Category, now: float | None = None) -> dict:
     l = deal.listing
-    site = site_name(l.source)
+    now = int(now if now is not None else time.time())
+    listed = _unix(l.listed_at)
+    if l.source == "vinted":
+        who = "Business seller" if l.business else "Private seller" if l.business is False else "Seller"
+        author = who + (f" · ❤️ {l.likes}" if l.likes else "")
+    else:
+        author = " · ".join(x for x in (l.seller, l.seller_rating) if x) or site_name(l.source)
+    sell = f"£{deal.median:.2f}" + ("" if deal.price_from == "estimate" else f" (usual, {deal.samples} listings)")
+    postage = "Free" if not l.postage else f"{'~' if l.postage_estimated else ''}£{l.postage:.2f}"
     fields = [
-        {"name": "You pay", "value": price_breakdown(l), "inline": True},
-        {"name": f"Sell price ({l.condition_group})",
-         "value": f"£{deal.median:.2f} (estimate)" if deal.price_from == "estimate"
-                  else f"£{deal.median:.2f} (usual on {site}, {deal.samples} listings)", "inline": True},
-        {"name": "Est. profit", "value": f"£{deal.est_profit:.2f} ({deal.discount_pct:.0f}% under)", "inline": True},
-        {"name": "Product", "value": deal.product or deal.item.name, "inline": True},
+        ("⏳ Listed" if listed else "⏳ Found", f"<t:{listed or now}:R>"),
+        ("🏷️ Product", deal.product or deal.item.name),
+        ("💎 Condition", l.condition or l.condition_group.title()),
+        ("💰 You pay", f"£{l.price:.2f}" + (f"\n(£{l.item_price:.2f} + £{l.fee:.2f} fee)" if l.fee else "")),
+        (f"📈 Sell price ({l.condition_group})", sell),
+        ("🤑 Est. profit", f"£{deal.est_profit:.2f}\n({deal.discount_pct:.0f}% under)"),
+        ("🚚 Postage", postage),
+        ("🏢 Brand" if l.brand else "📍 Location", l.brand or l.location or "–"),
+        ("🌍 Market", MARKETS.get(l.source, site_name(l.source))),
     ]
     for other, median in deal.elsewhere.items():
-        fields.append({"name": f"Usual {l.condition_group} on {site_name(other)}", "value": f"£{median:.2f}", "inline": True})
-    details = " · ".join(x for x in (l.brand, l.condition or l.condition_group.title()) if x)
-    if details:
-        fields.append({"name": "Details", "value": details, "inline": True})
-    embed = {"title": l.title[:256], "url": l.url, "color": category.color, "fields": fields,
-             "footer": {"text": site}}
+        fields.append((f"🔁 Usual on {site_name(other)}", f"£{median:.2f}"))
+    embed = {
+        "author": {"name": author[:256]},
+        "title": l.title[:256], "url": l.url, "color": category.color,
+        "fields": [{"name": n, "value": str(v)[:1024], "inline": True} for n, v in fields],
+        "footer": {"text": category.name},
+        "timestamp": datetime.fromtimestamp(now, timezone.utc).isoformat(),
+    }
     if deal.suspicious:
         embed["description"] = "⚠️ Unusually cheap: check photos, seller feedback and description before buying."
-    if l.image:
-        embed["thumbnail"] = {"url": l.image}
-    return {"embeds": [embed]}
+    photos = list(dict.fromkeys(l.images or ((l.image,) if l.image else ())))[:4]
+    embeds = [embed]
+    if photos:  # Discord shows up to 4 embeds with the same link as one photo grid
+        embed["image"] = {"url": photos[0]}
+        embeds += [{"url": l.url, "image": {"url": u}} for u in photos[1:]]
+    return {"embeds": embeds, "components": buttons(deal)}
 
 
 API = "https://discord.com/api/v10"

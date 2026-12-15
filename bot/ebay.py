@@ -72,6 +72,16 @@ def parse_listing(summary: dict, currency: str) -> Listing | None:
             break
         except (KeyError, TypeError, ValueError):
             continue
+    seller = summary.get("seller") or {}
+    rating = None
+    if seller.get("feedbackPercentage"):
+        rating = f"{seller['feedbackPercentage']}%"
+        if seller.get("feedbackScore") is not None:
+            rating += f" ({int(seller['feedbackScore']):,})"
+    image = (summary.get("image") or {}).get("imageUrl")
+    images = tuple(u for u in [image] + [(i or {}).get("imageUrl") for i in summary.get("additionalImages") or []] if u)[:4]
+    loc = summary.get("itemLocation") or {}
+    location = " ".join(x for x in (loc.get("city"), loc.get("postalCode")) if x) or None
     return Listing(
         source="ebay",
         id=str(summary["itemId"]),
@@ -80,7 +90,13 @@ def parse_listing(summary: dict, currency: str) -> Listing | None:
         item_price=item_price,
         postage=postage,
         url=summary.get("itemWebUrl", ""),
-        image=(summary.get("image") or {}).get("imageUrl"),
+        image=image,
+        images=images,
+        seller=seller.get("username"),
+        seller_rating=rating,
+        seller_url=f"https://www.ebay.co.uk/usr/{seller['username']}" if seller.get("username") else None,
+        listed_at=summary.get("itemCreationDate") or summary.get("itemOriginDate"),
+        location=location,
         condition=summary.get("condition"),
         condition_group=condition_group(summary.get("conditionId"), summary.get("condition")),
     )

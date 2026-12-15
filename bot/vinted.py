@@ -82,6 +82,7 @@ def parse_catalog_page(html: str, domain: str, buy_postage: float, category: str
         if not p.get("id") or price is None or total is None:
             continue
         box = p.get("itemBox") or {}
+        user = p.get("user") if isinstance(p.get("user"), dict) else {}
         out.append(Listing(
             source="vinted",
             id=str(p["id"]),
@@ -93,6 +94,10 @@ def parse_catalog_page(html: str, domain: str, buy_postage: float, category: str
             fee=round(total - price, 2),
             url=f"https://{domain}{p.get('url', '')}",
             image=p.get("thumbnailUrl"),
+            images=tuple(ph["url"] for ph in (p.get("photos") or []) if isinstance(ph, dict) and ph.get("url"))[:4],
+            seller_url=f"https://{domain}/member/{user['id']}" if user.get("id") else None,
+            business=user.get("isBusiness") if isinstance(user.get("isBusiness"), bool) else None,
+            likes=p.get("favouriteCount") if isinstance(p.get("favouriteCount"), int) else None,
             brand=box.get("firstLine") or None,
             condition=box.get("secondLine") or None,
             condition_group=condition_group(box.get("secondLine")),

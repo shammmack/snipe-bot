@@ -59,7 +59,15 @@ def build_sources(settings: Settings, categories, items, secrets, log) -> list:
     return sources
 
 
-def discord_startup_check(store, alerter, categories, dms, products_dm, log) -> None:
+def sample_deal(cat: Category, items: list[Item]) -> Deal:
+    item = next((i for i in items if i.category == cat.key), Item("Example", "example", cat.key, ("example",)))
+    listing = Listing("vinted", "0", f"TEST: {item.name}, this is what a deal looks like", 84.75, 75.0, 3.0,
+                      "https://www.vinted.co.uk/", fee=6.75, postage_estimated=True, condition="Very good",
+                      business=False, likes=3)
+    return Deal(listing, item, 120.0, 14, 29.4, 20.25, False, {}, price_from="estimate")
+
+
+def discord_startup_check(store, alerter, categories, dms, products_dm, log, items=()) -> None:
     """Checks every Discord bot at startup. The first time a bot works, it DMs you to say it's online
     (once per bot token, so restarts don't spam you); the logs say OK or what's wrong."""
     bots = [(cat.name, dms[cat.key]) for cat in categories.values() if cat.key in dms]
@@ -73,6 +81,11 @@ def discord_startup_check(store, alerter, categories, dms, products_dm, log) -> 
             ok = alerter.discord.send(dm, {"content": f"✅ **{name}** bot is online. Deals will arrive here."})
             if ok:
                 store.set_meta(key, "1")
+        cat = next((c for c in categories.values() if c.name == name), None)
+        preview = "discord_preview_v2_" + key[len("discord_hello_"):]
+        if ok and cat and not store.get_meta(preview):  # show the deal layout once
+            if alerter.discord.send(dm, build_message(sample_deal(cat, list(items)), cat)):
+                store.set_meta(preview, "1")
         if ok:
             log.info("Discord: OK, the %s bot can DM you", name)
         else:
@@ -131,11 +144,7 @@ def main(argv=None) -> int:
             if cat.key not in dms:
                 print(f"{cat.name}: no bot set up")
                 continue
-            item = next((i for i in items if i.category == cat.key), Item("Example", "example", cat.key, ("example",)))
-            listing = Listing("vinted", "0", f"TEST: {item.name}, this is a sample alert", 84.75, 75.0, 3.0,
-                              "https://www.vinted.co.uk/", fee=6.75, postage_estimated=True)
-            deal = Deal(listing, item, 120.0, 14, 29.4, 20.25, False, {"ebay": 135.0})
-            ok = alerter.discord.send(dms[cat.key], build_message(deal, cat))
+            ok = alerter.discord.send(dms[cat.key], build_message(sample_deal(cat, items), cat))
             print(f"{cat.name}: {'sent' if ok else 'FAILED'}")
         return 0
 
@@ -183,7 +192,7 @@ def main(argv=None) -> int:
     sources = build_sources(settings, categories, items, secrets, log)
     if not sources:
         raise SystemExit("Nothing to watch: add eBay keys or Vinted categories.")
-    discord_startup_check(store, alerter, categories, dms, products_dm, log)
+    discord_startup_check(store, alerter, categories, dms, products_dm, log, items)
     if syncer:  # test GitHub straight away, so a problem shows at the top of the logs
         try:
             syncer()

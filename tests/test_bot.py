@@ -258,7 +258,7 @@ def test_each_category_dms_you_from_its_own_bot():
         ("/channels/dm-co-123/messages", "Bot token-co"),
     ]
     assert session.calls[0][2] == {"recipient_id": "123"}
-    assert session.calls[4][2]["embeds"][0]["footer"]["text"] == "Vinted"
+    assert session.calls[4][2]["embeds"][0]["footer"]["text"] == "Console Bot"
 
 
 def test_weekly_file_is_sent_as_an_attachment():
@@ -285,10 +285,31 @@ def test_discord_rate_limit_waits_and_retries_and_setup_errors_dont_crash():
 def test_vinted_alert_shows_fee_and_estimated_postage():
     l = Listing("vinted", "1", "PS5", 318.70, 300, 3.0, "u", fee=15.70, postage_estimated=True)
     deal = evaluate(l, PS5, (450, 20), Settings(**NO_FEES), {"ebay": 470})
-    fields = {f["name"]: f["value"] for f in build_message(deal, CATS["consoles"])["embeds"][0]["fields"]}
-    assert fields["You pay"] == "£318.70 (£300.00 + £15.70 buyer fee + ~£3.00 postage)"
-    assert fields["Sell price (used)"] == "£450.00 (usual on Vinted, 20 listings)"
-    assert fields["Usual used on eBay"] == "£470.00"
+    fields = {f["name"]: f["value"] for f in build_message(deal, CATS["consoles"], now=1000)["embeds"][0]["fields"]}
+    assert fields["💰 You pay"] == "£318.70\n(£300.00 + £15.70 fee)"
+    assert fields["🚚 Postage"] == "~£3.00"
+    assert fields["📈 Sell price (used)"] == "£450.00 (usual, 20 listings)"
+    assert fields["🔁 Usual on eBay"] == "£470.00"
+    assert fields["⏳ Found"] == "<t:1000:R>"
+    assert fields["🌍 Market"] == "Vinted UK"
+
+
+def test_alert_has_photo_grid_and_link_buttons():
+    l = Listing("ebay", "1", "Asus ROG Strix RTX 3060", 200, 200, 0, "https://ebay/itm/1",
+                images=("https://i/1", "https://i/2", "https://i/3"), seller="bob", seller_rating="99.9% (3,471)",
+                seller_url="https://www.ebay.co.uk/usr/bob", listed_at="2026-12-15T09:00:00.000Z")
+    deal = evaluate(l, GPU, (340, 20), Settings(**NO_FEES))
+    msg = build_message(deal, CATS["pc"])
+    main, *extra = msg["embeds"]
+    assert main["author"]["name"] == "bob · 99.9% (3,471)"
+    assert main["image"]["url"] == "https://i/1"
+    assert [e["image"]["url"] for e in extra] == ["https://i/2", "https://i/3"]
+    assert all(e["url"] == l.url for e in extra)  # same link = one photo grid in Discord
+    fields = {f["name"]: f["value"] for f in main["fields"]}
+    assert fields["⏳ Listed"] == "<t:1797325200:R>"
+    labels = [b["label"] for b in msg["components"][0]["components"]]
+    assert labels == ["⚡ Buy on eBay", "eBay Sold", "Vinted", "Seller"]
+    assert "LH_Sold=1" in msg["components"][0]["components"][1]["url"]
 
 
 def test_sample_watchlist_loads():

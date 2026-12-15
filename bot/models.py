@@ -19,6 +19,14 @@ class Listing:
     postage_estimated: bool = False
     category: str | None = None  # set when the site feed belongs to one category: only its items can match
     condition_group: str = "used"  # "new", "used" or "faulty" (faulty listings are ignored)
+    images: tuple[str, ...] = ()   # extra photos (the first is usually the same as image)
+    seller: str | None = None      # seller's name, e.g. "hughe-ricki"
+    seller_rating: str | None = None  # e.g. "99.9% (3,471)"
+    seller_url: str | None = None
+    business: bool | None = None   # True for business sellers (Vinted)
+    likes: int | None = None       # favourites (Vinted)
+    listed_at: str | None = None   # ISO time the listing went up, when the site says
+    location: str | None = None
 
     @property
     def match_text(self) -> str:
