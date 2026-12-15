@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import logging
 import os
 import signal
@@ -56,6 +57,26 @@ def build_sources(settings: Settings, categories, items, secrets, log) -> list:
     elif settings.vinted_enabled:
         log.warning("Vinted is off: no category has vinted_catalog_ids")
     return sources
+
+
+def discord_startup_check(store, alerter, categories, dms, products_dm, log) -> None:
+    """Checks every Discord bot at startup. The first time a bot works, it DMs you to say it's online
+    (once per bot token, so restarts don't spam you); the logs say OK or what's wrong."""
+    bots = [(cat.name, dms[cat.key]) for cat in categories.values() if cat.key in dms]
+    if products_dm:
+        bots.append(("Weekly product list", products_dm))
+    for name, dm in bots:
+        key = "discord_hello_" + hashlib.sha256(f"{dm.token}:{dm.user_id}".encode()).hexdigest()[:16]
+        if store.get_meta(key):
+            ok = alerter.discord.channel(dm) is not None  # already said hello: just check it still works
+        else:
+            ok = alerter.discord.send(dm, {"content": f"✅ **{name}** bot is online. Deals will arrive here."})
+            if ok:
+                store.set_meta(key, "1")
+        if ok:
+            log.info("Discord: OK, the %s bot can DM you", name)
+        else:
+            log.error("Discord: NOT WORKING for the %s bot (see the line just above for why)", name)
 
 
 def main(argv=None) -> int:
@@ -162,6 +183,7 @@ def main(argv=None) -> int:
     sources = build_sources(settings, categories, items, secrets, log)
     if not sources:
         raise SystemExit("Nothing to watch: add eBay keys or Vinted categories.")
+    discord_startup_check(store, alerter, categories, dms, products_dm, log)
     if syncer:  # test GitHub straight away, so a problem shows at the top of the logs
         try:
             syncer()
