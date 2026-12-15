@@ -33,11 +33,29 @@ def from_data(name, cond, prior):
     est = w * data_price + (1 - w) * prior
     return int(round(est)) if est < 40 else r5(est)
 
+# your own prices (tools/my_prices.csv) always win
+from pathlib import Path
+MY = {}
+_my = Path(__file__).with_name("my_prices.csv")
+if _my.exists():
+    for r in csv.DictReader(l for l in open(_my, encoding="utf-8") if not l.startswith("#")):
+        MY[r["product"].strip()] = tuple(float(r[k]) if (r.get(k) or "").strip() else None for k in ("used", "new"))
+STATS["mine"] = 0
+
+def num(x):
+    return int(x) if float(x).is_integer() else x
+
 lines = []
 def add(name, used, new, item=None, must=None, exclude=None, comment=None, raw=False):
     if not raw:  # raw: prices already worked out from the data
         used = from_data(name, "used", used)
         new = max(from_data(name, "new", new), used)
+    if name in MY:
+        mu, mn = MY.pop(name)
+        used = num(mu) if mu is not None else used
+        new = num(mn) if mn is not None else max(new, used)
+        STATS["mine"] += 1
+        comment = "your price"
     parts = [f'name: "{name}"']
     if item:
         parts.append(f'item: "{item}"')
@@ -331,4 +349,6 @@ products:"""
 
 with open(OUT, "w") as f:
     f.write(HEADER + "\n" + "\n".join(lines).lstrip("\n") + "\n")
-print(len([l for l in lines if l.startswith("  - ")]), "products;", STATS["data"], "prices from listing data,", STATS["kept"], "kept as estimates")
+if MY:
+    print("WARNING: these names in my_prices.csv aren't products:", ", ".join(MY))
+print(STATS["mine"], "of your prices used;", len([l for l in lines if l.startswith("  - ")]), "products;", STATS["data"], "prices from listing data,", STATS["kept"], "kept as estimates")

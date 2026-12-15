@@ -1,0 +1,61 @@
+# Your own sell prices. These always win over Claude's estimates and the listing data.
+# product = the exact name in products.yaml; leave used or new empty to keep the calculated one.
+product,used,new
+GTX 1060,60,80
+GTX 1060 6GB,68,85
+GTX 1060 Mid-range,70,88
+GTX 1060 Top version,75,95
+GTX 1070,85,110
+GTX 1070 Mid-range,95,120
+GTX 1070 Top version,105,130
+GTX 1070 Ti,95,125
+GTX 1070 Ti Mid-range,105,135
+GTX 1070 Ti Top version,115,145
+GTX 1080,110,140
+GTX 1080 Mid-range,120,150
+GTX 1080 Top version,130,160
+GTX 1080 Ti,145,185
+GTX 1080 Ti Mid-range,155,195
+GTX 1080 Ti Top version,170,210
+GTX 1660,75,100
+GTX 1660 Mid-range,85,110
+GTX 1660 Top version,95,120
+GTX 1660 Super,90,115
+GTX 1660 Super Mid-range,98,125
+GTX 1660 Super Top version,110,135
+GTX 1660 Ti,95,120
+GTX 1660 Ti Mid-range,105,130
+GTX 1660 Ti Top version,115,140
+RTX 2060,125,155
+RTX 2060 Mid-range,135,165
+RTX 2060 Top version,145,175
+RTX 2060 Super,145,175
+RTX 2060 Super Mid-range,155,185
+RTX 2060 Super Top version,165,195
+RTX 2070,160,195
+RTX 2070 Mid-range,175,210
+RTX 2070 Top version,190,225
+RTX 2070 Super,180,220
+RTX 2070 Super Mid-range,195,235
+RTX 2070 Super Top version,215,255
+RTX 2080,185,230
+RTX 2080 Mid-range,205,250
+RTX 2080 Top version,225,270
+RTX 2080 Super,225,270
+RTX 2080 Super Mid-range,245,290
+RTX 2080 Super Top version,265,310
+RTX 2080 Ti,275,335
+RTX 2080 Ti Mid-range,300,355
+RTX 2080 Ti Top version,325,380
+RTX 3050,140,175
+RTX 3050 8GB,150,185
+RTX 3050 Mid-range,155,190
+RTX 3050 Top version,165,200
+RTX 3060,220,265
+RTX 3060 Mid-range,240,285
+RTX 3060 Top version,255,300
+RTX 3060 Ti,245,295
+RTX 3060 Ti Mid-range,265,315
+RTX 3060 Ti Top version,285,335
+RTX 3070,280,335
+RTX 3070 Mid-range,300,355
