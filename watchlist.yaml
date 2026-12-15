@@ -281,8 +281,8 @@ groups:
     min_price: 10
     discount_pct: 40
     min_profit: 20
-    exclude: [rep, reps, replica, fake, inspired, dupe, "1:1", kids, boys, girls, junior, age, years,
-              tear, ripped, hole, holes, stain, stained]
+    exclude: [rep, reps, replica, fake, inspired, dupe, "1:1", kids, boys, boy, girls, junior, age, years,
+              women, womens, ladies, socks, sock, tear, ripped, hole, holes, stain, stained]
     brands:
       Ralph Lauren: "ralph lauren|polo ralph lauren"
       Jordan: "jordan|air jordan"
@@ -318,8 +318,8 @@ groups:
     min_price: 15
     discount_pct: 35
     min_profit: 20
-    exclude: [rep, reps, replica, fake, inspired, dupe, kids, boys, girls, junior, age, years,
-              tear, ripped, hole, holes, stain, stained]
+    exclude: [rep, reps, replica, fake, inspired, dupe, kids, boys, boy, girls, junior, age, years,
+              women, womens, ladies, socks, sock, tear, ripped, hole, holes, stain, stained]
     brands:
       Nike Tech Fleece: nike tech fleece
     types:
