@@ -363,9 +363,11 @@ def test_vinted_loads_more_pages_only_when_a_whole_page_is_new():
 
 def test_condition_groups_from_each_site():
     assert [vinted_condition(c) for c in ("New with tags", "New without tags", "Very good", "Good", "Satisfactory")] \
-        == ["new", "new", "used", "used", "used"]
+        == ["new", "used", "used", "used", "used"]  # new without tags sells as used
     assert ebay_condition(1000, "New") == "new"
-    assert ebay_condition(1500, "Opened – never used") == "new"
+    assert ebay_condition(None, "New with tags") == "new"
+    assert ebay_condition(1500, "Opened – never used") == "used"
+    assert ebay_condition(1500, "New without tags") == "used"
     assert ebay_condition(3000, "Used") == "used"
     assert ebay_condition(2500, "Refurbished") == "used"
     assert ebay_condition(7000, "For parts or not working") == "faulty"

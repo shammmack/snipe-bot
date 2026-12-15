@@ -65,7 +65,7 @@ def our_category(summary: dict) -> str | None:
 
 def condition_group(condition_id, label: str | None) -> str:
     """eBay condition ids: 1000 New, 1500 New other, 1750 New with defects, 2000-2750 Refurbished,
-    3000-6000 Used, 7000 For parts or not working."""
+    3000-6000 Used, 7000 For parts or not working. Only 1000 (brand new) counts as new."""
     try:
         cid = int(condition_id)
     except (TypeError, ValueError):
@@ -73,8 +73,8 @@ def condition_group(condition_id, label: str | None) -> str:
     text = (label or "").lower()
     if cid == 7000 or "for parts" in text or "not working" in text:
         return FAULTY
-    if cid in (1000, 1500) or (cid is None and text.startswith("new") and "defect" not in text):
-        return NEW
+    if cid == 1000 or (cid is None and (text in ("new", "brand new") or text.startswith("new with tags"))):
+        return NEW  # sealed/brand new only: "new other" / open box sells as used
     return USED
 
 

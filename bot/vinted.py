@@ -49,9 +49,10 @@ class Feed:
 
 
 def condition_group(label: str | None) -> str:
-    """Vinted conditions: New with tags / New without tags / Very good / Good / Satisfactory."""
+    """Vinted conditions: New with tags / New without tags / Very good / Good / Satisfactory.
+    Only 'New with tags' counts as new: 'new without tags' is usually opened or tried, and sells as used."""
     text = (label or "").lower()
-    if text.startswith("new"):
+    if text.startswith("new with tags"):
         return NEW
     if any(w in text for w in ("not fully functional", "for parts", "faulty", "damaged")):
         return FAULTY
