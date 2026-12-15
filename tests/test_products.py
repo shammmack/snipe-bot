@@ -133,3 +133,20 @@ def test_weekly_export_timing():
     clock[0] += 1 * 86400            # then every 7 days
     bot.maybe_export()
     assert len(calls) == 2
+
+
+def test_gilet_gets_the_gilet_price_not_the_jacket_model():
+    from bot.config import load_watchlist
+    from bot.matcher import Matcher
+    from bot.models import Listing
+    from bot.products import ProductMatcher, load_products
+    _, _, items = load_watchlist("watchlist.yaml")
+    pm, m = ProductMatcher(load_products("products.yaml", items)), Matcher(items)
+
+    def product(title):
+        listing = Listing("ebay", "1", title, 50, 50, 0, "u")
+        return pm.match(m.match_listing(listing), listing.match_text).name
+
+    assert product("The North Face Nuptse 700 Down Puffer Gilet Full Zip") == "The North Face Gilet Jacket"
+    assert product("The North Face Nuptse 1996 puffer jacket") == "The North Face Nuptse Jacket"
+    assert product("Barbour International shacket") == "Barbour Overshirt Jacket"

@@ -1,61 +1,318 @@
 # Your own sell prices. These always win over Claude's estimates and the listing data.
 # product = the exact name in products.yaml; leave used or new empty to keep the calculated one.
 product,used,new
-GTX 1060,60,80
-GTX 1060 6GB,68,85
-GTX 1060 Mid-range,70,88
-GTX 1060 Top version,75,95
-GTX 1070,85,110
-GTX 1070 Mid-range,95,120
-GTX 1070 Top version,105,130
-GTX 1070 Ti,95,125
-GTX 1070 Ti Mid-range,105,135
-GTX 1070 Ti Top version,115,145
-GTX 1080,110,140
-GTX 1080 Mid-range,120,150
-GTX 1080 Top version,130,160
-GTX 1080 Ti,145,185
-GTX 1080 Ti Mid-range,155,195
-GTX 1080 Ti Top version,170,210
-GTX 1660,75,100
-GTX 1660 Mid-range,85,110
-GTX 1660 Top version,95,120
-GTX 1660 Super,90,115
-GTX 1660 Super Mid-range,98,125
-GTX 1660 Super Top version,110,135
-GTX 1660 Ti,95,120
-GTX 1660 Ti Mid-range,105,130
-GTX 1660 Ti Top version,115,140
-RTX 2060,125,155
-RTX 2060 Mid-range,135,165
-RTX 2060 Top version,145,175
-RTX 2060 Super,145,175
-RTX 2060 Super Mid-range,155,185
-RTX 2060 Super Top version,165,195
-RTX 2070,160,195
-RTX 2070 Mid-range,175,210
-RTX 2070 Top version,190,225
-RTX 2070 Super,180,220
-RTX 2070 Super Mid-range,195,235
-RTX 2070 Super Top version,215,255
-RTX 2080,185,230
-RTX 2080 Mid-range,205,250
-RTX 2080 Top version,225,270
-RTX 2080 Super,225,270
-RTX 2080 Super Mid-range,245,290
-RTX 2080 Super Top version,265,310
-RTX 2080 Ti,275,335
-RTX 2080 Ti Mid-range,300,355
-RTX 2080 Ti Top version,325,380
-RTX 3050,140,175
-RTX 3050 8GB,150,185
-RTX 3050 Mid-range,155,190
-RTX 3050 Top version,165,200
-RTX 3060,220,265
-RTX 3060 Mid-range,240,285
-RTX 3060 Top version,255,300
-RTX 3060 Ti,245,295
-RTX 3060 Ti Mid-range,265,315
-RTX 3060 Ti Top version,285,335
-RTX 3070,280,335
-RTX 3070 Mid-range,300,355
+"GTX 1060",50,70
+"GTX 1060 6GB",60,80
+"GTX 1060 Mid-range",60,80
+"GTX 1060 Top version",65,85
+"GTX 1070",75,95
+"GTX 1070 Mid-range",80,105
+"GTX 1070 Top version",85,110
+"GTX 1070 Ti",85,110
+"GTX 1070 Ti Mid-range",90,115
+"GTX 1070 Ti Top version",95,120
+"GTX 1080",95,125
+"GTX 1080 Mid-range",105,135
+"GTX 1080 Top version",115,145
+"GTX 1080 Ti",130,165
+"GTX 1080 Ti Mid-range",140,175
+"GTX 1080 Ti Top version",155,190
+"GTX 1660",65,90
+"GTX 1660 Mid-range",75,95
+"GTX 1660 Top version",80,105
+"GTX 1660 Super",80,105
+"GTX 1660 Super Mid-range",85,110
+"GTX 1660 Super Top version",95,120
+"GTX 1660 Ti",85,110
+"GTX 1660 Ti Mid-range",90,115
+"GTX 1660 Ti Top version",95,125
+"RTX 2060",105,135
+"RTX 2060 Mid-range",115,145
+"RTX 2060 Top version",125,155
+"RTX 2060 Super",125,155
+"RTX 2060 Super Mid-range",135,165
+"RTX 2060 Super Top version",145,175
+"RTX 2070",135,165
+"RTX 2070 Mid-range",145,175
+"RTX 2070 Top version",155,185
+"RTX 2070 Super",155,185
+"RTX 2070 Super Mid-range",165,195
+"RTX 2070 Super Top version",175,210
+"RTX 2080",165,200
+"RTX 2080 Mid-range",175,215
+"RTX 2080 Top version",185,225
+"RTX 2080 Super",185,225
+"RTX 2080 Super Mid-range",195,235
+"RTX 2080 Super Top version",210,250
+"RTX 2080 Ti",220,265
+"RTX 2080 Ti Mid-range",235,280
+"RTX 2080 Ti Top version",250,300
+"RTX 3050",125,165
+"RTX 3050 8GB",135,175
+"RTX 3050 Mid-range",135,175
+"RTX 3050 Top version",145,185
+"RTX 3060",175,220
+"RTX 3060 Mid-range",185,230
+"RTX 3060 Top version",195,240
+"RTX 3060 Ti",195,240
+"RTX 3060 Ti Mid-range",205,250
+"RTX 3060 Ti Top version",215,265
+"RTX 3070",215,265
+"RTX 3070 Mid-range",225,275
+"RTX 3070 Top version",240,290
+"RTX 3070 Ti",245,295
+"RTX 3070 Ti Mid-range",255,310
+"RTX 3070 Ti Top version",270,325
+"RTX 3080",320,385
+"RTX 3080 12GB",350,415
+"RTX 3080 Mid-range",335,400
+"RTX 3080 Top version",355,425
+"RTX 3080 Ti",380,450
+"RTX 3080 Ti Mid-range",395,465
+"RTX 3080 Ti Top version",415,490
+"RTX 3090",540,640
+"RTX 3090 Mid-range",565,670
+"RTX 3090 Top version",595,700
+"RTX 3090 Ti",640,750
+"RTX 3090 Ti Mid-range",665,780
+"RTX 3090 Ti Top version",700,820
+"RTX 4060",185,235
+"RTX 4060 Mid-range",195,245
+"RTX 4060 Top version",210,260
+"RTX 4060 Ti",235,295
+"RTX 4060 Ti 16GB",275,335
+"RTX 4060 Ti Mid-range",250,310
+"RTX 4060 Ti Top version",265,325
+"RTX 4070",340,420
+"RTX 4070 Mid-range",355,440
+"RTX 4070 Top version",375,465
+"RTX 4070 Super",390,475
+"RTX 4070 Super Mid-range",410,495
+"RTX 4070 Super Top version",435,525
+"RTX 4070 Ti",440,530
+"RTX 4070 Ti Mid-range",460,550
+"RTX 4070 Ti Top version",485,580
+"RTX 4070 Ti Super",515,615
+"RTX 4070 Ti Super Mid-range",540,640
+"RTX 4070 Ti Super Top version",575,680
+"RTX 4080",620,740
+"RTX 4080 Mid-range",650,775
+"RTX 4080 Top version",690,820
+"RTX 4080 Super",675,800
+"RTX 4080 Super Mid-range",705,835
+"RTX 4080 Super Top version",745,880
+"RTX 5060",235,280
+"RTX 5060 Mid-range",250,295
+"RTX 5060 Top version",265,315
+"RTX 5060 Ti",310,365
+"RTX 5060 Ti 16GB",360,425
+"RTX 5060 Ti Mid-range",325,385
+"RTX 5060 Ti Top version",345,410
+"RTX 5070",455,530
+"RTX 5070 Mid-range",475,555
+"RTX 5070 Top version",505,590
+"RTX 5070 Ti",625,730
+"RTX 5070 Ti Mid-range",655,765
+"RTX 5070 Ti Top version",695,810
+"RTX 5080",840,980
+"RTX 5080 Mid-range",880,1030
+"RTX 5080 Top version",935,1095
+"RX 580",35,50
+"RX 580 8GB",45,60
+"RX 580 Mid-range",45,60
+"RX 580 Top version",50,65
+"RX 5600 XT",65,85
+"RX 5600 XT Mid-range",70,90
+"RX 5600 XT Top version",75,95
+"RX 5700 XT",95,120
+"RX 5700 XT Mid-range",100,125
+"RX 5700 XT Top version",110,135
+"RX 6600",125,155
+"RX 6600 Mid-range",135,165
+"RX 6600 Top version",145,175
+"RX 6600 XT",145,175
+"RX 6600 XT Mid-range",155,185
+"RX 6600 XT Top version",165,200
+"RX 6650 XT",155,190
+"RX 6650 XT Mid-range",165,200
+"RX 6650 XT Top version",175,215
+"RX 6700 XT",195,235
+"RX 6700 XT Mid-range",205,245
+"RX 6700 XT Top version",220,265
+"RX 6750 XT",215,260
+"RX 6750 XT Mid-range",225,270
+"RX 6750 XT Top version",240,285
+"RX 6800",260,315
+"RX 6800 Mid-range",275,330
+"RX 6800 Top version",295,355
+"RX 6800 XT",305,365
+"RX 6800 XT Mid-range",320,380
+"RX 6800 XT Top version",340,405
+"RX 6900 XT",350,415
+"RX 6900 XT Mid-range",365,435
+"RX 6900 XT Top version",385,460
+"RX 6950 XT",380,450
+"RX 6950 XT Mid-range",395,465
+"RX 6950 XT Top version",415,490
+"RX 7600",165,205
+"RX 7600 Mid-range",175,215
+"RX 7600 Top version",185,225
+"RX 7600 XT",210,255
+"RX 7600 XT Mid-range",220,265
+"RX 7600 XT Top version",235,280
+"RX 7700 XT",275,330
+"RX 7700 XT Mid-range",290,345
+"RX 7700 XT Top version",305,365
+"RX 7800 XT",345,410
+"RX 7800 XT Mid-range",360,425
+"RX 7800 XT Top version",380,450
+"RX 7900 GRE",390,460
+"RX 7900 GRE Mid-range",410,480
+"RX 7900 GRE Top version",430,505
+"RX 7900 XT",465,545
+"RX 7900 XT Mid-range",485,570
+"RX 7900 XT Top version",515,600
+"RX 7900 XTX",595,695
+"RX 7900 XTX Mid-range",625,730
+"RX 7900 XTX Top version",660,770
+"RX 9060 XT",255,305
+"RX 9060 XT 16GB",305,360
+"RX 9060 XT Mid-range",270,320
+"RX 9060 XT Top version",285,340
+"RX 9070",445,520
+"RX 9070 Mid-range",465,545
+"RX 9070 Top version",490,575
+"RX 9070 XT",550,640
+"RX 9070 XT Mid-range",580,675
+"RX 9070 XT Top version",610,710
+"DDR5 64GB",145,185
+"DDR5 32GB",75,95
+"DDR5 16GB",38,50
+"DDR4 64GB",85,110
+"DDR4 64GB 3000-3200MHz",90,115
+"DDR4 32GB",45,60
+"DDR4 32GB 3000-3200MHz",48,65
+"DDR4 16GB",22,32
+"DDR4 16GB 3000-3200MHz",25,35
+"DDR4 8GB",10,16
+"DDR4 8GB 3000-3200MHz",12,18
+"DDR3 32GB",22,30
+"DDR3 16GB",12,18
+"DDR3 8GB",6,10
+"Laptop DDR5 64GB",135,175
+"Laptop DDR5 32GB",65,85
+"Laptop DDR5 16GB",32,45
+"Laptop DDR4 32GB",40,55
+"Laptop DDR4 32GB 3000-3200MHz",45,60
+"Laptop DDR4 16GB",20,28
+"Laptop DDR4 16GB 3000-3200MHz",22,30
+"Laptop DDR4 8GB",9,14
+"Laptop DDR4 8GB 3000-3200MHz",10,15
+"DDR4 64GB Slow (2133-2666MHz)",70,90
+"DDR4 64GB Fast (3600MHz+)",105,135
+"DDR4 32GB Slow (2133-2666MHz)",38,50
+"DDR4 32GB Fast (3600MHz+)",55,75
+"DDR4 16GB Slow (2133-2666MHz)",18,26
+"DDR4 16GB Fast (3600MHz+)",30,42
+"DDR4 8GB Slow (2133-2666MHz)",8,13
+"DDR4 8GB Fast (3600MHz+)",14,20
+"Laptop DDR4 32GB Slow (2133-2666MHz)",35,48
+"Laptop DDR4 16GB Slow (2133-2666MHz)",17,24
+"Laptop DDR4 8GB Slow (2133-2666MHz)",8,12
+"DDR5 64GB Slow (4800-5200MHz)",130,165
+"DDR5 32GB Slow (4800-5200MHz)",65,85
+"DDR5 16GB Slow (4800-5200MHz)",35,45
+"Laptop DDR5 64GB Slow (4800-5200MHz)",120,155
+"Laptop DDR5 32GB Slow (4800-5200MHz)",60,78
+"Laptop DDR5 16GB Slow (4800-5200MHz)",30,40
+"DDR5 64GB 6000MHz+",160,205
+"DDR5 32GB 6000MHz+",85,105
+"DDR5 16GB 6000MHz+",42,55
+"Ryzen 5 3600",42,58
+"Ryzen 5 5600",65,85
+"Ryzen 5 5600X",70,90
+"Ryzen 7 5700X",95,120
+"Ryzen 7 5700X3D",155,195
+"Ryzen 7 5800X",100,125
+"Ryzen 7 5800X3D",220,275
+"Ryzen 9 5900X",145,180
+"Ryzen 9 5950X",205,255
+"Ryzen 5 7600",115,145
+"Ryzen 5 7600X",120,155
+"Ryzen 7 7700",165,205
+"Ryzen 7 7700X",175,215
+"Ryzen 7 7800X3D",255,310
+"Ryzen 9 7900X",225,275
+"Ryzen 9 7950X",310,375
+"Ryzen 5 9600X",145,185
+"Ryzen 7 9700X",205,250
+"Ryzen 7 9800X3D",335,410
+"Ryzen 9 9900X",275,335
+"Ryzen 9 9950X",395,470
+"Ryzen 9 9950X3D",465,550
+"B450 Motherboard",40,65
+"B450 Mid-range Motherboard",50,75
+"B450 Top Motherboard",60,90
+"B550 Motherboard",60,85
+"B550 Mid-range Motherboard",70,100
+"B550 Top Motherboard",90,125
+"X570 Motherboard",85,115
+"X570 Mid-range Motherboard",100,135
+"X570 Top Motherboard",130,170
+"B650 Motherboard",75,105
+"B650 Mid-range Motherboard",90,125
+"B650 Top Motherboard",115,155
+"X670 Motherboard",120,165
+"X670 Mid-range Motherboard",140,190
+"X670 Top Motherboard",175,235
+"B850 Motherboard",95,130
+"B850 Mid-range Motherboard",110,145
+"B850 Top Motherboard",140,185
+"X870 Motherboard",140,190
+"X870 Mid-range Motherboard",160,215
+"X870 Top Motherboard",200,270
+"B760 Motherboard",65,90
+"B760 Mid-range Motherboard",75,105
+"B760 Top Motherboard",95,130
+"Z690 Motherboard",85,120
+"Z690 Mid-range Motherboard",100,140
+"Z690 Top Motherboard",125,170
+"Z790 Motherboard",110,150
+"Z790 Mid-range Motherboard",125,170
+"Z790 Top Motherboard",155,210
+"NZXT Kraken 360",65,95
+"NZXT Kraken 280",55,80
+"NZXT Kraken 240",48,72
+"Arctic Liquid Freezer 420",55,80
+"Arctic Liquid Freezer 360",50,75
+"Corsair H150i",50,80
+"Corsair H100i",38,60
+"Lian Li Galahad 360",55,80
+"DeepCool 360 AIO",38,58
+"Noctua NH-D15",50,75
+"NZXT Kraken Elite 360",110,155
+"NZXT Kraken Elite 280",95,135
+"NZXT Kraken Elite 240",85,120
+"Corsair H150i Elite",80,115
+"Noctua NH-D15 G2",75,105
+"2.5in SSD 2TB",65,90
+"2.5in SSD 1TB",35,50
+"2.5in SSD 500GB",20,30
+"NVMe SSD 4TB",165,215
+"NVMe SSD 2TB",80,110
+"NVMe SSD 1TB",42,60
+"NVMe SSD 4TB Fast",210,270
+"NVMe SSD 2TB Fast",105,140
+"NVMe SSD 1TB Fast",58,80
+"2.5in SSD 1TB Samsung",45,65
+"2.5in SSD 2TB Samsung",80,110
+"Nintendo Switch 2",305,355
+"Nintendo Switch OLED",165,205
+"PS5 Disc",340,420
+"PS5 Digital",300,375
+"PS5 Slim Disc",365,440
+"PS5 Slim Digital",320,395
+"PS5 Pro",560,660
+"Xbox Series X",330,415
+"Xbox Series X Digital",310,390
+"Xbox Series S",155,215

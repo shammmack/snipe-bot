@@ -323,6 +323,13 @@ for brand, prices in CLOTHES.items():
             # overshirts / shackets sell for less than real jackets (listed first so they win a tie)
             ou, on = (50, 90) if brand == "Barbour" else (r5(used * 0.7), r5(new * 0.7))
             models = [("Overshirt", "overshirt|over shirt|shacket|shirt jacket", ou, on)] + models
+        if typ == "Jacket":
+            # gilets are sleeveless and sell for less than the jacket of the same model, so a gilet always
+            # gets the gilet price ("Nuptse gilet" is a gilet, not a Nuptse jacket): listed first to win a tie
+            gilet = [m for m in models if m[0] == "Gilet"] or [("Gilet", "", r5(used * 0.6), r5(new * 0.6))]
+            g = gilet[0]
+            gilet = ("Gilet", "gilet|gilets|bodywarmer|body warmer|sleeveless", g[2], g[3])
+            models = [gilet] + [m for m in models if m[0] != "Gilet"]
         for model, words, mu, mn in models:
             add(f"{brand} {model} {typ}", mu, mn, item=item, must=[words])
 add("Nike Tech Fleece Hoodie", 32, 70)
