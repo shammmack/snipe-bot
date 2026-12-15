@@ -23,7 +23,7 @@ from .deals import Deal
 from .ebay import EbayClient, EbaySource, build_queries
 from .models import Listing
 from .github import GitHubFile
-from .products import catalog_csv, load_products
+from .products import catalog_csv, catalog_rows_from_csv, load_products
 from .runner import Bot, plan_interval
 from .vinted import Feed, VintedClient, VintedSource
 
@@ -173,7 +173,18 @@ def main(argv=None) -> int:
     if gh_token and gh_repo:
         gh_file = GitHubFile(gh_token, gh_repo, os.environ.get("GITHUB_BRANCH", "product-list").strip(), "products.csv")
 
+        restored = {"done": False}
+
         def syncer() -> None:
+            # First load what's already on GitHub, so a restart (or a lost database) never shrinks the list.
+            # If GitHub can't be read, nothing is written either.
+            if not restored["done"]:
+                saved_csv = gh_file.read()
+                if saved_csv:
+                    n = store.restore_catalog(catalog_rows_from_csv(saved_csv))
+                    if n:
+                        log.info("Loaded %d products from the product list on GitHub", n)
+                restored["done"] = True
             rows = store.catalog_rows()
             saved = gh_file.write(catalog_csv(rows, products),
                                   f"Product list: {len(rows)} rows "

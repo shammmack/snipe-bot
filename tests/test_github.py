@@ -10,9 +10,10 @@ from bot.runner import Bot
 
 
 class Resp:
-    def __init__(self, status, body=None):
+    def __init__(self, status, body=None, content=b""):
         self.status_code, self._body = status, body if body is not None else {}
         self.text = json.dumps(self._body)
+        self.content = content
 
     def json(self):
         return self._body
@@ -39,6 +40,8 @@ class FakeGitHub:
         if method == "GET" and path == "/contents/products.csv":
             if self.file is None:
                 return Resp(404)
+            if "raw" in headers.get("Accept", ""):
+                return Resp(200, content=self.file)
             return Resp(200, {"sha": "f1", "content": base64.b64encode(self.file).decode()})
         if method == "PUT" and path == "/contents/products.csv":
             assert json["branch"] == "product-list"
@@ -100,3 +103,29 @@ def test_sync_runs_when_products_are_added_every_15_minutes():
     clock[0] += 24 * 3600
     bot.maybe_sync()                     # a day later: saves anyway (fresh counts)
     assert len(syncs) == 3
+
+
+def test_reads_file_back():
+    assert gh(FakeGitHub()).read() is None
+    assert gh(FakeGitHub(branch_exists=True, file=b"x,y\n")).read() == b"x,y\n"
+
+
+def test_product_list_survives_a_restart_with_an_empty_database():
+    from bot.products import catalog_csv, catalog_rows_from_csv
+    old = Store(":memory:")
+    old.add_to_catalog("product|RTX 3060|used", "product", "pc", "RTX 3060", "RTX 3060", "used", "Zotac 3060", "u1", 250, 1765790000)
+    old.add_to_catalog("product|RTX 3060|used", "product", "pc", "RTX 3060", "RTX 3060", "used", "MSI 3060", "u2", 270, 1765790000)
+    old.add_to_catalog("title|Barbour Jacket|used|bedale · navy", "title", "clothes", "Barbour Jacket", "bedale · navy",
+                       "used", "Barbour Bedale navy", "u3", 90, 1765790000)
+    saved = catalog_csv(old.catalog_rows(), [])
+
+    new = Store(":memory:")  # the database was lost
+    new.add_to_catalog("product|PS5 Pro|used", "product", "consoles", "PS5 Pro", "PS5 Pro", "used", "PS5 Pro", "u4", 700, 1765800000)
+    assert new.restore_catalog(catalog_rows_from_csv(saved)) == 2
+    rows = {r["key"]: r for r in new.catalog_rows()}
+    assert set(rows) == {"product|RTX 3060|used", "title|Barbour Jacket|used|bedale · navy", "product|PS5 Pro|used"}
+    assert rows["product|RTX 3060|used"]["count"] == 2 and rows["product|RTX 3060|used"]["total"] == 520
+    # restoring again adds nothing, and a new sighting still adds up
+    assert new.restore_catalog(catalog_rows_from_csv(saved)) == 0
+    new.add_to_catalog("product|RTX 3060|used", "product", "pc", "RTX 3060", "RTX 3060", "used", "x", "u5", 230, 1765900000)
+    assert {r["key"]: r for r in new.catalog_rows()}["product|RTX 3060|used"]["count"] == 3

@@ -187,3 +187,29 @@ def catalog_csv(rows, products: list[Product]) -> bytes:
             _day(r["first_seen"]), _day(r["last_seen"]), r["title"], r["url"],
         ])
     return buf.getvalue().encode("utf-8")
+
+
+def _day_to_ts(day: str) -> float:
+    try:
+        return datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp()
+    except ValueError:
+        return 0.0
+
+
+def catalog_rows_from_csv(data: bytes) -> list[dict]:
+    """Reads a product list CSV (as made by catalog_csv) back into catalog rows."""
+    rows = []
+    for r in csv.DictReader(io.StringIO(data.decode("utf-8-sig"))):
+        try:
+            kind = "product" if r["row"] == "product" else "title"
+            count = int(r["times_seen"])
+            item, product, cond = r["item"], r["product_or_group"], r["condition"]
+            key = f"product|{product}|{cond}" if kind == "product" else f"title|{item}|{cond}|{product}"
+            rows.append({"key": key, "kind": kind, "category": r["category"], "item": item, "product": product,
+                         "condition": cond, "title": r["example_title"], "url": r["example_link"],
+                         "count": count, "min_price": float(r["lowest"]), "max_price": float(r["highest"]),
+                         "total": float(r["average"]) * count, "first_seen": _day_to_ts(r["first_seen"]),
+                         "last_seen": _day_to_ts(r["last_seen"])})
+        except (KeyError, ValueError):
+            continue  # skip a damaged row rather than lose the rest
+    return rows

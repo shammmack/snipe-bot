@@ -77,6 +77,20 @@ class Store:
                 "last_seen=excluded.last_seen, title=excluded.title, url=excluded.url",
                 (key, kind, category, item, product, condition, title, url, price, price, price, now, now))
 
+    def restore_catalog(self, rows: list[dict]) -> int:
+        """Adds saved rows (e.g. from the product list on GitHub) that aren't in the database yet.
+        Rows already here are kept as they are. Returns how many were added."""
+        added = 0
+        with self.conn:
+            for r in rows:
+                cur = self.conn.execute(
+                    "INSERT INTO catalog VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(key) DO NOTHING",
+                    (r["key"], r["kind"], r["category"], r["item"], r["product"], r["condition"], r["title"],
+                     r["url"], r["count"], r["min_price"], r["max_price"], r["total"], r["first_seen"],
+                     r["last_seen"]))
+                added += cur.rowcount
+        return added
+
     def catalog_size(self) -> int:
         return self.conn.execute("SELECT COUNT(*) FROM catalog").fetchone()[0]
 

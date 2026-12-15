@@ -27,8 +27,9 @@ class GitHubFile:
         self.headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
                         "X-GitHub-Api-Version": "2022-11-28"}
 
-    def _call(self, method: str, path: str, **kwargs):
-        r = self.session.request(method, f"{API}/repos/{self.repo}{path}", headers=self.headers, timeout=60, **kwargs)
+    def _call(self, method: str, path: str, extra_headers: dict | None = None, **kwargs):
+        headers = {**self.headers, **(extra_headers or {})}
+        r = self.session.request(method, f"{API}/repos/{self.repo}{path}", headers=headers, timeout=60, **kwargs)
         if r.status_code == 401:
             raise GitHubError("GitHub says the token is wrong or expired (401): make a new one and paste it "
                               "into GITHUB_TOKEN")
@@ -53,6 +54,16 @@ class GitHubFile:
         if made.status_code not in (201, 422):  # 422: created meanwhile
             raise GitHubError(f"Couldn't create the {self.branch} branch ({made.status_code}): {made.text[:150]}")
         log.info("Created the %s branch for the product list", self.branch)
+
+    def read(self) -> bytes | None:
+        """The file's current contents, or None if the branch or file doesn't exist yet."""
+        r = self._call("GET", f"/contents/{self.path}", params={"ref": self.branch},
+                       extra_headers={"Accept": "application/vnd.github.raw+json"})
+        if r.status_code == 404:
+            return None
+        if r.status_code != 200:
+            raise GitHubError(f"Couldn't read {self.path} ({r.status_code}): {r.text[:150]}")
+        return r.content
 
     def write(self, data: bytes, message: str) -> bool:
         """Saves the file. Returns False if it was already identical (nothing committed)."""
