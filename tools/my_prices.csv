@@ -1,318 +1,530 @@
 # Your own sell prices. These always win over Claude's estimates and the listing data.
 # product = the exact name in products.yaml; leave used or new empty to keep the calculated one.
 product,used,new
-"GTX 1060",50,70
-"GTX 1060 6GB",60,80
-"GTX 1060 Mid-range",60,80
-"GTX 1060 Top version",65,85
-"GTX 1070",75,95
-"GTX 1070 Mid-range",80,105
-"GTX 1070 Top version",85,110
-"GTX 1070 Ti",85,110
-"GTX 1070 Ti Mid-range",90,115
-"GTX 1070 Ti Top version",95,120
-"GTX 1080",95,125
-"GTX 1080 Mid-range",105,135
-"GTX 1080 Top version",115,145
-"GTX 1080 Ti",130,165
-"GTX 1080 Ti Mid-range",140,175
-"GTX 1080 Ti Top version",155,190
-"GTX 1660",65,90
-"GTX 1660 Mid-range",75,95
-"GTX 1660 Top version",80,105
-"GTX 1660 Super",80,105
-"GTX 1660 Super Mid-range",85,110
-"GTX 1660 Super Top version",95,120
-"GTX 1660 Ti",85,110
-"GTX 1660 Ti Mid-range",90,115
-"GTX 1660 Ti Top version",95,125
-"RTX 2060",105,135
-"RTX 2060 Mid-range",115,145
-"RTX 2060 Top version",125,155
-"RTX 2060 Super",125,155
-"RTX 2060 Super Mid-range",135,165
-"RTX 2060 Super Top version",145,175
-"RTX 2070",135,165
-"RTX 2070 Mid-range",145,175
-"RTX 2070 Top version",155,185
-"RTX 2070 Super",155,185
-"RTX 2070 Super Mid-range",165,195
-"RTX 2070 Super Top version",175,210
-"RTX 2080",165,200
-"RTX 2080 Mid-range",175,215
-"RTX 2080 Top version",185,225
-"RTX 2080 Super",185,225
-"RTX 2080 Super Mid-range",195,235
-"RTX 2080 Super Top version",210,250
-"RTX 2080 Ti",220,265
-"RTX 2080 Ti Mid-range",235,280
-"RTX 2080 Ti Top version",250,300
-"RTX 3050",125,165
-"RTX 3050 8GB",135,175
-"RTX 3050 Mid-range",135,175
-"RTX 3050 Top version",145,185
-"RTX 3060",175,220
-"RTX 3060 Mid-range",185,230
-"RTX 3060 Top version",195,240
-"RTX 3060 Ti",195,240
-"RTX 3060 Ti Mid-range",205,250
-"RTX 3060 Ti Top version",215,265
-"RTX 3070",215,265
-"RTX 3070 Mid-range",225,275
-"RTX 3070 Top version",240,290
-"RTX 3070 Ti",245,295
-"RTX 3070 Ti Mid-range",255,310
-"RTX 3070 Ti Top version",270,325
-"RTX 3080",320,385
-"RTX 3080 12GB",350,415
-"RTX 3080 Mid-range",335,400
-"RTX 3080 Top version",355,425
-"RTX 3080 Ti",380,450
-"RTX 3080 Ti Mid-range",395,465
-"RTX 3080 Ti Top version",415,490
-"RTX 3090",540,640
-"RTX 3090 Mid-range",565,670
-"RTX 3090 Top version",595,700
-"RTX 3090 Ti",640,750
-"RTX 3090 Ti Mid-range",665,780
-"RTX 3090 Ti Top version",700,820
-"RTX 4060",185,235
-"RTX 4060 Mid-range",195,245
-"RTX 4060 Top version",210,260
-"RTX 4060 Ti",235,295
-"RTX 4060 Ti 16GB",275,335
-"RTX 4060 Ti Mid-range",250,310
-"RTX 4060 Ti Top version",265,325
-"RTX 4070",340,420
-"RTX 4070 Mid-range",355,440
-"RTX 4070 Top version",375,465
-"RTX 4070 Super",390,475
-"RTX 4070 Super Mid-range",410,495
-"RTX 4070 Super Top version",435,525
-"RTX 4070 Ti",440,530
-"RTX 4070 Ti Mid-range",460,550
-"RTX 4070 Ti Top version",485,580
-"RTX 4070 Ti Super",515,615
-"RTX 4070 Ti Super Mid-range",540,640
-"RTX 4070 Ti Super Top version",575,680
-"RTX 4080",620,740
-"RTX 4080 Mid-range",650,775
-"RTX 4080 Top version",690,820
-"RTX 4080 Super",675,800
-"RTX 4080 Super Mid-range",705,835
-"RTX 4080 Super Top version",745,880
-"RTX 5060",235,280
-"RTX 5060 Mid-range",250,295
-"RTX 5060 Top version",265,315
-"RTX 5060 Ti",310,365
-"RTX 5060 Ti 16GB",360,425
-"RTX 5060 Ti Mid-range",325,385
-"RTX 5060 Ti Top version",345,410
-"RTX 5070",455,530
-"RTX 5070 Mid-range",475,555
-"RTX 5070 Top version",505,590
-"RTX 5070 Ti",625,730
-"RTX 5070 Ti Mid-range",655,765
-"RTX 5070 Ti Top version",695,810
-"RTX 5080",840,980
-"RTX 5080 Mid-range",880,1030
-"RTX 5080 Top version",935,1095
-"RX 580",35,50
-"RX 580 8GB",45,60
-"RX 580 Mid-range",45,60
-"RX 580 Top version",50,65
-"RX 5600 XT",65,85
-"RX 5600 XT Mid-range",70,90
-"RX 5600 XT Top version",75,95
-"RX 5700 XT",95,120
-"RX 5700 XT Mid-range",100,125
-"RX 5700 XT Top version",110,135
-"RX 6600",125,155
-"RX 6600 Mid-range",135,165
-"RX 6600 Top version",145,175
-"RX 6600 XT",145,175
-"RX 6600 XT Mid-range",155,185
-"RX 6600 XT Top version",165,200
-"RX 6650 XT",155,190
-"RX 6650 XT Mid-range",165,200
-"RX 6650 XT Top version",175,215
-"RX 6700 XT",195,235
-"RX 6700 XT Mid-range",205,245
-"RX 6700 XT Top version",220,265
-"RX 6750 XT",215,260
-"RX 6750 XT Mid-range",225,270
-"RX 6750 XT Top version",240,285
-"RX 6800",260,315
-"RX 6800 Mid-range",275,330
-"RX 6800 Top version",295,355
-"RX 6800 XT",305,365
-"RX 6800 XT Mid-range",320,380
-"RX 6800 XT Top version",340,405
-"RX 6900 XT",350,415
-"RX 6900 XT Mid-range",365,435
-"RX 6900 XT Top version",385,460
-"RX 6950 XT",380,450
-"RX 6950 XT Mid-range",395,465
-"RX 6950 XT Top version",415,490
-"RX 7600",165,205
-"RX 7600 Mid-range",175,215
-"RX 7600 Top version",185,225
-"RX 7600 XT",210,255
-"RX 7600 XT Mid-range",220,265
-"RX 7600 XT Top version",235,280
-"RX 7700 XT",275,330
-"RX 7700 XT Mid-range",290,345
-"RX 7700 XT Top version",305,365
-"RX 7800 XT",345,410
-"RX 7800 XT Mid-range",360,425
-"RX 7800 XT Top version",380,450
-"RX 7900 GRE",390,460
-"RX 7900 GRE Mid-range",410,480
-"RX 7900 GRE Top version",430,505
-"RX 7900 XT",465,545
-"RX 7900 XT Mid-range",485,570
-"RX 7900 XT Top version",515,600
-"RX 7900 XTX",595,695
-"RX 7900 XTX Mid-range",625,730
-"RX 7900 XTX Top version",660,770
-"RX 9060 XT",255,305
-"RX 9060 XT 16GB",305,360
-"RX 9060 XT Mid-range",270,320
-"RX 9060 XT Top version",285,340
-"RX 9070",445,520
-"RX 9070 Mid-range",465,545
-"RX 9070 Top version",490,575
-"RX 9070 XT",550,640
-"RX 9070 XT Mid-range",580,675
-"RX 9070 XT Top version",610,710
-"DDR5 64GB",145,185
-"DDR5 32GB",75,95
-"DDR5 16GB",38,50
-"DDR4 64GB",85,110
-"DDR4 64GB 3000-3200MHz",90,115
-"DDR4 32GB",45,60
-"DDR4 32GB 3000-3200MHz",48,65
-"DDR4 16GB",22,32
-"DDR4 16GB 3000-3200MHz",25,35
-"DDR4 8GB",10,16
-"DDR4 8GB 3000-3200MHz",12,18
-"DDR3 32GB",22,30
-"DDR3 16GB",12,18
-"DDR3 8GB",6,10
-"Laptop DDR5 64GB",135,175
-"Laptop DDR5 32GB",65,85
-"Laptop DDR5 16GB",32,45
-"Laptop DDR4 32GB",40,55
-"Laptop DDR4 32GB 3000-3200MHz",45,60
-"Laptop DDR4 16GB",20,28
-"Laptop DDR4 16GB 3000-3200MHz",22,30
-"Laptop DDR4 8GB",9,14
-"Laptop DDR4 8GB 3000-3200MHz",10,15
-"DDR4 64GB Slow (2133-2666MHz)",70,90
-"DDR4 64GB Fast (3600MHz+)",105,135
-"DDR4 32GB Slow (2133-2666MHz)",38,50
-"DDR4 32GB Fast (3600MHz+)",55,75
-"DDR4 16GB Slow (2133-2666MHz)",18,26
-"DDR4 16GB Fast (3600MHz+)",30,42
-"DDR4 8GB Slow (2133-2666MHz)",8,13
-"DDR4 8GB Fast (3600MHz+)",14,20
-"Laptop DDR4 32GB Slow (2133-2666MHz)",35,48
-"Laptop DDR4 16GB Slow (2133-2666MHz)",17,24
-"Laptop DDR4 8GB Slow (2133-2666MHz)",8,12
-"DDR5 64GB Slow (4800-5200MHz)",130,165
-"DDR5 32GB Slow (4800-5200MHz)",65,85
-"DDR5 16GB Slow (4800-5200MHz)",35,45
-"Laptop DDR5 64GB Slow (4800-5200MHz)",120,155
-"Laptop DDR5 32GB Slow (4800-5200MHz)",60,78
-"Laptop DDR5 16GB Slow (4800-5200MHz)",30,40
-"DDR5 64GB 6000MHz+",160,205
-"DDR5 32GB 6000MHz+",85,105
-"DDR5 16GB 6000MHz+",42,55
-"Ryzen 5 3600",42,58
-"Ryzen 5 5600",65,85
-"Ryzen 5 5600X",70,90
-"Ryzen 7 5700X",95,120
-"Ryzen 7 5700X3D",155,195
-"Ryzen 7 5800X",100,125
-"Ryzen 7 5800X3D",220,275
-"Ryzen 9 5900X",145,180
-"Ryzen 9 5950X",205,255
-"Ryzen 5 7600",115,145
-"Ryzen 5 7600X",120,155
-"Ryzen 7 7700",165,205
-"Ryzen 7 7700X",175,215
-"Ryzen 7 7800X3D",255,310
-"Ryzen 9 7900X",225,275
-"Ryzen 9 7950X",310,375
-"Ryzen 5 9600X",145,185
-"Ryzen 7 9700X",205,250
-"Ryzen 7 9800X3D",335,410
-"Ryzen 9 9900X",275,335
-"Ryzen 9 9950X",395,470
-"Ryzen 9 9950X3D",465,550
-"B450 Motherboard",40,65
-"B450 Mid-range Motherboard",50,75
-"B450 Top Motherboard",60,90
-"B550 Motherboard",60,85
-"B550 Mid-range Motherboard",70,100
-"B550 Top Motherboard",90,125
-"X570 Motherboard",85,115
-"X570 Mid-range Motherboard",100,135
-"X570 Top Motherboard",130,170
-"B650 Motherboard",75,105
-"B650 Mid-range Motherboard",90,125
-"B650 Top Motherboard",115,155
-"X670 Motherboard",120,165
-"X670 Mid-range Motherboard",140,190
-"X670 Top Motherboard",175,235
-"B850 Motherboard",95,130
-"B850 Mid-range Motherboard",110,145
-"B850 Top Motherboard",140,185
-"X870 Motherboard",140,190
-"X870 Mid-range Motherboard",160,215
-"X870 Top Motherboard",200,270
-"B760 Motherboard",65,90
-"B760 Mid-range Motherboard",75,105
-"B760 Top Motherboard",95,130
-"Z690 Motherboard",85,120
-"Z690 Mid-range Motherboard",100,140
-"Z690 Top Motherboard",125,170
-"Z790 Motherboard",110,150
-"Z790 Mid-range Motherboard",125,170
-"Z790 Top Motherboard",155,210
-"NZXT Kraken 360",65,95
-"NZXT Kraken 280",55,80
-"NZXT Kraken 240",48,72
-"Arctic Liquid Freezer 420",55,80
-"Arctic Liquid Freezer 360",50,75
-"Corsair H150i",50,80
-"Corsair H100i",38,60
-"Lian Li Galahad 360",55,80
-"DeepCool 360 AIO",38,58
-"Noctua NH-D15",50,75
-"NZXT Kraken Elite 360",110,155
-"NZXT Kraken Elite 280",95,135
-"NZXT Kraken Elite 240",85,120
-"Corsair H150i Elite",80,115
-"Noctua NH-D15 G2",75,105
-"2.5in SSD 2TB",65,90
-"2.5in SSD 1TB",35,50
-"2.5in SSD 500GB",20,30
-"NVMe SSD 4TB",165,215
-"NVMe SSD 2TB",80,110
-"NVMe SSD 1TB",42,60
-"NVMe SSD 4TB Fast",210,270
-"NVMe SSD 2TB Fast",105,140
-"NVMe SSD 1TB Fast",58,80
-"2.5in SSD 1TB Samsung",45,65
-"2.5in SSD 2TB Samsung",80,110
-"Nintendo Switch 2",305,355
-"Nintendo Switch OLED",165,205
-"PS5 Disc",340,420
-"PS5 Digital",300,375
-"PS5 Slim Disc",365,440
-"PS5 Slim Digital",320,395
-"PS5 Pro",560,660
-"Xbox Series X",330,415
-"Xbox Series X Digital",310,390
-"Xbox Series S",155,215
+GTX 1060,65,85
+GTX 1060 6GB,72,95
+GTX 1060 Mid-range,75,95
+GTX 1060 Top version,80,100
+GTX 1070,90,120
+GTX 1070 Mid-range,100,130
+GTX 1070 Top version,110,140
+GTX 1070 Ti,105,135
+GTX 1070 Ti Mid-range,115,145
+GTX 1070 Ti Top version,125,155
+GTX 1080,115,150
+GTX 1080 Mid-range,125,160
+GTX 1080 Top version,135,170
+GTX 1080 Ti,155,195
+GTX 1080 Ti Mid-range,165,205
+GTX 1080 Ti Top version,180,225
+GTX 1660,85,115
+GTX 1660 Mid-range,95,125
+GTX 1660 Top version,105,135
+GTX 1660 Super,100,130
+GTX 1660 Super Mid-range,105,135
+GTX 1660 Super Top version,115,145
+GTX 1660 Ti,105,135
+GTX 1660 Ti Mid-range,110,140
+GTX 1660 Ti Top version,120,150
+RTX 2060,135,165
+RTX 2060 Mid-range,145,175
+RTX 2060 Top version,155,185
+RTX 2060 Super,155,190
+RTX 2060 Super Mid-range,165,200
+RTX 2060 Super Top version,175,210
+RTX 2070,175,210
+RTX 2070 Mid-range,185,220
+RTX 2070 Top version,195,235
+RTX 2070 Super,195,235
+RTX 2070 Super Mid-range,210,250
+RTX 2070 Super Top version,225,265
+RTX 2080,200,245
+RTX 2080 Mid-range,215,260
+RTX 2080 Top version,235,280
+RTX 2080 Super,235,280
+RTX 2080 Super Mid-range,250,295
+RTX 2080 Super Top version,265,315
+RTX 2080 Ti,285,345
+RTX 2080 Ti Mid-range,305,365
+RTX 2080 Ti Top version,325,385
+RTX 3050,160,200
+RTX 3050 8GB,170,210
+RTX 3050 Mid-range,175,215
+RTX 3050 Top version,185,225
+RTX 3060,255,305
+RTX 3060 Mid-range,270,320
+RTX 3060 Top version,285,335
+RTX 3060 Ti,265,315
+RTX 3060 Ti Mid-range,280,330
+RTX 3060 Ti Top version,295,350
+RTX 3070,270,325
+RTX 3070 Mid-range,285,340
+RTX 3070 Top version,305,360
+RTX 3070 Ti,310,365
+RTX 3070 Ti Mid-range,325,380
+RTX 3070 Ti Top version,345,405
+RTX 3080,415,485
+RTX 3080 12GB,450,525
+RTX 3080 Mid-range,435,505
+RTX 3080 Top version,465,540
+RTX 3080 Ti,480,560
+RTX 3080 Ti Mid-range,505,585
+RTX 3080 Ti Top version,540,625
+RTX 3090,660,770
+RTX 3090 Mid-range,695,810
+RTX 3090 Top version,740,860
+RTX 3090 Ti,780,900
+RTX 3090 Ti Mid-range,820,940
+RTX 3090 Ti Top version,875,1000
+RTX 4060,315,365
+RTX 4060 Mid-range,330,380
+RTX 4060 Top version,345,400
+RTX 4060 Ti,380,440
+RTX 4060 Ti 16GB,430,495
+RTX 4060 Ti Mid-range,400,460
+RTX 4060 Ti Top version,420,485
+RTX 4070,485,560
+RTX 4070 Mid-range,510,585
+RTX 4070 Top version,540,620
+RTX 4070 Super,550,630
+RTX 4070 Super Mid-range,575,660
+RTX 4070 Super Top version,610,695
+RTX 4070 Ti,600,685
+RTX 4070 Ti Mid-range,630,720
+RTX 4070 Ti Top version,670,765
+RTX 4070 Ti Super,775,890
+RTX 4070 Ti Super Mid-range,815,935
+RTX 4070 Ti Super Top version,870,995
+RTX 4080,890,1020
+RTX 4080 Mid-range,930,1065
+RTX 4080 Top version,990,1130
+RTX 4080 Super,950,1085
+RTX 4080 Super Mid-range,995,1135
+RTX 4080 Super Top version,1055,1200
+RTX 5060,355,410
+RTX 5060 Mid-range,375,430
+RTX 5060 Top version,395,455
+RTX 5060 Ti,430,495
+RTX 5060 Ti 16GB,485,555
+RTX 5060 Ti Mid-range,455,520
+RTX 5060 Ti Top version,480,550
+RTX 5070,640,735
+RTX 5070 Mid-range,670,765
+RTX 5070 Top version,715,820
+RTX 5070 Ti,865,995
+RTX 5070 Ti Mid-range,910,1045
+RTX 5070 Ti Top version,970,1115
+RTX 5080,1180,1380
+RTX 5080 Mid-range,1240,1450
+RTX 5080 Top version,1315,1535
+RX 580,55,75
+RX 580 8GB,65,85
+RX 580 Mid-range,65,85
+RX 580 Top version,70,90
+RX 5600 XT,95,120
+RX 5600 XT Mid-range,100,125
+RX 5600 XT Top version,108,135
+RX 5700 XT,125,155
+RX 5700 XT Mid-range,132,165
+RX 5700 XT Top version,140,175
+RX 6600,175,215
+RX 6600 Mid-range,185,225
+RX 6600 Top version,195,240
+RX 6600 XT,195,240
+RX 6600 XT Mid-range,205,250
+RX 6600 XT Top version,220,265
+RX 6650 XT,205,250
+RX 6650 XT Mid-range,215,260
+RX 6650 XT Top version,230,275
+RX 6700 XT,260,310
+RX 6700 XT Mid-range,275,325
+RX 6700 XT Top version,290,345
+RX 6750 XT,280,335
+RX 6750 XT Mid-range,295,350
+RX 6750 XT Top version,310,370
+RX 6800,355,420
+RX 6800 Mid-range,375,440
+RX 6800 Top version,400,470
+RX 6800 XT,405,475
+RX 6800 XT Mid-range,425,500
+RX 6800 XT Top version,455,530
+RX 6900 XT,445,520
+RX 6900 XT Mid-range,470,550
+RX 6900 XT Top version,500,585
+RX 6950 XT,485,565
+RX 6950 XT Mid-range,510,595
+RX 6950 XT Top version,545,635
+RX 7600,235,280
+RX 7600 Mid-range,245,295
+RX 7600 Top version,260,310
+RX 7600 XT,290,345
+RX 7600 XT Mid-range,305,360
+RX 7600 XT Top version,320,380
+RX 7700 XT,345,410
+RX 7700 XT Mid-range,365,430
+RX 7700 XT Top version,385,455
+RX 7800 XT,450,525
+RX 7800 XT Mid-range,470,550
+RX 7800 XT Top version,500,585
+RX 7900 GRE,500,580
+RX 7900 GRE Mid-range,525,610
+RX 7900 GRE Top version,560,645
+RX 7900 XT,595,685
+RX 7900 XT Mid-range,625,720
+RX 7900 XT Top version,665,765
+RX 7900 XTX,750,865
+RX 7900 XTX Mid-range,785,905
+RX 7900 XTX Top version,835,960
+RX 9060 XT,350,415
+RX 9060 XT 16GB,405,480
+RX 9060 XT Mid-range,370,440
+RX 9060 XT Top version,390,465
+RX 9070,575,670
+RX 9070 Mid-range,600,700
+RX 9070 Top version,640,745
+RX 9070 XT,685,800
+RX 9070 XT Mid-range,725,845
+RX 9070 XT Top version,765,890
+DDR5 64GB,450,580
+DDR5 32GB,285,375
+DDR5 16GB,165,215
+DDR4 64GB,245,310
+DDR4 64GB 3000-3200MHz,275,350
+DDR4 32GB,145,185
+DDR4 32GB 3000-3200MHz,150,190
+DDR4 16GB,75,100
+DDR4 16GB 3000-3200MHz,78,102
+DDR4 8GB,38,52
+DDR4 8GB 3000-3200MHz,40,55
+DDR3 32GB,40,55
+DDR3 16GB,22,30
+DDR3 8GB,14,20
+Laptop DDR5 64GB,380,500
+Laptop DDR5 32GB,220,295
+Laptop DDR5 16GB,115,155
+Laptop DDR4 32GB,105,135
+Laptop DDR4 32GB 3000-3200MHz,115,145
+Laptop DDR4 16GB,45,58
+Laptop DDR4 16GB 3000-3200MHz,45,65
+Laptop DDR4 8GB,25,36
+Laptop DDR4 8GB 3000-3200MHz,26,38
+DDR4 64GB Slow (2133-2666MHz),210,270
+DDR4 64GB Fast (3600MHz+),310,390
+DDR4 32GB Slow (2133-2666MHz),95,130
+DDR4 32GB Fast (3600MHz+),175,225
+DDR4 16GB Slow (2133-2666MHz),45,65
+DDR4 16GB Fast (3600MHz+),80,110
+DDR4 8GB Slow (2133-2666MHz),28,40
+DDR4 8GB Fast (3600MHz+),48,60
+Laptop DDR4 32GB Slow (2133-2666MHz),90,120
+Laptop DDR4 16GB Slow (2133-2666MHz),48,65
+Laptop DDR4 8GB Slow (2133-2666MHz),18,28
+DDR5 64GB Slow (4800-5200MHz),400,520
+DDR5 32GB Slow (4800-5200MHz),255,340
+DDR5 16GB Slow (4800-5200MHz),135,180
+Laptop DDR5 64GB Slow (4800-5200MHz),350,470
+Laptop DDR5 32GB Slow (4800-5200MHz),205,275
+Laptop DDR5 16GB Slow (4800-5200MHz),105,145
+DDR5 64GB 6000MHz+,520,660
+DDR5 32GB 6000MHz+,320,415
+DDR5 16GB 6000MHz+,185,240
+Ryzen 5 3600,50,68
+Ryzen 5 5600,80,105
+Ryzen 5 5600X,85,110
+Ryzen 7 5700X,110,135
+Ryzen 7 5700X3D,185,225
+Ryzen 7 5800X,115,145
+Ryzen 7 5800X3D,250,305
+Ryzen 9 5900X,160,200
+Ryzen 9 5950X,225,275
+Ryzen 5 7600,120,155
+Ryzen 5 7600X,130,165
+Ryzen 7 7700,165,205
+Ryzen 7 7700X,175,215
+Ryzen 7 7800X3D,245,300
+Ryzen 9 7900X,235,285
+Ryzen 9 7950X,315,380
+Ryzen 5 9600X,155,195
+Ryzen 7 9700X,210,260
+Ryzen 7 9800X3D,335,410
+Ryzen 9 9900X,285,345
+Ryzen 9 9950X,410,490
+Ryzen 9 9950X3D,475,565
+B450 Motherboard,48,75
+B450 Mid-range Motherboard,60,85
+B450 Top Motherboard,70,105
+B550 Motherboard,75,105
+B550 Mid-range Motherboard,85,120
+B550 Top Motherboard,105,150
+X570 Motherboard,110,145
+X570 Mid-range Motherboard,115,155
+X570 Top Motherboard,155,200
+B650 Motherboard,85,125
+B650 Mid-range Motherboard,105,145
+B650 Top Motherboard,130,175
+X670 Motherboard,145,200
+X670 Mid-range Motherboard,165,225
+X670 Top Motherboard,205,275
+B850 Motherboard,115,155
+B850 Mid-range Motherboard,130,175
+B850 Top Motherboard,165,220
+X870 Motherboard,170,230
+X870 Mid-range Motherboard,185,250
+X870 Top Motherboard,230,310
+B760 Motherboard,70,100
+B760 Mid-range Motherboard,85,115
+B760 Top Motherboard,105,145
+Z690 Motherboard,105,145
+Z690 Mid-range Motherboard,115,165
+Z690 Top Motherboard,140,195
+Z790 Motherboard,135,185
+Z790 Mid-range Motherboard,150,205
+Z790 Top Motherboard,180,245
+NZXT Kraken 360,68,95
+NZXT Kraken 280,55,80
+NZXT Kraken 240,50,75
+Arctic Liquid Freezer 420,55,80
+Arctic Liquid Freezer 360,52,75
+Corsair H150i,55,85
+Corsair H100i,42,65
+Lian Li Galahad 360,55,85
+DeepCool 360 AIO,38,58
+Noctua NH-D15,52,78
+NZXT Kraken Elite 360,115,165
+NZXT Kraken Elite 280,95,140
+NZXT Kraken Elite 240,85,125
+Corsair H150i Elite,85,125
+Noctua NH-D15 G2,82,112
+2.5in SSD 2TB,115,155
+2.5in SSD 1TB,68,92
+2.5in SSD 500GB,38,52
+NVMe SSD 4TB,310,410
+NVMe SSD 2TB,175,230
+NVMe SSD 1TB,95,130
+NVMe SSD 4TB Fast,385,495
+NVMe SSD 2TB Fast,205,275
+NVMe SSD 1TB Fast,115,155
+2.5in SSD 1TB Samsung,75,105
+2.5in SSD 2TB Samsung,130,175
+Nintendo Switch 2,305,365
+Nintendo Switch OLED,170,215
+PS5 Disc,420,520
+PS5 Digital,390,480
+PS5 Slim Disc,465,575
+PS5 Slim Digital,425,525
+PS5 Pro,675,820
+Xbox Series X,450,580
+Xbox Series X Digital,420,540
+Xbox Series S,235,340
+Xbox Series S 1TB,280,380
+Ralph Lauren Jacket,32,95
+Ralph Lauren Gilet Jacket,38,85
+Ralph Lauren Overshirt Jacket,40,85
+Ralph Lauren Harrington Jacket,55,115
+Ralph Lauren Puffer Jacket,70,130
+Ralph Lauren Bomber Jacket,42,100
+Ralph Lauren Hoodie & Knit,25,45
+Ralph Lauren Cable Knit Hoodie & Knit,34,55
+Ralph Lauren Polo Bear Hoodie & Knit,65,125
+Ralph Lauren Top,16,38
+Ralph Lauren Bottoms,20,45
+Ralph Lauren Tracksuit,48,85
+Jordan Jacket,30,65
+Jordan Overshirt Jacket,24,50
+Jordan Hoodie & Knit,18,38
+Jordan Top,14,25
+Jordan Bottoms,15,32
+Jordan Tracksuit,30,65
+Nike Jacket,18,48
+Nike Overshirt Jacket,22,45
+Nike ACG Jacket,42,100
+Nike Puffer Jacket,32,75
+Nike Windrunner Jacket,30,55
+Nike Hoodie & Knit,13,32
+Nike ACG Hoodie & Knit,48,80
+Nike Top,12,22
+Nike Bottoms,13,28
+Nike Tracksuit,28,55
+The North Face Jacket,42,85
+The North Face Gilet Jacket,38,80
+The North Face Overshirt Jacket,35,70
+The North Face Nuptse Jacket,85,165
+The North Face Himalayan Jacket,110,210
+The North Face Mountain Light Jacket,85,150
+The North Face Denali Jacket,32,65
+The North Face Fleece Jacket,22,45
+The North Face Hoodie & Knit,15,35
+The North Face Top,14,28
+The North Face Bottoms,16,35
+The North Face Tracksuit,35,65
+Stone Island Jacket,155,270
+Stone Island Gilet Jacket,115,200
+Stone Island Ghost Jacket,200,360
+Stone Island Shadow Project Jacket,260,440
+Stone Island Crinkle Reps Jacket,175,300
+Stone Island Soft Shell Jacket,130,230
+Stone Island Membrana Jacket,185,310
+Stone Island Overshirt Jacket,125,210
+Stone Island Hoodie & Knit,60,125
+Stone Island Top,28,75
+Stone Island Bottoms,58,125
+Stone Island Tracksuit,135,230
+C.P. Company Jacket,145,250
+C.P. Company Gilet Jacket,110,190
+C.P. Company Goggle Jacket,170,290
+C.P. Company Chrome-R Jacket,165,280
+C.P. Company Nycra Jacket,145,260
+C.P. Company Overshirt Jacket,75,145
+C.P. Company Hoodie & Knit,50,110
+C.P. Company Goggle Hoodie & Knit,75,150
+C.P. Company Top,35,65
+C.P. Company Bottoms,52,100
+C.P. Company Tracksuit,115,195
+Moncler Jacket,245,550
+Moncler Gilet Jacket,235,420
+Moncler Overshirt Jacket,230,430
+Moncler Maya Jacket,400,750
+Moncler Montcla Jacket,480,820
+Moncler Grenoble Jacket,420,850
+Moncler Hoodie & Knit,80,180
+Moncler Top,42,105
+Moncler Bottoms,55,130
+Moncler Tracksuit,165,310
+Arc'teryx Jacket,100,220
+Arc'teryx Overshirt Jacket,95,180
+Arc'teryx Alpha Jacket,235,410
+Arc'teryx Beta Jacket,135,290
+Arc'teryx Zeta Jacket,130,240
+Arc'teryx Cerium Jacket,155,260
+Arc'teryx Atom Jacket,105,185
+Arc'teryx Gamma Jacket,85,165
+Arc'teryx Squamish Jacket,80,130
+Arc'teryx Hoodie & Knit,75,125
+Arc'teryx Top,25,55
+Arc'teryx Bottoms,60,115
+Arc'teryx Tracksuit,110,185
+Canada Goose Jacket,220,480
+Canada Goose Gilet Jacket,155,320
+Canada Goose Overshirt Jacket,220,400
+Canada Goose Expedition Jacket,450,800
+Canada Goose Chilliwack Jacket,350,680
+Canada Goose Langford Jacket,420,780
+Canada Goose Wyndham Jacket,310,680
+Canada Goose Macmillan Jacket,360,650
+Canada Goose Citadel Jacket,340,620
+Canada Goose Crofton Jacket,260,440
+Canada Goose HyBridge Jacket,260,420
+Canada Goose Hoodie & Knit,70,140
+Canada Goose Top,55,95
+Canada Goose Bottoms,65,115
+Canada Goose Tracksuit,130,220
+Barbour Jacket,42,140
+Barbour Overshirt Jacket,35,75
+Barbour Bedale Jacket,95,210
+Barbour Wax Jacket,85,175
+Barbour Beaufort Jacket,115,210
+Barbour International Jacket,60,150
+Barbour Border Jacket,75,165
+Barbour Spey Jacket,95,180
+Barbour Transport Jacket,95,180
+Barbour Ashby Jacket,80,160
+Barbour Quilted Jacket,38,85
+Barbour Hoodie & Knit,19,45
+Barbour Top,15,36
+Barbour Bottoms,22,45
+Barbour Tracksuit,35,65
+Burberry Jacket,90,280
+Burberry Overshirt Jacket,95,210
+Burberry Trench Jacket,215,500
+Burberry Quilted Jacket,130,270
+Burberry Harrington Jacket,115,250
+Burberry Hoodie & Knit,45,130
+Burberry Top,45,100
+Burberry Bottoms,30,90
+Burberry Tracksuit,90,190
+Patagonia Jacket,45,125
+Patagonia Overshirt Jacket,55,95
+Patagonia Retro X Jacket,55,140
+Patagonia Down Sweater Jacket,48,135
+Patagonia Nano Puff Jacket,68,125
+Patagonia Torrentshell Jacket,55,95
+Patagonia Hoodie & Knit,32,55
+Patagonia Better Sweater Hoodie & Knit,45,75
+Patagonia Synchilla Hoodie & Knit,38,70
+Patagonia Top,21,45
+Patagonia Bottoms,24,55
+Patagonia Tracksuit,50,90
+Montbell Jacket,65,120
+Montbell Overshirt Jacket,45,80
+Montbell Down Jacket,105,165
+Montbell Hoodie & Knit,26,55
+Montbell Top,16,35
+Montbell Bottoms,28,50
+Montbell Tracksuit,45,75
+Acne Studios Jacket,90,210
+Acne Studios Overshirt Jacket,75,155
+Acne Studios Hoodie & Knit,40,100
+Acne Studios Top,42,75
+Acne Studios Bottoms,40,110
+Acne Studios Tracksuit,85,160
+Stussy Jacket,75,125
+Stussy Overshirt Jacket,45,80
+Stussy Hoodie & Knit,30,65
+Stussy 8 Ball Hoodie & Knit,55,105
+Stussy Top,18,35
+Stussy Bottoms,30,58
+Stussy Tracksuit,60,110
+Represent Jacket,60,145
+Represent Overshirt Jacket,50,110
+Represent Hoodie & Knit,35,65
+Represent Top,25,35
+Represent Bottoms,25,55
+Represent Tracksuit,70,140
+Cole Buxton Jacket,80,165
+Cole Buxton Overshirt Jacket,60,120
+Cole Buxton Hoodie & Knit,38,95
+Cole Buxton Top,26,55
+Cole Buxton Bottoms,35,80
+Cole Buxton Tracksuit,85,160
+Corteiz Jacket,55,125
+Corteiz Overshirt Jacket,45,95
+Corteiz Bolo Jacket,85,160
+Corteiz Hoodie & Knit,30,65
+Corteiz Top,20,45
+Corteiz Bottoms,26,58
+Corteiz Tracksuit,72,135
+Trapstar Jacket,50,105
+Trapstar Overshirt Jacket,45,90
+Trapstar Irongate / Arch Jacket,80,135
+Trapstar Hoodie & Knit,22,60
+Trapstar Top,13,25
+Trapstar Bottoms,18,40
+Trapstar Tracksuit,52,100
+Palace Jacket,65,145
+Palace Overshirt Jacket,45,95
+Palace Hoodie & Knit,55,105
+Palace Top,28,60
+Palace Bottoms,48,95
+Palace Tracksuit,80,150
+Supreme Jacket,135,190
+Supreme Overshirt Jacket,75,135
+Supreme Hoodie & Knit,70,150
+Supreme Box Logo Hoodie & Knit,145,210
+Supreme Top,38,65
+Supreme Box Logo Top,75,135
+Supreme Bottoms,45,75
+Supreme Tracksuit,155,260
+Carhartt Jacket,48,70
+Carhartt Overshirt Jacket,38,65
+Carhartt Detroit Jacket,100,130
+Carhartt Active Jacket,85,115
+Carhartt Santa Fe Jacket,85,125
+Carhartt Michigan Jacket,90,125
+Carhartt Realtree Jacket,45,95
+Carhartt Hoodie & Knit,22,35
+Carhartt Top,16,26
+Carhartt Bottoms,20,35
+Carhartt Tracksuit,45,75
+Nike Tech Fleece Hoodie,24,65
+Nike Tech Fleece Joggers,24,48
+Nike Tech Fleece Tracksuit,45,100
