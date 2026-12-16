@@ -137,6 +137,42 @@ cases:          # only well-known cases count; most specific first
   Corsair 5000D: 50
   be quiet Dark Base: 70
 
+# Any other case from these brands. They also make RAM, coolers, fans etc., so the brand only counts as
+# the case when a word like "case", "chassis" or "tower" is right next to it. "a|b" = either name.
+case_brands:
+  Lian Li: 45
+  Fractal Design|Fractal: 45
+  Corsair: 40
+  NZXT: 40
+  Phanteks: 40
+  HYTE: 55
+  Cooler Master|CoolerMaster|MasterBox: 30
+  be quiet: 45
+  Thermaltake: 30
+  ASUS|ROG|TUF|ProArt: 50
+  MSI|MAG|MPG|MEG: 30
+  Antec: 25
+  Montech: 30
+  DeepCool: 25
+  Jonsbo: 35
+  Geometric Future: 40
+  IQUNIX: 80
+
+# These only make cases (small form factor / boutique), so the name alone counts.
+case_only_brands:
+  NCASE: 130
+  FormD: 130
+  Dan Cases|Dan A4: 100
+  Louqe|Ghost S1: 100
+  Sliger: 90
+  HAVN: 90
+  Velkase: 90
+  Streacom: 80
+  Thor Zone: 80
+  Winter One|Winter Design: 80
+  Meshlicious|Meshroom|SSUPD: 60
+  NR200|NR200P: 55
+
 fans:           # well-known fans, price per fan (the count is read from "6x", "x9"..., else 3)
   Uni Fan: 9
   Lian Li SL: 9

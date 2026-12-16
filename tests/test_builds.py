@@ -45,6 +45,17 @@ def test_reads_specs_from_title_and_description():
     ("PC B550 motherboard", "Motherboard", "B550 board"),
     ("PC with Noctua NH-D15 air cooler", "AIO", None),  # only AIOs count
     ("PC in a cheap RGB case", "Case", None),           # only well-known cases count
+    ("PC in a Corsair 4000D Airflow case", "Case", "Corsair case"),
+    ("Gaming PC, case: Fractal Design North", "Case", "Fractal Design case"),
+    ("PC, NZXT H5 Flow tower", "Case", "NZXT case"),
+    ("PC be quiet! Pure Base 500DX case", "Case", "be quiet case"),
+    ("SFF PC in NCASE M1 V6", "Case", "NCASE"),
+    ("ITX build Meshlicious", "Case", "Meshlicious"),
+    ("Mini ITX PC Cooler Master NR200P", "Case", "NR200"),
+    ("PC Corsair 32GB RAM RTX 4070", "Case", None),     # Corsair RAM, not a Corsair case
+    ("PC Corsair 32GB RAM, generic case", "Case", None),
+    ("PC MSI RTX 4070 Ventus case RGB", "Case", None),  # MSI GPU
+    ("PC Lian Li Uni Fan SL", "Case", None),             # Lian Li fans only
 ])
 def test_parts(title, kind, expected):
     assert parts(title).get(kind) == expected

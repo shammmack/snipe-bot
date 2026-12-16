@@ -69,6 +69,13 @@ def _first(text_title: str, text_all: str, candidates):
     return None
 
 
+# words that mean the brand belongs to another part, e.g. "Corsair 32GB RAM, case ..."
+_CASE_BLOCK = {"ram", "ddr", "ddr4", "ddr5", "memory", "gpu", "rtx", "gtx", "rx", "graphics", "aio", "cooler",
+               "cooling", "liquid", "psu", "power", "supply", "fan", "fans", "ssd", "nvme", "motherboard", "mobo",
+               "keyboard", "mouse", "headset", "monitor", "gb", "tb", "w", "pc", "computer", "laptop",
+               "strix", "tomahawk", "mortar", "carbon", "wifi", "ventus", "suprim", "trio", "dual", "kraken"}
+
+
 class BuildValuer:
     def __init__(self, config: dict, products=(), items=()):
         self.cfg = config
@@ -99,6 +106,14 @@ class BuildValuer:
                              key=key)
         self.case_models = [(normalize(k), k, float(v)) for k, v in (config.get("cases") or {}).items()]
         self.fan_brands = [(normalize(k), k, float(v)) for k, v in (config.get("fans") or {}).items()]
+        def brands(key):
+            out = []
+            for k, v in (config.get(key) or {}).items():
+                names = [normalize(n) for n in str(k).split("|") if n.strip()]
+                out.append(("|".join(re.escape(n) for n in names), str(k).split("|")[0].strip(), float(v)))
+            return out
+        self.case_brands = brands("case_brands")
+        self.case_only_brands = brands("case_only_brands")
 
     # ---------- parts ----------
 
@@ -212,6 +227,17 @@ class BuildValuer:
         for words, name, value in self.case_models:
             if re.search(r"(?<![a-z0-9])" + re.escape(words) + r"(?![a-z0-9])", text):
                 return Part("Case", name, value)
+        for pattern, name, value in self.case_only_brands:
+            if re.search(r"(?<![a-z0-9])(?:" + pattern + r")(?![a-z0-9])", text):
+                return Part("Case", name, value)
+        for pattern, name, value in self.case_brands:
+            brand = r"(?<![a-z0-9])(?:" + pattern + r")(?![a-z0-9])"
+            # brand then up to 4 words then "case", or "case" then up to 2 words then the brand
+            for m in re.finditer(brand + r"((?: [a-z0-9]+){0,4}?) (?:case|chassis|tower)(?![a-z0-9])"
+                                 r"|(?<![a-z0-9])(?:case|chassis)((?: [a-z0-9]+){0,2}?) " + brand, text):
+                between = (m.group(1) or m.group(2) or "").split()
+                if not _CASE_BLOCK.intersection(between):
+                    return Part("Case", f"{name} case", value)
         return None
 
     def fans(self, title, text):
