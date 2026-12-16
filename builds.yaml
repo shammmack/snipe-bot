@@ -201,135 +201,135 @@ case_models:
 
 aio_models:
   Arctic:
-    Liquid Freezer III Pro 420|Liquid Freezer 3 Pro 420: 65
-    Liquid Freezer III Pro 360|Liquid Freezer 3 Pro 360: 58
-    Liquid Freezer III 420|Liquid Freezer 3 420: 52
-    Liquid Freezer III 360|Liquid Freezer 3 360: 50
-    Liquid Freezer III 280|Liquid Freezer 3 280: 42
-    Liquid Freezer III 240|Liquid Freezer 3 240: 38
-    Liquid Freezer II 420|Liquid Freezer 2 420: 45
-    Liquid Freezer II 360|Liquid Freezer 2 360: 40
-    Liquid Freezer II 280|Liquid Freezer 2 280: 35
-    Liquid Freezer II 240|Liquid Freezer 2 240: 30
+    Liquid Freezer III Pro 420|Liquid Freezer 3 Pro 420: 55
+    Liquid Freezer III Pro 360|Liquid Freezer 3 Pro 360: 50
+    Liquid Freezer III 420|Liquid Freezer 3 420: 48
+    Liquid Freezer III 360|Liquid Freezer 3 360: 45
+    Liquid Freezer III 280|Liquid Freezer 3 280: 38
+    Liquid Freezer III 240|Liquid Freezer 3 240: 34
+    Liquid Freezer II 420|Liquid Freezer 2 420: 40
+    Liquid Freezer II 360|Liquid Freezer 2 360: 36
+    Liquid Freezer II 280|Liquid Freezer 2 280: 30
+    Liquid Freezer II 240|Liquid Freezer 2 240: 26
   Corsair:
-    iCUE Link Titan 360 RX|Titan 360 RX: 95
-    iCUE Link Titan 240 RX|Titan 240 RX: 75
-    iCUE Link H150i|Link H150i: 75
-    H170i Elite LCD: 120
-    H170i Elite|H170i: 85
-    H150i Elite LCD XT: 100
-    H150i Elite LCD: 90
-    H150i Elite Capellix XT: 65
-    H150i Elite Capellix: 60
-    H150i RGB Pro XT|H150i Pro XT: 45
-    H150i Pro: 40
-    H115i: 40
-    H100i Elite LCD: 75
-    H100i Elite Capellix: 45
-    H100i RGB Pro XT|H100i Pro XT: 35
-    Nautilus 360: 45
+    iCUE Link Titan 360 RX|Titan 360 RX: 75
+    iCUE Link Titan 240 RX|Titan 240 RX: 60
+    iCUE Link H150i|Link H150i: 62
+    H170i Elite LCD: 85
+    H170i Elite|H170i: 65
+    H150i Elite LCD XT: 78
+    H150i Elite LCD: 72
+    H150i Elite Capellix XT: 52
+    H150i Elite Capellix: 48
+    H150i RGB Pro XT|H150i Pro XT: 38
+    H150i Pro: 34
+    H115i: 32
+    H100i Elite LCD: 60
+    H100i Elite Capellix: 38
+    H100i RGB Pro XT|H100i Pro XT: 30
+    Nautilus 360: 38
   NZXT:
-    Kraken Elite 360 2024|Kraken Elite 360 V2: 120
-    Kraken Elite 280 2024|Kraken Elite 280 V2: 100
-    Kraken Z73: 95
-    Kraken Z63: 85
-    Kraken Z53: 70
-    Kraken X73: 60
-    Kraken X63: 50
-    Kraken X53: 40
-    Kraken X62: 40
-    Kraken 360 2024|Kraken 360 RGB: 70
+    Kraken Elite 360 2024|Kraken Elite 360 V2: 90
+    Kraken Elite 280 2024|Kraken Elite 280 V2: 75
+    Kraken Z73: 75
+    Kraken Z63: 68
+    Kraken Z53: 55
+    Kraken X73: 48
+    Kraken X63: 40
+    Kraken X53: 34
+    Kraken X62: 32
+    Kraken 360 2024|Kraken 360 RGB: 58
   Lian Li:
-    Galahad II LCD 360|Galahad 2 LCD 360: 110
-    Galahad II Trinity Performance 360|Galahad 2 Trinity Performance 360: 80
-    Galahad II Trinity 360|Galahad 2 Trinity 360: 70
-    Galahad II Trinity 240|Galahad 2 Trinity 240: 55
-    Galahad II 360|Galahad 2 360: 65
-    Galahad 240: 40
-    HydroShift LCD 360: 95
-    HydroShift 360: 70
+    Galahad II LCD 360|Galahad 2 LCD 360: 85
+    Galahad II Trinity Performance 360|Galahad 2 Trinity Performance 360: 65
+    Galahad II Trinity 360|Galahad 2 Trinity 360: 58
+    Galahad II Trinity 240|Galahad 2 Trinity 240: 45
+    Galahad II 360|Galahad 2 360: 52
+    Galahad 240: 34
+    HydroShift LCD 360: 78
+    HydroShift 360: 58
   ASUS:
-    Ryujin III 360|Ryujin 3 360: 170
-    Ryujin II 360|Ryujin 2 360: 120
-    Ryuo III 360|Ryuo 3 360: 110
-    Ryuo III 240|Ryuo 3 240: 85
-    Strix LC III 360|Strix LC 3 360: 90
-    Strix LC II 360|Strix LC 2 360: 65
-    Strix LC 360: 55
-    TUF Gaming LC II 360|TUF LC II 360: 55
-    TUF Gaming LC 240|TUF LC 240: 40
+    Ryujin III 360|Ryujin 3 360: 115
+    Ryujin II 360|Ryujin 2 360: 85
+    Ryuo III 360|Ryuo 3 360: 80
+    Ryuo III 240|Ryuo 3 240: 62
+    Strix LC III 360|Strix LC 3 360: 68
+    Strix LC II 360|Strix LC 2 360: 50
+    Strix LC 360: 44
+    TUF Gaming LC II 360|TUF LC II 360: 44
+    TUF Gaming LC 240|TUF LC 240: 32
   DeepCool:
-    Mystique 360: 55
-    LD360: 60
-    LT720: 42
-    LS720: 36
-    LQ360: 40
-    LT520: 32
-    LS520: 28
+    Mystique 360: 48
+    LD360: 48
+    LT720: 36
+    LS720: 32
+    LQ360: 35
+    LT520: 28
+    LS520: 24
   MSI:
-    MEG CoreLiquid S360: 110
-    MPG CoreLiquid K360: 80
-    MAG CoreLiquid E360: 50
-    MAG CoreLiquid 360R: 45
-    MAG CoreLiquid 240R: 35
+    MEG CoreLiquid S360: 75
+    MPG CoreLiquid K360: 58
+    MAG CoreLiquid E360: 40
+    MAG CoreLiquid 360R: 35
+    MAG CoreLiquid 240R: 28
   be quiet:
-    Silent Loop 3 360: 65
-    Silent Loop 2 360: 55
-    Pure Loop 2 FX 360: 55
-    Pure Loop 2 360: 50
-    Pure Loop 360: 40
-    Light Loop 360: 60
+    Silent Loop 3 360: 52
+    Silent Loop 2 360: 45
+    Pure Loop 2 FX 360: 45
+    Pure Loop 2 360: 40
+    Pure Loop 360: 34
+    Light Loop 360: 48
   Cooler Master:
-    MasterLiquid 360 Atmos|MasterLiquid Atmos 360: 55
-    MasterLiquid 360 Illusion|ML360 Illusion: 50
-    MasterLiquid 360L Core|360L Core: 35
-    MasterLiquid ML360L|ML360L: 30
-    MasterLiquid ML240L|ML240L: 25
+    MasterLiquid 360 Atmos|MasterLiquid Atmos 360: 45
+    MasterLiquid 360 Illusion|ML360 Illusion: 40
+    MasterLiquid 360L Core|360L Core: 30
+    MasterLiquid ML360L|ML360L: 25
+    MasterLiquid ML240L|ML240L: 20
   Thermaltake:
-    Floe RC Ultra 360: 85
-    Floe Ultra 360: 70
-    Floe Riing 360: 40
-    TOUGHLIQUID Ultra 360: 80
-    TOUGHLIQUID 360: 50
-    TH420: 40
-    TH360: 35
-    TH240: 25
+    Floe RC Ultra 360: 60
+    Floe Ultra 360: 52
+    Floe Riing 360: 32
+    TOUGHLIQUID Ultra 360: 58
+    TOUGHLIQUID 360: 40
+    TH420: 34
+    TH360: 28
+    TH240: 20
   Phanteks:
-    Glacier One 360: 50
-    Glacier One 240: 38
+    Glacier One 360: 40
+    Glacier One 240: 30
   EKWB:
-    Nucleus AIO CR360 Lux|Nucleus CR360 Lux: 65
-    Nucleus AIO CR360|Nucleus CR360: 55
-    EK AIO 360: 50
+    Nucleus AIO CR360 Lux|Nucleus CR360 Lux: 50
+    Nucleus AIO CR360|Nucleus CR360: 42
+    EK AIO 360: 38
   Fractal Design:
-    Celsius Plus S36|Celsius S36 Prisma: 55
-    Celsius S36: 45
-    Lumen S36: 45
-    Lumen S28: 40
-    Lumen S24: 35
+    Celsius Plus S36|Celsius S36 Prisma: 44
+    Celsius S36: 36
+    Lumen S36: 36
+    Lumen S28: 32
+    Lumen S24: 28
   Thermalright:
-    Grand Vision 360: 40
-    Frozen Warframe 360: 35
-    Frozen Notte 360: 25
-    Frozen Prism 360: 25
+    Grand Vision 360: 34
+    Frozen Warframe 360: 28
+    Frozen Notte 360: 20
+    Frozen Prism 360: 20
   HYTE:
-    THICC Q60: 120
+    THICC Q60: 90
   Alphacool:
-    Eisbaer Pro Aurora 360: 80
-    Eisbaer Aurora 360: 70
-    Eisbaer 360: 55
+    Eisbaer Pro Aurora 360: 60
+    Eisbaer Aurora 360: 52
+    Eisbaer 360: 42
   ID-Cooling:
-    Dashflow 360: 30
-    Zoomflow 360: 25
-    Frostflow X 360: 20
+    Dashflow 360: 24
+    Zoomflow 360: 20
+    Frostflow X 360: 16
   SilverStone:
-    IceGem 360: 45
-    Permafrost 360: 35
-    Vida 360: 30
+    IceGem 360: 35
+    Permafrost 360: 28
+    Vida 360: 24
   Gigabyte:
-    AORUS Waterforce X II 360|Waterforce X II 360: 110
-    AORUS Waterforce X 360|Waterforce X 360: 85
-    Waterforce 360: 70
+    AORUS Waterforce X II 360|Waterforce X II 360: 80
+    AORUS Waterforce X 360|Waterforce X 360: 62
+    Waterforce 360: 50
 
 # Any other AIO from these brands, by radiator size (brand must be next to "AIO", "liquid cooler" etc.,
 # or be a cooler name like Kraken / Galahad). AIOs from other brands aren't counted.
@@ -351,7 +351,7 @@ aio_brands:
   Phanteks|Glacier One: 2
   EKWB|EK|Nucleus: 2
   Fractal Design|Fractal|Celsius|Lumen: 2
-  HYTE|THICC: 2
+  HYTE|THICC: 1
   Alphacool|Eisbaer: 2
   ID-Cooling|IDCooling|Frostflow|Zoomflow|Dashflow: 2
   SilverStone|IceGem|Permafrost: 2
@@ -360,10 +360,10 @@ aio_brands:
 
 fan_models:      # price PER FAN
   Lian Li:
-    Uni Fan TL LCD|TL LCD: 18
-    Uni Fan SL Wireless|SL Wireless: 14
-    Uni Fan TL Wireless|TL Wireless: 14
-    Uni Fan SL Infinity|SL Infinity|SLINF: 12
+    Uni Fan TL LCD|TL LCD: 14
+    Uni Fan SL Wireless|SL Wireless: 11
+    Uni Fan TL Wireless|TL Wireless: 11
+    Uni Fan SL Infinity|SL Infinity|SLINF: 10
     Uni Fan TL|TL120|TL 120: 10
     Uni Fan AL V2|AL120 V2: 10
     Uni Fan AL|AL120: 9
@@ -372,10 +372,10 @@ fan_models:      # price PER FAN
     Uni Fan P28: 7
     Uni Fan: 8
   Noctua:
-    NF-A12x25 G2: 22
-    NF-A14x25 G2: 22
-    NF-A12x25 Chromax: 19
-    NF-A12x25: 18
+    NF-A12x25 G2: 16
+    NF-A14x25 G2: 16
+    NF-A12x25 Chromax: 14
+    NF-A12x25: 13
     NF-A14 Chromax: 13
     NF-A14: 12
     NF-A12x15: 12
@@ -383,9 +383,9 @@ fan_models:      # price PER FAN
     NF-P12: 8
     Noctua NF: 8
   Corsair:
-    QX140: 18
-    QX120|iCUE Link QX: 16
-    RX120 RGB|RX RGB: 14
+    QX140: 13
+    QX120|iCUE Link QX: 12
+    RX120 RGB|RX RGB: 10
     RX120|iCUE Link RX: 11
     LX120|iCUE Link LX: 12
     QL140: 11
@@ -397,13 +397,13 @@ fan_models:      # price PER FAN
     AF120 Elite: 6
     SP120: 3
   Phanteks:
-    T30-120|T30 120|Phanteks T30: 16
+    T30-120|T30 120|Phanteks T30: 12
     D30-140|D30 140: 10
     D30-120 Reverse|D30 Reverse: 9
     D30-120|D30 120|Phanteks D30: 8
     M25: 5
   be quiet:
-    Silent Wings Pro 4: 16
+    Silent Wings Pro 4: 11
     Silent Wings 4: 10
     Silent Wings 3: 7
     Silent Wings: 6
