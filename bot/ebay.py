@@ -307,7 +307,10 @@ class EbayAuctionSource:
                 out.extend(listings)
                 if not more:
                     break
-        return [l for l in out if l.auction_bid is not None and (l.bids or 0) >= self.min_bids]
+        keep = [l for l in out if l.auction_bid is not None and (l.bids or 0) >= self.min_bids]
+        log.info("[ebay_auction] %d auctions ending in the next %g min, %d with %d+ bids",
+                 len(out), self.window_min, len(keep), self.min_bids)
+        return keep
 
     def baseline(self, since) -> list[Listing]:
         return []

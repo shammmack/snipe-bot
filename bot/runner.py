@@ -151,6 +151,8 @@ class Bot:
             if deal:
                 deals.append(deal)
                 self.alerter.send(deal)
+        if source.name == "ebay_auction":
+            log.info("[ebay_auction] %d new to check, %d good deals sent", len(new_ids), len(deals))
         return deals
 
     def evaluate_build(self, source, listing, item) -> Deal | None:
