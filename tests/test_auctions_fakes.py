@@ -165,11 +165,16 @@ def test_auction_with_buy_it_now_is_priced_at_buy_it_now():
     assert l.auction_bid is None and l.price == 120
 
 
-def test_new_listings_search_includes_auctions():
-    from bot.ebay import EbayClient
+def test_new_listings_scan_leaves_out_auctions():
+    from bot.ebay import EbayClient, EbaySource
     flt = EbayClient.__new__(EbayClient)
     flt.country, flt.currency = "GB", "GBP"
-    assert "AUCTION" in EbayClient._filter(flt, None)
+    assert "AUCTION" not in EbayClient._filter(flt, None)
+    src = EbaySource.__new__(EbaySource)
+    src.queries, src.client = ["q"], type("C", (), {"search": lambda self, q: (
+        [parse_listing(auction_summary(1), "GBP"), parse_listing(dict(auction_summary(2),
+         buyingOptions=["FIXED_PRICE"]), "GBP")], False)})()
+    assert [l.id for l in src.scan()] == ["v1|2|0"]
 
 
 class _Src:
@@ -182,22 +187,10 @@ def _bot(**kw):
                now=lambda: 1_800_000_000.0)
 
 
-def test_just_started_auction_needs_a_real_bid_but_ending_ones_dont():
-    bot = _bot(new_auction_min_bid_pct=40)
-    cheap = Deal(parse_listing(auction_summary(bid="0.99", bids=0), "GBP"), GPU, 250, 20, 200, 99, False)
-    real = Deal(parse_listing(auction_summary(bid="120", bids=0), "GBP"), GPU, 250, 20, 100, 47, False)
-    assert bot._early_auction_ok(_Src("ebay"), cheap) is None          # 99p start says nothing
-    assert bot._early_auction_ok(_Src("ebay"), real) is real
-    assert bot._early_auction_ok(_Src("ebay_auction"), cheap) is cheap  # ending soon: the bid is real
-
-
-def test_new_auction_alert_is_labelled_differently_from_ending_one():
-    l = parse_listing(auction_summary(), "GBP")
-    new = build_message(Deal(l, GPU, 250, 20, 56, 140, False), CAT, now=NOW.timestamp())["embeds"][0]
-    ending = build_message(Deal(replace(l, source="ebay_auction"), GPU, 250, 20, 56, 140, False), CAT,
-                           now=NOW.timestamp())["embeds"][0]
-    assert new["title"].startswith("🆕 NEW AUCTION") and "just started" in new["description"]
-    assert ending["title"].startswith("🔨 AUCTION ENDING") and "ending soon" in ending["description"]
+def test_auction_alert_is_labelled_ending():
+    l = replace(parse_listing(auction_summary(), "GBP"), source="ebay_auction")
+    e = build_message(Deal(l, GPU, 250, 20, 56, 140, False), CAT, now=NOW.timestamp())["embeds"][0]
+    assert e["title"].startswith("🔨 AUCTION ENDING") and "ending soon" in e["description"]
 
 
 def test_auction_bids_never_become_usual_prices():

@@ -69,7 +69,6 @@ class Settings:
     auction_window_min: float = 15      # alert on auctions ending within this many minutes
     auction_bid_markup_pct: float = 10  # estimated final price = current bid + this %
     auction_min_bids: int = 1           # ignore auctions with fewer bids (no bids = just the starting price)
-    new_auction_min_bid_pct: float = 40  # just-started auctions: alert only if the bid is already this % of the resale price
     vinted_check_sellers: bool = True   # look at the seller's profile before alerting a Vinted deal
     fake_max_reviews: int = 0           # a seller with this many reviews or fewer...
     fake_max_items: int = 1             # ...and this many listings or fewer is treated as a likely fake

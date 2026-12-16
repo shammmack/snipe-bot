@@ -20,7 +20,7 @@ log = logging.getLogger(__name__)
 def _auction_tag(l) -> str:
     if l.auction_bid is None:
         return ""
-    return "🔨 AUCTION ENDING: " if l.source == "ebay_auction" else "🆕 NEW AUCTION: "
+    return "🔨 AUCTION ENDING: "
 
 
 SITE_NAMES = {"ebay": "eBay", "ebay_auction": "eBay", "vinted": "Vinted"}
@@ -119,10 +119,7 @@ def build_message(deal: Deal, category: Category, now: float | None = None) -> d
     }
     notes = []
     if l.auction_bid is not None:
-        notes.append("🔨 Auction ending soon: bids usually jump at the end, so set your own maximum bid."
-                     if l.source == "ebay_auction" else
-                     "🆕 Auction just started: the price will rise as people bid. Watch it and set your own "
-                     "maximum bid. You'll get another alert near the end if it's still a good deal.")
+        notes.append("🔨 Auction ending soon: bids usually jump at the end, so set your own maximum bid.")
     if deal.parts:
         notes.append("🖥️ Built PC: profit is after ~£4 postage to resell each part. "
                      + ("Specs read from the description." if deal.description_read

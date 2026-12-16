@@ -194,7 +194,7 @@ class EbayClient:
         return self._token
 
     def _filter(self, since: datetime | None) -> str:
-        parts = ["buyingOptions:{FIXED_PRICE|BEST_OFFER|AUCTION}",  # new auctions too, priced at bid +10%
+        parts = ["buyingOptions:{FIXED_PRICE|BEST_OFFER}",  # auctions only via EbayAuctionSource (ending soon)
                  f"itemLocationCountry:{self.country}",
                  f"priceCurrency:{self.currency}"]
         if since:
@@ -273,7 +273,7 @@ class EbaySource:
         out: list[Listing] = []
         for q in self.queries:
             out.extend(self.client.search(q)[0])
-        return out
+        return [l for l in out if l.auction_bid is None]  # only ending-soon auctions are wanted
 
     def describe(self, listing: Listing) -> str | None:
         return self.client.describe(listing.id)
