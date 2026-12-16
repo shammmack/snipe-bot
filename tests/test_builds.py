@@ -24,8 +24,8 @@ def test_reads_specs_from_title_and_description():
                   "Lian Li O11 Dynamic EVO, 9x Lian Li Uni Fan SL, Arctic Liquid Freezer III 360 AIO, "
                   "MSI Z790 Tomahawk")
     assert found == {"GPU": "RTX 4070 Super", "CPU": "i7-13700K", "RAM": "DDR5 32GB", "SSD": "NVMe SSD 2TB",
-                     "Motherboard": "Z790 board", "AIO": "Arctic Liquid Freezer 360", "Case": "Lian Li O11",
-                     "Fans": "9x Uni Fan"}
+                     "Motherboard": "Z790 board", "AIO": "Arctic Liquid Freezer III 360", "Case": "Lian Li O11 Dynamic EVO",
+                     "Fans": "9x Lian Li Uni Fan SL"}
 
 
 @pytest.mark.parametrize("title, kind, expected", [
@@ -45,10 +45,10 @@ def test_reads_specs_from_title_and_description():
     ("PC B550 motherboard", "Motherboard", "B550 board"),
     ("PC with Noctua NH-D15 air cooler", "AIO", None),  # only AIOs count
     ("PC in a cheap RGB case", "Case", None),           # only well-known cases count
-    ("PC in a Corsair 4000D Airflow case", "Case", "Corsair case"),
+    ("PC in a Corsair 4000D Airflow case", "Case", "Corsair 4000D"),
     ("Gaming PC, case: Fractal Design North", "Case", "Fractal Design case"),
-    ("PC, NZXT H5 Flow tower", "Case", "NZXT case"),
-    ("PC be quiet! Pure Base 500DX case", "Case", "be quiet case"),
+    ("PC, NZXT H5 Flow tower", "Case", "NZXT H5 Flow"),
+    ("PC be quiet! Pure Base 500DX case", "Case", "be quiet Pure Base 500DX"),
     ("SFF PC in NCASE M1 V6", "Case", "NCASE"),
     ("ITX build Meshlicious", "Case", "Meshlicious"),
     ("Mini ITX PC Cooler Master NR200P", "Case", "NR200"),
@@ -56,9 +56,53 @@ def test_reads_specs_from_title_and_description():
     ("PC Corsair 32GB RAM, generic case", "Case", None),
     ("PC MSI RTX 4070 Ventus case RGB", "Case", None),  # MSI GPU
     ("PC Lian Li Uni Fan SL", "Case", None),             # Lian Li fans only
+    ("PC be quiet Silent Base 802 case", "Case", "be quiet case"),  # brand only
+    # versions: the most specific model wins
+    ("PC Lian Li O11 Dynamic EVO XL", "Case", "Lian Li O11 Dynamic EVO XL"),
+    ("PC Lian Li O11 Dynamic Mini", "Case", "Lian Li O11 Dynamic Mini"),
+    ("PC Lian Li O11 Air Mini", "Case", "Lian Li O11 Air Mini"),
+    ("PC Lian Li O11 Vision Compact", "Case", "Lian Li O11 Vision Compact"),
+    ("PC O11D EVO", "Case", "Lian Li O11 Dynamic EVO"),
+    ("PC Hyte Y70 Touch Infinite", "Case", "HYTE Y70 Touch Infinite"),
+    ("PC Arctic Liquid Freezer II 360", "AIO", "Arctic Liquid Freezer II 360"),
+    ("PC Arctic Liquid Freezer 360 AIO", "AIO", "Arctic Liquid Freezer 360"),   # no version: your price
+    ("PC NZXT Kraken Elite 360 2024", "AIO", "NZXT Kraken Elite 360 2024"),
+    ("PC NZXT Kraken Elite 360", "AIO", "NZXT Kraken Elite 360"),
+    ("PC Kraken X63", "AIO", "NZXT Kraken X63"),
+    ("PC Corsair H150i Elite LCD XT", "AIO", "Corsair H150i Elite LCD XT"),
+    ("PC Lian Li Galahad II Trinity Performance 360", "AIO", "Lian Li Galahad II Trinity Performance 360"),
+    ("PC Lian Li Galahad II Trinity 360", "AIO", "Lian Li Galahad II Trinity 360"),
+    ("PC DeepCool LS720", "AIO", "DeepCool LS720"),
+    ("PC Thermalright Frozen Notte 360", "AIO", "Thermalright Frozen Notte 360"),
+    ("PC MSI MAG CoreLiquid 360R", "AIO", "MSI MAG CoreLiquid 360R"),
+    ("PC Corsair 360mm AIO", "AIO", "Corsair 360mm AIO"),      # brand + size
+    ("PC Ryujin cooler", "AIO", "ASUS AIO"),
+    ("PC 360mm AIO RGB", "AIO", None),                         # unbranded AIOs don't count
+    ("PC Corsair 32GB RAM, 360mm AIO", "AIO", None),           # Corsair RAM
 ])
 def test_parts(title, kind, expected):
     assert parts(title).get(kind) == expected
+
+
+@pytest.mark.parametrize("title, expected", [
+    ("PC 6x Asiahorse Dawn Pro fans", "6x Asiahorse Dawn Pro"),
+    ("PC 6x Asiahorse Dawn fans", "6x Asiahorse Dawn"),
+    ("PC 3x Lian Li Uni Fan SL Infinity", "3x Lian Li Uni Fan SL Infinity"),
+    ("PC 3x Lian Li Uni Fan SL120 V2", "3x Lian Li Uni Fan SL V2"),
+    ("PC Lian Li TL LCD fans x3", "3x Lian Li Uni Fan TL LCD"),
+    ("PC 2x Noctua NF-A12x25 G2", "2x Noctua NF-A12x25 G2"),
+    ("PC 2x Noctua NF-A12x25", "2x Noctua NF-A12x25"),
+    ("PC Phanteks T30 x3", "3x Phanteks T30-120"),
+    ("PC 5 pack Arctic P12 Max", "5x Arctic P12 Max"),
+    ("PC 4x Corsair iCUE Link QX120", "4x Corsair QX120"),
+    ("PC 3x be quiet Silent Wings Pro 4", "3x be quiet Silent Wings Pro 4"),
+    ("PC 6 Thermaltake fans", "3x Thermaltake fans"),
+    ("PC Jonsbo SL-120 fans", "3x Jonsbo SL-120"),
+    ("PC with 6 RGB fans", None),                         # unbranded
+    ("PC Corsair 4000D case with 3 fans", None),          # Corsair case, not Corsair fans
+])
+def test_fans(title, expected):
+    assert parts(title).get("Fans") == expected
 
 
 class Source:

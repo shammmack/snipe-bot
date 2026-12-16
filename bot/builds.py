@@ -76,6 +76,88 @@ _CASE_BLOCK = {"ram", "ddr", "ddr4", "ddr5", "memory", "gpu", "rtx", "gtx", "rx"
                "strix", "tomahawk", "mortar", "carbon", "wifi", "ventus", "suprim", "trio", "dual", "kraken"}
 
 
+_SIZE = r"(?<![a-z0-9])(240|280|360|420)(?![a-z0-9])"
+# words (and cooler names) that say "this is an AIO"
+_AIO_WORDS = (r"(?<![a-z0-9])(?:aios?|liquid cool\w*|water cool\w*|liquid coolers?|radiator|rad|kraken|galahad|hydroshift|"
+              r"liquid freezer|ryujin|ryuo|coreliquid|masterliquid|toughliquid|floe|glacier one|nucleus|eisbaer|"
+              r"frostflow|zoomflow|dashflow|icegem|permafrost|waterforce|silent loop|pure loop|light loop|mystique|"
+              r"frozen notte|frozen prism|thicc|h 1[01][05] i|h 170 i)(?![a-z0-9])")
+_AIO_BLOCK = _CASE_BLOCK - {"aio", "cooler", "cooling", "liquid", "kraken"} | {"case", "chassis", "tower", "air"}
+_FAN_BLOCK = _CASE_BLOCK - {"fan", "fans"} | {"case", "chassis", "tower"}
+
+def _alias_rx(alias: str, fillers: int) -> str:
+    """Words in order; plural 's' allowed on words; up to `fillers` extra words between them."""
+    words = [re.escape(w) + ("s?" if w.isalpha() and len(w) > 2 else "") for w in normalize(alias).split()]
+    gap = f"(?: [a-z0-9]+){{0,{fillers}}} " if fillers else " "
+    return r"(?<![a-z0-9])" + gap.join(words) + r"(?![a-z0-9])"
+
+
+class _Models:
+    """Exact models, grouped by brand. The most specific name (most words) found wins."""
+
+    def __init__(self, groups: dict | None, fillers: int = 0, extra=()):
+        self.entries = []  # (regex, display name, value, words)
+        for brand, models in (groups or {}).items():
+            if not isinstance(models, dict):
+                models = {brand: models}
+                brand = ""
+            for key, value in models.items():
+                first = str(key).split("|")[0].strip()
+                name = first if not brand or normalize(first).startswith(normalize(brand)) else f"{brand} {first}"
+                for alias in str(key).split("|"):
+                    if alias.strip():
+                        self.entries.append((_alias_rx(alias, fillers), name, float(value), len(normalize(alias).split())))
+        for alias, name, value in extra:
+            self.entries.append((_alias_rx(alias, fillers), name, float(value), len(normalize(alias).split())))
+
+    def best(self, text: str):
+        found = None
+        for rx, name, value, words in self.entries:
+            m = re.search(rx, text)
+            if m and (found is None or (words, -m.start()) > (found[3], -found[2].start())):
+                found = (name, value, m, words)
+        return found
+
+
+def _brands(config_part: dict | None):
+    out = []
+    for k, v in (config_part or {}).items():
+        names = [normalize(n) for n in str(k).split("|") if n.strip()]
+        out.append((r"(?<![a-z0-9])(?:" + "|".join(re.escape(n) for n in names) + r")(?![a-z0-9])",
+                    str(k).split("|")[0].strip(), v))
+    return out
+
+
+def _near(text: str, brand_rx: str, word_rx: str, block: set, after: int = 4, before: int = 3):
+    """The brand right next to a word like 'case' / 'fans' / 'AIO' with no other part's word in between.
+    Returns the match of the brand, or None."""
+    words = list(re.finditer(word_rx, text))
+    for b in re.finditer(brand_rx, text):
+        for w in words:
+            if w.start() < b.end() and b.start() < w.end():   # the brand name is itself the word (Kraken)
+                return b
+            if w.start() >= b.end():
+                gap = text[b.end():w.start()].split()
+                if len(gap) <= after and not block.intersection(gap):
+                    return b
+            elif b.start() >= w.end():
+                gap = text[w.end():b.start()].split()
+                if len(gap) <= before and not block.intersection(gap):
+                    return b
+    return None
+
+
+def _count(text: str, m) -> int:
+    """How many fans: '6x Lian Li ...', '5 pack Arctic ...', 'pack of 3 ...' before the name, or
+    '... x3' / '... fans x 3' after it. Otherwise 3."""
+    before, after = text[max(0, m.start() - 30): m.start()], text[m.end(): m.end() + 15]
+    c = (re.search(r"^(?: fans?)? ?x ?(\d{1,2})(?![a-z0-9])", after)
+         or re.search(r"(?<![a-z0-9])(\d{1,2}) ?(?:x|pack|pk)(?: of)?(?: [a-z]+){0,3} ?$", before)
+         or re.search(r"pack of (\d{1,2})(?: [a-z]+){0,3} ?$", before))
+    count = int(c.group(1)) if c else 3
+    return max(1, min(count, 12))
+
+
 class BuildValuer:
     def __init__(self, config: dict, products=(), items=()):
         self.cfg = config
@@ -104,16 +186,22 @@ class BuildValuer:
         self.intel = {normalize(k).replace(" ", ""): (k, float(v)) for k, v in (config.get("intel_cpus") or {}).items()}
         self.boards = sorted(((_phrase(normalize(k)), (k, float(v))) for k, v in (config.get("motherboards") or {}).items()),
                              key=key)
-        self.case_models = [(normalize(k), k, float(v)) for k, v in (config.get("cases") or {}).items()]
-        self.fan_brands = [(normalize(k), k, float(v)) for k, v in (config.get("fans") or {}).items()]
-        def brands(key):
-            out = []
-            for k, v in (config.get(key) or {}).items():
-                names = [normalize(n) for n in str(k).split("|") if n.strip()]
-                out.append(("|".join(re.escape(n) for n in names), str(k).split("|")[0].strip(), float(v)))
-            return out
-        self.case_brands = brands("case_brands")
-        self.case_only_brands = brands("case_only_brands")
+        self.case_models = _Models(config.get("case_models"))
+        self.case_brands = _brands(config.get("case_brands"))
+        self.case_only_brands = _brands(config.get("case_only_brands"))
+        # AIOs: the models in builds.yaml plus your own AIO product prices
+        mine = []
+        for name in ("NZXT Kraken Elite 360", "NZXT Kraken Elite 280", "NZXT Kraken Elite 240", "NZXT Kraken 360",
+                     "NZXT Kraken 280", "NZXT Kraken 240", "Arctic Liquid Freezer 420", "Arctic Liquid Freezer 360",
+                     "Corsair H150i Elite", "Corsair H150i", "Corsair H100i", "Lian Li Galahad 360"):
+            if used.get(name):
+                brandless = re.sub(r"^(nzxt|arctic|corsair|lian li) ", "", normalize(name))
+                mine.append((brandless, name, used[name]))
+        self.aio_models = _Models(config.get("aio_models"), fillers=1, extra=mine)
+        self.aio_brands = _brands(config.get("aio_brands"))
+        self.aio_tiers = {str(k): v for k, v in (config.get("aio_tier_prices") or {}).items()}
+        self.fan_models = _Models(config.get("fan_models"), fillers=1)
+        self.fan_brands = _brands(config.get("fan_brands"))
 
     # ---------- parts ----------
 
@@ -206,51 +294,47 @@ class BuildValuer:
         return Part("Motherboard", f"{found[0]} board", found[1]) if found else None
 
     def aio(self, title, text):
-        if not re.search(r"(?<![a-z0-9])(aio|liquid cool\w*|water cool\w*|kraken|liquid freezer|galahad|h 1[05]0 i)(?![a-z0-9])", text):
-            return None
-        for name in ("NZXT Kraken Elite 360", "NZXT Kraken Elite 280", "NZXT Kraken Elite 240", "NZXT Kraken 360",
-                     "NZXT Kraken 280", "NZXT Kraken 240", "Arctic Liquid Freezer 420", "Arctic Liquid Freezer 360",
-                     "Corsair H150i Elite", "Corsair H150i", "Corsair H100i", "Lian Li Galahad 360"):
-            words = normalize(name).split()
-            brandless = " ".join(words[1:]) if words[0] in ("nzxt", "arctic", "corsair") else " ".join(words)
-            *head, size = brandless.split()
-            rx = r"(?<![a-z0-9])" + re.escape(" ".join(head)) + r"(?: [a-z]+)? " + re.escape(size) + r"(?![a-z0-9])"
-            if re.search(rx, text) and self.used.get(name):
-                return Part("AIO", name, self.used[name])
-        m = re.search(r"(?<![a-z0-9])(240|280|360|420) ?(?:mm )?(?:\w+ )?(?:aio|liquid|water|rad)", text)
-        generic = self.cfg.get("generic_aio") or {}
-        size = m.group(1) if m else None
-        value = generic.get(int(size)) if size else generic.get("unknown")
-        return Part("AIO", f"{size}mm AIO" if size else "AIO cooler", float(value)) if value else None
+        found = self.aio_models.best(text)
+        if found:
+            return Part("AIO", found[0], found[1])
+        for brand_rx, name, tier in self.aio_brands:
+            b = _near(text, brand_rx, _AIO_WORDS, _AIO_BLOCK)
+            if not b:
+                continue
+            prices = self.aio_tiers.get(str(tier)) or {}
+            size = re.search(_SIZE, text[max(0, b.start() - 25): b.end() + 60])
+            size = size.group(1) if size else None
+            value = prices.get(int(size)) if size else prices.get("unknown")
+            if value:
+                return Part("AIO", f"{name} {size}mm AIO" if size else f"{name} AIO", float(value))
+        return None  # AIOs from brands not in the list aren't counted
 
     def case(self, title, text):
-        for words, name, value in self.case_models:
-            if re.search(r"(?<![a-z0-9])" + re.escape(words) + r"(?![a-z0-9])", text):
-                return Part("Case", name, value)
-        for pattern, name, value in self.case_only_brands:
-            if re.search(r"(?<![a-z0-9])(?:" + pattern + r")(?![a-z0-9])", text):
-                return Part("Case", name, value)
-        for pattern, name, value in self.case_brands:
-            brand = r"(?<![a-z0-9])(?:" + pattern + r")(?![a-z0-9])"
-            # brand then up to 4 words then "case", or "case" then up to 2 words then the brand
-            for m in re.finditer(brand + r"((?: [a-z0-9]+){0,4}?) (?:case|chassis|tower)(?![a-z0-9])"
-                                 r"|(?<![a-z0-9])(?:case|chassis)((?: [a-z0-9]+){0,2}?) " + brand, text):
-                between = (m.group(1) or m.group(2) or "").split()
-                if not _CASE_BLOCK.intersection(between):
-                    return Part("Case", f"{name} case", value)
+        found = self.case_models.best(text)
+        if found:
+            return Part("Case", found[0], found[1])
+        for brand_rx, name, value in self.case_only_brands:
+            if re.search(brand_rx, text):
+                return Part("Case", name, float(value))
+        for brand_rx, name, value in self.case_brands:
+            if _near(text, brand_rx, r"(?<![a-z0-9])(?:case|chassis|tower)(?![a-z0-9])", _CASE_BLOCK, before=2):
+                return Part("Case", f"{name} case", float(value))
         return None
 
     def fans(self, title, text):
-        for words, name, per_fan in self.fan_brands:
-            m = re.search(r"(?<![a-z0-9])" + re.escape(words) + r"s?(?![a-z0-9])", text)
-            if not m:
-                continue
-            around = text[max(0, m.start() - 40): m.end() + 40]
-            c = re.search(r"(?<![a-z0-9])(\d{1,2}) ?x(?![a-z0-9])|(?<![a-z0-9])x ?(\d{1,2})(?![a-z0-9])", around)
-            count = int(c.group(1) or c.group(2)) if c else 3
-            count = max(1, min(count, 12))
-            return Part("Fans", f"{count}x {name}", round(per_fan * count, 2))
-        return None
+        found = self.fan_models.best(text)
+        if found:
+            name, per_fan, m, _ = found
+        else:
+            for brand_rx, brand, per_fan in self.fan_brands:
+                m = _near(text, brand_rx, r"(?<![a-z0-9])fans?(?![a-z0-9])", _FAN_BLOCK)
+                if m:
+                    name, per_fan = f"{brand} fans", float(per_fan)
+                    break
+            else:
+                return None
+        count = _count(text, m)
+        return Part("Fans", f"{count}x {name}", round(per_fan * count, 2))
 
     def value(self, title: str, description: str = "") -> BuildValue:
         t, text = normalize(title), normalize(f"{title} {description}")

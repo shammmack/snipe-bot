@@ -110,32 +110,404 @@ extra_cpus:     # Ryzen CPUs that aren't in the watchlist
   Ryzen 9 7950X3D: 380
   Ryzen 9 9950X3D: 455
 
-generic_aio:    # an AIO that isn't one of your priced coolers, by radiator size
-  240: 25
-  280: 30
-  360: 35
-  420: 45
-  unknown: 25
+# ---------------------------------------------------------------------------------------------
+# Cases, AIO coolers and fans: exact models first. The most specific name found wins, so
+# "O11 Dynamic EVO XL" beats "O11 Dynamic", and "Dawn Pro" beats "Dawn". If the listing doesn't say
+# which version, the plainer name's price is used. Grouped by brand; "a|b" = either way of writing it.
+# Fans are priced PER FAN (the count is read from "9x", "x3", "3 pack"..., else 3).
+# AIOs also use your product prices (NZXT Kraken, Arctic Liquid Freezer, Corsair H100i/H150i, Galahad).
+# ---------------------------------------------------------------------------------------------
 
-cases:          # only well-known cases count; most specific first
-  Lian Li O11 Vision: 75
-  Lian Li O11: 60
-  O11 Dynamic: 60
-  Lian Li Lancool: 45
-  Lian Li A3: 40
-  Lian Li case: 45
-  Hyte Y70: 110
-  Hyte Y60: 80
-  Hyte Y40: 55
-  Hyte case: 55
-  NZXT H9: 75
-  Fractal North: 55
-  Fractal Torrent: 60
-  Phanteks NV7: 90
-  Phanteks NV5: 55
-  Corsair 6500X: 75
-  Corsair 5000D: 50
-  be quiet Dark Base: 70
+case_models:
+  Lian Li:
+    O11 Dynamic EVO XL|O11D EVO XL|011 Dynamic EVO XL: 110
+    O11 Dynamic EVO RGB|O11D EVO RGB: 85
+    O11 Dynamic EVO|O11D EVO|011 Dynamic EVO: 70
+    O11 Dynamic XL|O11D XL|011 Dynamic XL: 85
+    O11 Dynamic Mini|O11D Mini|011 Dynamic Mini: 50
+    O11 Dynamic|O11D|011 Dynamic: 55
+    O11 Air Mini|011 Air Mini: 45
+    O11 Vision Compact|011 Vision Compact: 60
+    O11 Vision|011 Vision: 75
+    O11|011 Dynamic: 50
+    Lancool 217: 60
+    Lancool 216: 50
+    Lancool 207: 45
+    Lancool III|Lancool 3: 70
+    Lancool II|Lancool 2: 40
+    Lancool: 40
+    A3 mATX|Lian Li A3: 40
+    A4 H2O|Lian Li A4: 70
+    Q58|Lian Li Q58: 70
+    Vector V100: 50
+  HYTE:
+    Y70 Touch Infinite: 220
+    Y70 Touch: 170
+    Y70: 110
+    Y60: 80
+    Y40: 55
+  NZXT:
+    H9 Elite: 90
+    H9 Flow: 70
+    NZXT H9: 70
+    H7 Elite: 70
+    H7 Flow: 50
+    NZXT H7: 50
+    H6 Flow: 50
+    H5 Elite: 50
+    H5 Flow: 40
+    NZXT H510: 30
+  Fractal Design:
+    Fractal North XL|North XL: 80
+    Fractal North: 55
+    Torrent Compact: 55
+    Fractal Torrent|Torrent: 70
+    Meshify 2 Compact: 45
+    Meshify 2: 50
+    Meshify C: 35
+    Pop Air: 35
+    Fractal Terra: 110
+    Fractal Ridge: 70
+  Phanteks:
+    NV7: 90
+    NV5: 55
+    Evolv X2: 80
+    Evolv X: 60
+    XT Pro Ultra: 40
+  Corsair:
+    9000D: 200
+    7000D|7000X: 90
+    6500X|6500D: 75
+    5000X: 75
+    5000D: 50
+    4000X: 50
+    4000D: 40
+    3500X: 50
+    2500X|2500D: 55
+  be quiet:
+    Dark Base Pro 901: 120
+    Dark Base Pro 900: 100
+    Dark Base 701: 80
+    Dark Base: 70
+    Light Base 900: 100
+    Light Base 600: 70
+    Shadow Base 800: 70
+    Pure Base 500DX: 40
+  Cooler Master:
+    HAF 700: 120
+    Qube 500: 35
+  Jonsbo:
+    Jonsbo D41: 40
+
+aio_models:
+  Arctic:
+    Liquid Freezer III Pro 420|Liquid Freezer 3 Pro 420: 65
+    Liquid Freezer III Pro 360|Liquid Freezer 3 Pro 360: 58
+    Liquid Freezer III 420|Liquid Freezer 3 420: 52
+    Liquid Freezer III 360|Liquid Freezer 3 360: 50
+    Liquid Freezer III 280|Liquid Freezer 3 280: 42
+    Liquid Freezer III 240|Liquid Freezer 3 240: 38
+    Liquid Freezer II 420|Liquid Freezer 2 420: 45
+    Liquid Freezer II 360|Liquid Freezer 2 360: 40
+    Liquid Freezer II 280|Liquid Freezer 2 280: 35
+    Liquid Freezer II 240|Liquid Freezer 2 240: 30
+  Corsair:
+    iCUE Link Titan 360 RX|Titan 360 RX: 95
+    iCUE Link Titan 240 RX|Titan 240 RX: 75
+    iCUE Link H150i|Link H150i: 75
+    H170i Elite LCD: 120
+    H170i Elite|H170i: 85
+    H150i Elite LCD XT: 100
+    H150i Elite LCD: 90
+    H150i Elite Capellix XT: 65
+    H150i Elite Capellix: 60
+    H150i RGB Pro XT|H150i Pro XT: 45
+    H150i Pro: 40
+    H115i: 40
+    H100i Elite LCD: 75
+    H100i Elite Capellix: 45
+    H100i RGB Pro XT|H100i Pro XT: 35
+    Nautilus 360: 45
+  NZXT:
+    Kraken Elite 360 2024|Kraken Elite 360 V2: 120
+    Kraken Elite 280 2024|Kraken Elite 280 V2: 100
+    Kraken Z73: 95
+    Kraken Z63: 85
+    Kraken Z53: 70
+    Kraken X73: 60
+    Kraken X63: 50
+    Kraken X53: 40
+    Kraken X62: 40
+    Kraken 360 2024|Kraken 360 RGB: 70
+  Lian Li:
+    Galahad II LCD 360|Galahad 2 LCD 360: 110
+    Galahad II Trinity Performance 360|Galahad 2 Trinity Performance 360: 80
+    Galahad II Trinity 360|Galahad 2 Trinity 360: 70
+    Galahad II Trinity 240|Galahad 2 Trinity 240: 55
+    Galahad II 360|Galahad 2 360: 65
+    Galahad 240: 40
+    HydroShift LCD 360: 95
+    HydroShift 360: 70
+  ASUS:
+    Ryujin III 360|Ryujin 3 360: 170
+    Ryujin II 360|Ryujin 2 360: 120
+    Ryuo III 360|Ryuo 3 360: 110
+    Ryuo III 240|Ryuo 3 240: 85
+    Strix LC III 360|Strix LC 3 360: 90
+    Strix LC II 360|Strix LC 2 360: 65
+    Strix LC 360: 55
+    TUF Gaming LC II 360|TUF LC II 360: 55
+    TUF Gaming LC 240|TUF LC 240: 40
+  DeepCool:
+    Mystique 360: 55
+    LD360: 60
+    LT720: 42
+    LS720: 36
+    LQ360: 40
+    LT520: 32
+    LS520: 28
+  MSI:
+    MEG CoreLiquid S360: 110
+    MPG CoreLiquid K360: 80
+    MAG CoreLiquid E360: 50
+    MAG CoreLiquid 360R: 45
+    MAG CoreLiquid 240R: 35
+  be quiet:
+    Silent Loop 3 360: 65
+    Silent Loop 2 360: 55
+    Pure Loop 2 FX 360: 55
+    Pure Loop 2 360: 50
+    Pure Loop 360: 40
+    Light Loop 360: 60
+  Cooler Master:
+    MasterLiquid 360 Atmos|MasterLiquid Atmos 360: 55
+    MasterLiquid 360 Illusion|ML360 Illusion: 50
+    MasterLiquid 360L Core|360L Core: 35
+    MasterLiquid ML360L|ML360L: 30
+    MasterLiquid ML240L|ML240L: 25
+  Thermaltake:
+    Floe RC Ultra 360: 85
+    Floe Ultra 360: 70
+    Floe Riing 360: 40
+    TOUGHLIQUID Ultra 360: 80
+    TOUGHLIQUID 360: 50
+    TH420: 40
+    TH360: 35
+    TH240: 25
+  Phanteks:
+    Glacier One 360: 50
+    Glacier One 240: 38
+  EKWB:
+    Nucleus AIO CR360 Lux|Nucleus CR360 Lux: 65
+    Nucleus AIO CR360|Nucleus CR360: 55
+    EK AIO 360: 50
+  Fractal Design:
+    Celsius Plus S36|Celsius S36 Prisma: 55
+    Celsius S36: 45
+    Lumen S36: 45
+    Lumen S28: 40
+    Lumen S24: 35
+  Thermalright:
+    Grand Vision 360: 40
+    Frozen Warframe 360: 35
+    Frozen Notte 360: 25
+    Frozen Prism 360: 25
+  HYTE:
+    THICC Q60: 120
+  Alphacool:
+    Eisbaer Pro Aurora 360: 80
+    Eisbaer Aurora 360: 70
+    Eisbaer 360: 55
+  ID-Cooling:
+    Dashflow 360: 30
+    Zoomflow 360: 25
+    Frostflow X 360: 20
+  SilverStone:
+    IceGem 360: 45
+    Permafrost 360: 35
+    Vida 360: 30
+  Gigabyte:
+    AORUS Waterforce X II 360|Waterforce X II 360: 110
+    AORUS Waterforce X 360|Waterforce X 360: 85
+    Waterforce 360: 70
+
+# Any other AIO from these brands, by radiator size (brand must be next to "AIO", "liquid cooler" etc.,
+# or be a cooler name like Kraken / Galahad). AIOs from other brands aren't counted.
+aio_tier_prices:
+  1:     {240: 35, 280: 40, 360: 45, 420: 55, unknown: 35}
+  2:     {240: 25, 280: 30, 360: 35, 420: 40, unknown: 25}
+  cheap: {240: 15, 280: 18, 360: 22, 420: 25, unknown: 15}   # cheap new, so little resale
+aio_brands:
+  Arctic|Liquid Freezer: 1
+  Corsair: 1
+  NZXT|Kraken: 1
+  Lian Li|Galahad|HydroShift: 1
+  ASUS|ROG|TUF|Ryujin|Ryuo: 1
+  DeepCool|Mystique: 1
+  MSI|CoreLiquid: 1
+  be quiet|Silent Loop|Pure Loop|Light Loop: 1
+  Cooler Master|CoolerMaster|MasterLiquid: 1
+  Thermaltake|TOUGHLIQUID|Floe: 1
+  Phanteks|Glacier One: 2
+  EKWB|EK|Nucleus: 2
+  Fractal Design|Fractal|Celsius|Lumen: 2
+  HYTE|THICC: 2
+  Alphacool|Eisbaer: 2
+  ID-Cooling|IDCooling|Frostflow|Zoomflow|Dashflow: 2
+  SilverStone|IceGem|Permafrost: 2
+  Gigabyte|AORUS|Waterforce: 2
+  Thermalright|Frozen Notte|Frozen Prism|Grand Vision: cheap
+
+fan_models:      # price PER FAN
+  Lian Li:
+    Uni Fan TL LCD|TL LCD: 18
+    Uni Fan SL Wireless|SL Wireless: 14
+    Uni Fan TL Wireless|TL Wireless: 14
+    Uni Fan SL Infinity|SL Infinity|SLINF: 12
+    Uni Fan TL|TL120|TL 120: 10
+    Uni Fan AL V2|AL120 V2: 10
+    Uni Fan AL|AL120: 9
+    Uni Fan SL V2|SL120 V2: 9
+    Uni Fan SL|SL120|Lian Li SL: 8
+    Uni Fan P28: 7
+    Uni Fan: 8
+  Noctua:
+    NF-A12x25 G2: 22
+    NF-A14x25 G2: 22
+    NF-A12x25 Chromax: 19
+    NF-A12x25: 18
+    NF-A14 Chromax: 13
+    NF-A14: 12
+    NF-A12x15: 12
+    NF-F12: 10
+    NF-P12: 8
+    Noctua NF: 8
+  Corsair:
+    QX140: 18
+    QX120|iCUE Link QX: 16
+    RX120 RGB|RX RGB: 14
+    RX120|iCUE Link RX: 11
+    LX120|iCUE Link LX: 12
+    QL140: 11
+    QL120: 10
+    LL140: 9
+    LL120: 8
+    ML120: 6
+    AF120 RGB Elite: 7
+    AF120 Elite: 6
+    SP120: 3
+  Phanteks:
+    T30-120|T30 120|Phanteks T30: 16
+    D30-140|D30 140: 10
+    D30-120 Reverse|D30 Reverse: 9
+    D30-120|D30 120|Phanteks D30: 8
+    M25: 5
+  be quiet:
+    Silent Wings Pro 4: 16
+    Silent Wings 4: 10
+    Silent Wings 3: 7
+    Silent Wings: 6
+    Light Wings LX: 7
+    Light Wings: 6
+    Pure Wings 3: 3
+  NZXT:
+    F140 RGB Duo: 9
+    F120 RGB Duo: 8
+    F140 RGB Core: 8
+    F120 RGB Core: 7
+    F120 RGB|F140 RGB: 6
+    F120Q|F140Q: 5
+    F120P|F140P: 4
+    Aer RGB 2: 6
+    Aer RGB: 5
+  Arctic:
+    Arctic P14 Max: 4.5
+    Arctic P12 Max: 4
+    Arctic P14 PWM PST|Arctic P14: 3
+    Arctic P12 PWM PST|Arctic P12: 2.5
+    BioniX P140: 3.5
+    BioniX P120|BioniX: 3
+  Cooler Master:
+    Mobius 120P|Mobius 140: 7
+    Mobius 120|Mobius: 6
+    MF120 Halo 2|MF120 Halo2|Halo 2: 5
+    MF120 Halo|MasterFan Halo: 4
+    SickleFlow: 3
+  ASUS:
+    Strix XF120|Strix XF 120: 8
+    TUF Gaming TF120|TF120: 5
+  Thermaltake:
+    SWAFAN EX14|SWAFAN EX 14: 10
+    SWAFAN EX12|SWAFAN EX 12|SWAFAN EX: 9
+    TOUGHFAN 14: 7
+    TOUGHFAN 12 Pro: 7
+    TOUGHFAN 12|TOUGHFAN: 6
+    Riing Quad 14: 8
+    Riing Quad 12|Riing Quad: 7
+  DeepCool:
+    FT120: 5
+    FC120|FK120: 4
+  Fractal Design:
+    Momentum 14: 7
+    Momentum 12: 6
+    Aspect 14: 3.5
+    Aspect 12|Aspect: 3
+    Prisma AL-12|Prisma AL 14|Prisma: 3
+    Dynamic X2: 2.5
+  Thermalright:
+    TL-K12: 2.5
+    TL-B12|TL-C12 Pro: 2
+    TL-C12C|TL-C12: 1.5
+  Montech:
+    RX120 Reverse|Montech RX120: 3
+    AX120: 2.5
+  Scythe:
+    Kaze Flex II|Kaze Flex 2: 3
+    Kaze Flex: 2.5
+    Wonder Tornado: 3
+  Noiseblocker:
+    eLoop X: 12
+    NB-eLoop|eLoop: 8
+  EKWB:
+    Loop Fan FPT|EK Loop Fan: 5
+    Vardar Evo|Vardar: 5
+  SilverStone:
+    Air Slimmer: 5
+    Shark Force: 5
+  Jonsbo:
+    ZK-120|ZK 120: 3.5
+    ZG-120|ZG 120: 3
+    Jonsbo SL-120|Jonsbo SL 120: 3
+  Antec:
+    Storm T3: 4
+    Prizm: 3
+  Asiahorse:
+    Asiahorse Dawn Pro|Dawn Pro: 7
+    Asiahorse Dawn: 5
+
+# Any other fans from these brands, price per fan (brand must be next to "fan"/"fans").
+fan_brands:
+  Lian Li: 8
+  Noctua: 8
+  Corsair: 6
+  Phanteks: 6
+  be quiet: 5
+  NZXT: 5
+  Arctic: 2.5
+  Cooler Master|CoolerMaster: 3
+  ASUS|ROG|TUF: 5
+  Thermaltake: 5
+  DeepCool: 3
+  Fractal Design|Fractal: 3
+  Thermalright: 1.5
+  Montech: 2.5
+  Scythe: 2.5
+  Noiseblocker: 6
+  EKWB|EK: 4
+  SilverStone: 4
+  Jonsbo: 3
+  Antec: 3
+  Asiahorse: 4
 
 # Any other case from these brands. They also make RAM, coolers, fans etc., so the brand only counts as
 # the case when a word like "case", "chassis" or "tower" is right next to it. "a|b" = either name.
@@ -173,12 +545,3 @@ case_only_brands:
   Meshlicious|Meshroom|SSUPD: 60
   NR200|NR200P: 55
 
-fans:           # well-known fans, price per fan (the count is read from "6x", "x9"..., else 3)
-  Uni Fan: 9
-  Lian Li SL: 9
-  Lian Li TL: 10
-  Noctua NF: 8
-  Corsair QX: 8
-  Corsair LX: 7
-  Phanteks D30: 6
-  Silent Wings: 6
