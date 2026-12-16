@@ -84,8 +84,11 @@ def condition_group(condition_id, label: str | None) -> str:
 
 
 def parse_listing(summary: dict, currency: str, bid_markup_pct: float = 10) -> Listing | None:
-    """For an auction, the price is the estimated final price: the current bid + bid_markup_pct."""
-    auction = "AUCTION" in (summary.get("buyingOptions") or []) and bool(summary.get("currentBidPrice"))
+    """For an auction, the price is the estimated final price: the current bid + bid_markup_pct.
+    An auction that also has Buy It Now is priced at the Buy It Now price (that's what you can pay now)."""
+    options = summary.get("buyingOptions") or []
+    auction = ("AUCTION" in options and bool(summary.get("currentBidPrice"))
+               and not ("FIXED_PRICE" in options and summary.get("price")))
     price = (summary.get("currentBidPrice") if auction else summary.get("price")) or {}
     if price.get("currency") != currency or "itemId" not in summary:
         return None
@@ -191,7 +194,7 @@ class EbayClient:
         return self._token
 
     def _filter(self, since: datetime | None) -> str:
-        parts = ["buyingOptions:{FIXED_PRICE|BEST_OFFER}",  # no auctions: a current bid isn't a real price
+        parts = ["buyingOptions:{FIXED_PRICE|BEST_OFFER|AUCTION}",  # new auctions too, priced at bid +10%
                  f"itemLocationCountry:{self.country}",
                  f"priceCurrency:{self.currency}"]
         if since:

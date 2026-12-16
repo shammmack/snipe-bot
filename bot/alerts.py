@@ -17,6 +17,12 @@ from .deals import Deal
 log = logging.getLogger(__name__)
 
 
+def _auction_tag(l) -> str:
+    if l.auction_bid is None:
+        return ""
+    return "🔨 AUCTION ENDING: " if l.source == "ebay_auction" else "🆕 NEW AUCTION: "
+
+
 SITE_NAMES = {"ebay": "eBay", "ebay_auction": "eBay", "vinted": "Vinted"}
 
 
@@ -105,7 +111,7 @@ def build_message(deal: Deal, category: Category, now: float | None = None) -> d
         fields.append(("🧩 Parts (used, sold separately)", "\n".join(f"{p.label} · £{p.value:.0f}" for p in deal.parts)))
     embed = {
         "author": {"name": author[:256]},
-        "title": (("🔨 AUCTION: " if l.auction_bid is not None else "") + l.title)[:256], "url": l.url,
+        "title": (_auction_tag(l) + l.title)[:256], "url": l.url,
         "color": category.color,
         "fields": [{"name": n, "value": str(v)[:1024], "inline": not n.startswith("🧩")} for n, v in fields],
         "footer": {"text": category.name},
@@ -113,7 +119,10 @@ def build_message(deal: Deal, category: Category, now: float | None = None) -> d
     }
     notes = []
     if l.auction_bid is not None:
-        notes.append("🔨 Auction ending soon: bids usually jump at the end, so set your own maximum bid.")
+        notes.append("🔨 Auction ending soon: bids usually jump at the end, so set your own maximum bid."
+                     if l.source == "ebay_auction" else
+                     "🆕 Auction just started: the price will rise as people bid. Watch it and set your own "
+                     "maximum bid. You'll get another alert near the end if it's still a good deal.")
     if deal.parts:
         notes.append("🖥️ Built PC: profit is after ~£4 postage to resell each part. "
                      + ("Specs read from the description." if deal.description_read

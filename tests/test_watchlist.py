@@ -75,6 +75,8 @@ def test_vinted_listing_only_matches_its_feeds_category():
     ("Stone Island jumper age 12", "Stone Island", None),
     ("Barbour wax jacket small tear", "Barbour", None),
     ("Plain hoodie", "Zara", None),
+    ("Stone Island x Dave Men's Grey Cotton T Shirt Crew Neck T-Shirt Large", "Stone Island", "Stone Island Top"),
+    ("Stone Island crewneck sweatshirt", "Stone Island", "Stone Island Hoodie & Knit"),
     ("Polo Ralph Lauren gilets body warmer", "Polo Ralph Lauren", "Ralph Lauren Jacket"),
 ])
 def test_clothes(title, brand, expected):

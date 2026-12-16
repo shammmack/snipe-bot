@@ -46,6 +46,7 @@ settings:
   auction_interval_s: 300    # how often to look for them
   auction_bid_markup_pct: 10 # estimated final price = current bid + this % (+ postage)
   auction_min_bids: 1        # skip auctions with no bids yet
+  new_auction_min_bid_pct: 40  # just-started auctions: only if the current bid is already 40%+ of the resale price
   build_min_profit_pct: 20   # built PCs: profit (after postage to resell each part) must be 20% of what you pay
   build_min_profit: 30       # ...and at least £30
   build_vinted_postage: 20   # Vinted doesn't show postage: a PC costs about this to deliver
@@ -319,7 +320,7 @@ groups:
       Carhartt: carhartt
     types:
       Jacket: "jacket|jackets|coat|coats|parka|puffer|gilet|gilets|bodywarmer|body warmer|overshirt|windbreaker|anorak|shell|bomber|shacket"
-      Hoodie & Knit: "hoodie|hoodies|hoody|sweatshirt|sweatshirts|jumper|jumpers|sweater|sweaters|knit|knitwear|cardigan|crewneck|crew neck|quarter zip|half zip"
+      Hoodie & Knit: "hoodie|hoodies|hoody|sweatshirt|sweatshirts|jumper|jumpers|sweater|sweaters|knit|knitwear|cardigan|crewneck|quarter zip|half zip"
       Top: "t shirt|t shirts|tshirt|tee|tees|polo|polos|shirt|shirts|top|tops|vest|jersey"
       Bottoms: "trousers|joggers|jogger|jeans|shorts|cargos|cargo|pants|bottoms|chinos"
       Tracksuit: "tracksuit|tracksuits|track suit"

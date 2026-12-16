@@ -91,8 +91,8 @@ class Bot:
     def _record(self, source, listings, now: float) -> None:
         matched = {}
         for listing in listings:
-            if listing.condition_group == FAULTY:
-                continue
+            if listing.condition_group == FAULTY or listing.auction_bid is not None:
+                continue  # a current bid isn't a sale price
             item = self.matcher.match_listing(listing)
             if item and item.category != self.settings.build_category and in_bounds(listing.price, item):
                 matched[listing.id] = (listing, item)  # built PCs aren't part of the usual prices
@@ -133,7 +133,7 @@ class Bot:
             if not item:
                 continue
             if item.category == self.settings.build_category:
-                deal = self.evaluate_build(source, listing, item)
+                deal = self._early_auction_ok(source, self.evaluate_build(source, listing, item))
                 if deal and hasattr(source, "vet"):
                     deal = source.vet(deal)
                 if deal:
@@ -146,12 +146,22 @@ class Bot:
                          if src != prices_from and n >= self.settings.min_samples}
             product = self.products.match(item, listing.match_text)
             deal = evaluate(listing, item, baselines.get(prices_from), self.settings, elsewhere, product)
+            deal = self._early_auction_ok(source, deal)
             if deal and hasattr(source, "vet"):
                 deal = source.vet(deal)  # e.g. Vinted: look at the seller, skip likely fakes
             if deal:
                 deals.append(deal)
                 self.alerter.send(deal)
         return deals
+
+    def _early_auction_ok(self, source, deal: Deal | None) -> Deal | None:
+        """A just-started auction (e.g. 99p start) says little about its final price: only alert when
+        the bid is already a real share of the resale price. Auctions ending soon aren't affected."""
+        if deal is None or deal.listing.auction_bid is None or getattr(source, "name", "") == "ebay_auction":
+            return deal
+        if deal.listing.auction_bid < deal.median * self.settings.new_auction_min_bid_pct / 100:
+            return None
+        return deal
 
     def evaluate_build(self, source, listing, item) -> Deal | None:
         """A built PC: reads the specs (title, then description) and adds up the parts."""

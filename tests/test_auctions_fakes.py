@@ -84,7 +84,7 @@ def test_auction_alert_shows_bid_and_end_time():
     msg = build_message(Deal(l, GPU, 250, 20, 56, 140, False), CAT, now=NOW.timestamp())
     e = msg["embeds"][0]
     fields = {f["name"]: f["value"] for f in e["fields"]}
-    assert e["title"].startswith("🔨 AUCTION")
+    assert "AUCTION" in e["title"]
     assert "bid £100.00 +10%, 5 bids" in fields["💰 Est. final price"]
     assert fields["⏰ Ends"].startswith("<t:")
     assert msg["components"][0]["components"][0]["label"] == "🔨 Bid on eBay"
@@ -156,3 +156,51 @@ def test_job_lots_bundles_and_motherboards_are_ignored():
     assert pc("MSI RTX 3060 12GB") is not None
     assert m.match("Nike tech fleece bundle x5", "clothes") is None
     assert m.match("Nintendo Switch 2 Mario Kart World bundle", "consoles") is not None  # console + game is fine
+
+
+def test_auction_with_buy_it_now_is_priced_at_buy_it_now():
+    s = auction_summary(bid="37.10", bids=0)
+    s["buyingOptions"], s["price"] = ["AUCTION", "FIXED_PRICE"], {"value": "120.00", "currency": "GBP"}
+    l = parse_listing(s, "GBP", 10)
+    assert l.auction_bid is None and l.price == 120
+
+
+def test_new_listings_search_includes_auctions():
+    from bot.ebay import EbayClient
+    flt = EbayClient.__new__(EbayClient)
+    flt.country, flt.currency = "GB", "GBP"
+    assert "AUCTION" in EbayClient._filter(flt, None)
+
+
+class _Src:
+    def __init__(self, name):
+        self.name = name
+
+
+def _bot(**kw):
+    return Bot(Settings(resale_fee_pct=0, resale_postage=0, **kw), [GPU], Store(":memory:"), [], Alerter(),
+               now=lambda: 1_800_000_000.0)
+
+
+def test_just_started_auction_needs_a_real_bid_but_ending_ones_dont():
+    bot = _bot(new_auction_min_bid_pct=40)
+    cheap = Deal(parse_listing(auction_summary(bid="0.99", bids=0), "GBP"), GPU, 250, 20, 200, 99, False)
+    real = Deal(parse_listing(auction_summary(bid="120", bids=0), "GBP"), GPU, 250, 20, 100, 47, False)
+    assert bot._early_auction_ok(_Src("ebay"), cheap) is None          # 99p start says nothing
+    assert bot._early_auction_ok(_Src("ebay"), real) is real
+    assert bot._early_auction_ok(_Src("ebay_auction"), cheap) is cheap  # ending soon: the bid is real
+
+
+def test_new_auction_alert_is_labelled_differently_from_ending_one():
+    l = parse_listing(auction_summary(), "GBP")
+    new = build_message(Deal(l, GPU, 250, 20, 56, 140, False), CAT, now=NOW.timestamp())["embeds"][0]
+    ending = build_message(Deal(replace(l, source="ebay_auction"), GPU, 250, 20, 56, 140, False), CAT,
+                           now=NOW.timestamp())["embeds"][0]
+    assert new["title"].startswith("🆕 NEW AUCTION") and "just started" in new["description"]
+    assert ending["title"].startswith("🔨 AUCTION ENDING") and "ending soon" in ending["description"]
+
+
+def test_auction_bids_never_become_usual_prices():
+    bot = _bot()
+    bot._record(_Src("ebay"), [parse_listing(auction_summary(bid="100"), "GBP")], 1_800_000_000.0)
+    assert bot.store.history_prices("ebay", 0) == {}
