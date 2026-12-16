@@ -20,7 +20,7 @@ from .alerts import Alerter, build_message
 from .config import Category, Item, Settings, discord_from_env, load_secrets, load_watchlist
 from .db import Store
 from .deals import Deal
-from .ebay import EbayClient, EbaySource, build_queries
+from .ebay import EbayAuctionSource, EbayClient, EbaySource, build_queries
 from .models import Listing
 from .github import GitHubFile
 from .products import catalog_csv, catalog_rows_from_csv, load_products
@@ -44,8 +44,12 @@ def build_sources(settings: Settings, categories, items, secrets, log) -> list:
         queries = build_queries([i.query for i in items], settings.max_query_chars)
         interval, _ = plan_interval(settings, len(queries))
         client = EbayClient(secrets.ebay_client_id, secrets.ebay_client_secret, marketplace=settings.marketplace,
-                            country=settings.country, currency=settings.currency)
+                            country=settings.country, currency=settings.currency,
+                            bid_markup_pct=settings.auction_bid_markup_pct)
         sources.append(EbaySource(client, queries, interval, settings.baseline_max_pages))
+        if settings.ebay_auctions:
+            sources.append(EbayAuctionSource(client, queries, settings.auction_interval_s,
+                                             settings.auction_window_min, settings.auction_min_bids))
     else:
         log.warning("eBay is off: set EBAY_CLIENT_ID and EBAY_CLIENT_SECRET to turn it on")
     feeds = vinted_feeds(categories)
@@ -53,7 +57,10 @@ def build_sources(settings: Settings, categories, items, secrets, log) -> list:
         client = VintedClient(settings.vinted_domain, buy_postage=settings.vinted_buy_postage)
         sources.append(VintedSource(client, feeds, settings.vinted_interval_s, settings.vinted_baseline_pages,
                                     settings.vinted_request_gap_s,
-                                    max_pages_per_check=settings.vinted_max_pages_per_check))
+                                    max_pages_per_check=settings.vinted_max_pages_per_check,
+                                    check_sellers=settings.vinted_check_sellers,
+                                    fake_max_reviews=settings.fake_max_reviews,
+                                    fake_max_items=settings.fake_max_items))
     elif settings.vinted_enabled:
         log.warning("Vinted is off: no category has vinted_catalog_ids")
     return sources
@@ -121,6 +128,9 @@ def main(argv=None) -> int:
               f"every {interval}s, about {calls:,.0f} of {settings.daily_call_limit:,} calls a day")
         for q in queries:
             print(f"  {q}")
+        if settings.ebay_auctions:
+            print(f"  + auctions ending within {settings.auction_window_min:g} min, checked every "
+                  f"{settings.auction_interval_s}s (estimated final price = bid + {settings.auction_bid_markup_pct:g}%)")
         feeds = vinted_feeds(categories)
         if settings.vinted_enabled and feeds:
             per_day = len(feeds) * 86400 / settings.vinted_interval_s

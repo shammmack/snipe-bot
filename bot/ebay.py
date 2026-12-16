@@ -4,7 +4,7 @@ from __future__ import annotations
 import base64
 import logging
 import time
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
 import requests
 
@@ -45,7 +45,7 @@ def build_queries(queries: list[str], max_chars: int) -> list[str]:
 # "512GB SSD" isn't taken for an SSD, or a women's coat for a men's jacket.
 CATEGORY_RULES = (
     ("pc", ("computer components & parts", "drives, storage & blank media", "solid state drives",
-            "memory (ram)", "graphics/video cards", "cpus/processors", "motherboards")),
+            "memory (ram)", "graphics/video cards", "cpus/processors")),
     ("consoles", ("video game consoles", "consoles")),
     ("clothes", ("men's clothing",)),
 )
@@ -78,14 +78,19 @@ def condition_group(condition_id, label: str | None) -> str:
     return USED
 
 
-def parse_listing(summary: dict, currency: str) -> Listing | None:
-    price = summary.get("price") or {}
+def parse_listing(summary: dict, currency: str, bid_markup_pct: float = 10) -> Listing | None:
+    """For an auction, the price is the estimated final price: the current bid + bid_markup_pct."""
+    auction = "AUCTION" in (summary.get("buyingOptions") or []) and bool(summary.get("currentBidPrice"))
+    price = (summary.get("currentBidPrice") if auction else summary.get("price")) or {}
     if price.get("currency") != currency or "itemId" not in summary:
         return None
     try:
         item_price = float(price["value"])
     except (KeyError, TypeError, ValueError):
         return None
+    bid = None
+    if auction:
+        bid, item_price = item_price, round(item_price * (1 + bid_markup_pct / 100), 2)
     postage = 0.0
     for option in summary.get("shippingOptions") or []:
         cost = option.get("shippingCost") or {}
@@ -122,16 +127,20 @@ def parse_listing(summary: dict, currency: str) -> Listing | None:
         condition=summary.get("condition"),
         condition_group=condition_group(summary.get("conditionId"), summary.get("condition")),
         category=our_category(summary),
+        auction_bid=bid,
+        bids=int(summary.get("bidCount") or 0) if auction else None,
+        ends_at=summary.get("itemEndDate") if auction else None,
     )
 
 
 class EbayClient:
     def __init__(self, client_id, client_secret, *, marketplace="EBAY_GB", country="GB",
-                 currency="GBP", session=None, timeout=20):
+                 currency="GBP", session=None, timeout=20, bid_markup_pct: float = 10):
         self.client_id, self.client_secret = client_id, client_secret
         self.marketplace, self.country, self.currency = marketplace, country, currency
         self.session = session or requests.Session()
         self.timeout = timeout
+        self.bid_markup_pct = bid_markup_pct
         self.calls = 0
         self._token: str | None = None
         self._token_expiry = 0.0
@@ -162,8 +171,17 @@ class EbayClient:
 
     def search(self, q: str, *, since: datetime | None = None, offset: int = 0) -> tuple[list[Listing], bool]:
         """Newest listings first. Returns (listings, has_more_pages)."""
-        params = {"q": q, "sort": "newlyListed", "limit": PAGE_SIZE, "offset": offset,
-                  "filter": self._filter(since)}
+        return self._search({"q": q, "sort": "newlyListed", "limit": PAGE_SIZE, "offset": offset,
+                             "filter": self._filter(since)})
+
+    def search_ending(self, q: str, before: datetime, offset: int = 0) -> tuple[list[Listing], bool]:
+        """Auctions ending soonest first, only those ending before `before`."""
+        flt = ",".join(["buyingOptions:{AUCTION}", f"itemLocationCountry:{self.country}",
+                        f"priceCurrency:{self.currency}",
+                        f"itemEndDate:[..{before.strftime('%Y-%m-%dT%H:%M:%S.000Z')}]"])
+        return self._search({"q": q, "sort": "endingSoonest", "limit": PAGE_SIZE, "offset": offset, "filter": flt})
+
+    def _search(self, params: dict) -> tuple[list[Listing], bool]:
         for attempt in range(2):
             r = self.session.get(
                 SEARCH_URL, params=params, timeout=self.timeout,
@@ -180,7 +198,8 @@ class EbayClient:
         if r.status_code >= 400:
             raise EbayError(f"eBay search failed ({r.status_code}): {r.text[:300]}")
         body = r.json()
-        listings = [l for s in body.get("itemSummaries") or [] if (l := parse_listing(s, self.currency))]
+        listings = [l for s in body.get("itemSummaries") or []
+                    if (l := parse_listing(s, self.currency, self.bid_markup_pct))]
         return listings, bool(body.get("next"))
 
     def search_recent(self, q: str, since: datetime, max_pages: int) -> list[Listing]:
@@ -211,3 +230,31 @@ class EbaySource:
         for q in self.queries:
             out.extend(self.client.search_recent(q, since, self.baseline_pages))
         return out
+
+
+class EbayAuctionSource:
+    """eBay auctions about to end. A current bid isn't a real price, so these never go into the usual
+    prices: they're compared with the product's sell price or eBay's usual price."""
+    name = "ebay_auction"
+    price_source = "ebay"    # whose usual prices to compare with
+    record_prices = False    # don't add auction bids to the price history or product list
+
+    def __init__(self, client: EbayClient, queries: list[str], interval_s: int, window_min: float,
+                 min_bids: int = 1, now=None, max_pages: int = 2):
+        self.client, self.queries, self.interval_s = client, queries, interval_s
+        self.window_min, self.min_bids, self.max_pages = window_min, min_bids, max_pages
+        self.now = now or (lambda: datetime.now(timezone.utc))
+
+    def scan(self) -> list[Listing]:
+        before = self.now() + timedelta(minutes=self.window_min)
+        out: list[Listing] = []
+        for q in self.queries:
+            for page in range(self.max_pages):
+                listings, more = self.client.search_ending(q, before, offset=page * PAGE_SIZE)
+                out.extend(listings)
+                if not more:
+                    break
+        return [l for l in out if l.auction_bid is not None and (l.bids or 0) >= self.min_bids]
+
+    def baseline(self, since) -> list[Listing]:
+        return []

@@ -27,6 +27,9 @@ class Listing:
     likes: int | None = None       # favourites (Vinted)
     listed_at: str | None = None   # ISO time the listing went up, when the site says
     location: str | None = None
+    auction_bid: float | None = None  # eBay auctions: the current bid (price is the estimated final price)
+    bids: int | None = None
+    ends_at: str | None = None     # ISO time an auction ends
 
     @property
     def match_text(self) -> str:

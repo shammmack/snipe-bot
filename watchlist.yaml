@@ -12,8 +12,8 @@ categories:
   pc:
     name: PC Parts Bot
     color: "#3B82F6"
-    # CPUs, motherboards, graphics cards, RAM, cooling, internal storage
-    vinted_catalog_ids: [3599, 3600, 3602, 3603, 3604, 3607]
+    # CPUs, graphics cards, RAM, cooling, internal storage (no motherboards: they're hard to resell)
+    vinted_catalog_ids: [3599, 3602, 3603, 3604, 3607]
   consoles:
     name: Console Bot
     color: "#22C55E"
@@ -36,6 +36,14 @@ settings:
   vinted_buy_postage: 3.0    # Vinted shows postage only at checkout, so this estimate is added to every price
   vinted_baseline_pages: 30  # pages (96 listings each) per category loaded once a day for usual prices
   vinted_max_pages_per_check: 8  # Vinted's results update in bursts: load up to this many pages to catch up
+  ebay_auctions: true        # also alert on eBay auctions about to end...
+  auction_window_min: 15     # ...ending within this many minutes
+  auction_interval_s: 300    # how often to look for them
+  auction_bid_markup_pct: 10 # estimated final price = current bid + this % (+ postage)
+  auction_min_bids: 1        # skip auctions with no bids yet
+  vinted_check_sellers: true # look at the Vinted seller before alerting; skip likely fakes:
+  fake_max_reviews: 0        #   sellers with this many reviews or fewer...
+  fake_max_items: 1          #   ...and this many listings or fewer
   global_exclude:            # a title with any of these is ignored everywhere
     - faulty
     - damaged
@@ -50,7 +58,15 @@ settings:
     - read description
     - as is
     - cracked
-    - job lot
+    - job lot              # job lots: several things for one price, not one item
+    - job lots
+    - joblot
+    - joblots
+    - lot of
+    - wholesale
+    - bulk
+    - motherboard          # motherboards aren't watched (hard to resell), and a board listing
+    - mobo                 #   mentioning "16GB DDR4" shouldn't count as RAM
     - gaming pc              # whole PCs would skew parts prices
     - pc build
     - full pc
@@ -76,7 +92,7 @@ groups:
     query: geforce
     min_price: 40
     min_usual_price: 100
-    exclude: [laptop, notebook, mobile, mhz, ddr3, ddr4, ddr5,
+    exclude: [bundle, bundles, laptop, notebook, mobile, mhz, ddr3, ddr4, ddr5,
               fan only, fans only, replacement fan, backplate only, bracket only, water block, waterblock,
               riser, cable only]
     items:
@@ -121,7 +137,7 @@ groups:
     query: radeon
     min_price: 40
     min_usual_price: 100
-    exclude: [laptop, notebook, mobile, ryzen, mhz,
+    exclude: [bundle, bundles, laptop, notebook, mobile, ryzen, mhz,
               fan only, fans only, replacement fan, backplate only, bracket only, water block, waterblock,
               riser, cable only]
     items:
@@ -153,7 +169,7 @@ groups:
   - category: pc
     query: ddr
     min_price: 5
-    exclude: [sodimm, so dimm, laptop, notebook, macbook, server, ecc, registered, rdimm]
+    exclude: [bundle, bundles, sodimm, so dimm, laptop, notebook, macbook, server, ecc, registered, rdimm]
     items:
       - {name: DDR5 64GB, must: [ddr5, 64gb]}
       - {name: DDR5 32GB, must: [ddr5, 32gb]}
@@ -168,7 +184,7 @@ groups:
   - category: pc
     query: sodimm
     min_price: 5
-    exclude: [server, ecc, registered]
+    exclude: [bundle, bundles, server, ecc, registered]
     items:
       - {name: Laptop DDR5 64GB, must: [ddr5, 64gb, "sodimm|so dimm|laptop|notebook"]}
       - {name: Laptop DDR5 32GB, must: [ddr5, 32gb, "sodimm|so dimm|laptop|notebook"]}
@@ -181,7 +197,7 @@ groups:
   - category: pc
     query: ryzen
     min_price: 20
-    exclude: [bundle, combo, motherboard, laptop, cooler only]
+    exclude: [bundle, bundles, combo, motherboard, laptop, cooler only]
     items:
       - {name: Ryzen 5 3600, must: [ryzen, "3600"]}
       - {name: Ryzen 5 5600, must: [ryzen, "5600"], exclude: [5600g]}
@@ -205,28 +221,11 @@ groups:
       - {name: Ryzen 9 9900X, must: [ryzen, 9900x]}
       - {name: Ryzen 9 9950X, must: [ryzen, 9950x]}
 
-  # ---------------- Motherboards (by chipset) ----------------
-  - category: pc
-    query: motherboard
-    min_price: 20
-    exclude: [bundle, combo, with cpu, and cpu, with ram, laptop, io shield, backplate]
-    items:
-      - {name: B450 Motherboard, must: [b450]}
-      - {name: B550 Motherboard, must: [b550]}
-      - {name: X570 Motherboard, must: [x570]}
-      - {name: B650 Motherboard, must: [b650]}
-      - {name: X670 Motherboard, must: [x670]}
-      - {name: B850 Motherboard, must: [b850]}
-      - {name: X870 Motherboard, must: [x870]}
-      - {name: B760 Motherboard, must: [b760]}
-      - {name: Z690 Motherboard, must: [z690]}
-      - {name: Z790 Motherboard, must: [z790]}
-
   # ---------------- CPU coolers ----------------
   - category: pc
     query: cooler
     min_price: 20
-    exclude: [fan only, pump only, mounting kit, bracket only, headset, headphones, razer]
+    exclude: [bundle, bundles, fan only, pump only, mounting kit, bracket only, headset, headphones, razer]
     items:
       - {name: NZXT Kraken 360, must: [kraken, "360"]}
       - {name: NZXT Kraken 280, must: [kraken, "280"]}
@@ -243,7 +242,7 @@ groups:
   - category: pc
     query: ssd
     min_price: 10
-    exclude: [nvme, m.2, m2, msata, pcie, "2230", "2242", "2280", external, portable, enclosure, caddy, adapter,
+    exclude: [bundle, bundles, nvme, m.2, m2, msata, pcie, "2230", "2242", "2280", external, portable, enclosure, caddy, adapter,
               hdd, hard drive]
     items:
       - {name: 2.5in SSD 2TB, must: [ssd, 2tb]}
@@ -252,7 +251,7 @@ groups:
   - category: pc
     query: nvme
     min_price: 20
-    exclude: [enclosure, caddy, adapter, external, portable, heatsink only, hdd]
+    exclude: [bundle, bundles, enclosure, caddy, adapter, external, portable, heatsink only, hdd]
     items:
       - {name: NVMe SSD 4TB, must: ["nvme|m.2|m2|pcie|2230|2242|2280", 4tb]}
       - {name: NVMe SSD 2TB, must: ["nvme|m.2|m2|pcie|2230|2242|2280", 2tb]}
@@ -281,7 +280,7 @@ groups:
     min_price: 10
     discount_pct: 40
     min_profit: 20
-    exclude: [rep, reps, replica, fake, inspired, dupe, "1:1", kids, boys, boy, girls, junior, age, years,
+    exclude: [bundle, bundles, rep, reps, replica, fake, inspired, dupe, "1:1", kids, boys, boy, girls, junior, age, years,
               women, womens, ladies, socks, sock, tear, ripped, hole, holes, stain, stained]
     brands:
       Ralph Lauren: "ralph lauren|polo ralph lauren"
@@ -318,7 +317,7 @@ groups:
     min_price: 15
     discount_pct: 35
     min_profit: 20
-    exclude: [rep, reps, replica, fake, inspired, dupe, kids, boys, boy, girls, junior, age, years,
+    exclude: [bundle, bundles, rep, reps, replica, fake, inspired, dupe, kids, boys, boy, girls, junior, age, years,
               women, womens, ladies, socks, sock, tear, ripped, hole, holes, stain, stained]
     brands:
       Nike Tech Fleece: nike tech fleece

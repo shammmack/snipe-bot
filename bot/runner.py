@@ -22,10 +22,16 @@ log = logging.getLogger(__name__)
 MAX_BACKOFF_S = 900
 
 
+def auction_calls(settings: Settings, n_queries: int) -> float:
+    """eBay calls a day for the auction check (one page per search; a second only when there are lots)."""
+    return n_queries * 86400 / settings.auction_interval_s if settings.ebay_auctions else 0.0
+
+
 def plan_interval(settings: Settings, n_queries: int) -> tuple[int, float]:
     """Slows the eBay scan down if the requested speed would go over eBay's daily call limit.
-    Returns (scan interval in seconds, expected calls per day)."""
+    Returns (scan interval in seconds, expected calls per day, auctions included)."""
     baseline_calls = n_queries * settings.baseline_max_pages * (24 / settings.baseline_interval_h)
+    baseline_calls += auction_calls(settings, n_queries)
     budget = settings.daily_call_limit * 0.9 - baseline_calls  # keep 10% spare
     if budget <= 0:
         raise ValueError("The baseline scan alone would use the whole daily eBay call limit; lower baseline_max_pages.")
@@ -109,7 +115,8 @@ class Bot:
         listings = list({l.id: l for l in source.scan()}.values())
         new_ids = self.store.unseen(source.name, [l.id for l in listings])
         self.store.mark_seen(source.name, new_ids, self.now())
-        self._record(source, [l for l in listings if l.id in new_ids], self.now())
+        if getattr(source, "record_prices", True):
+            self._record(source, [l for l in listings if l.id in new_ids], self.now())
         if warmup:
             return []
         deals = []
@@ -119,11 +126,14 @@ class Bot:
             item = self.matcher.match_listing(listing)
             if not item:
                 continue
+            prices_from = getattr(source, "price_source", source.name)
             baselines = self.store.get_baselines(price_key(item.name, listing.condition_group))
             elsewhere = {src: med for src, (med, n) in baselines.items()
-                         if src != source.name and n >= self.settings.min_samples}
+                         if src != prices_from and n >= self.settings.min_samples}
             product = self.products.match(item, listing.match_text)
-            deal = evaluate(listing, item, baselines.get(source.name), self.settings, elsewhere, product)
+            deal = evaluate(listing, item, baselines.get(prices_from), self.settings, elsewhere, product)
+            if deal and hasattr(source, "vet"):
+                deal = source.vet(deal)  # e.g. Vinted: look at the seller, skip likely fakes
             if deal:
                 deals.append(deal)
                 self.alerter.send(deal)
@@ -132,7 +142,7 @@ class Bot:
     def tick(self, source) -> float:
         """Runs one check for a site. Returns seconds until its next check."""
         try:
-            if self.baseline_due(source):
+            if getattr(source, "record_prices", True) and self.baseline_due(source):
                 log.info("[%s] updating usual prices...", source.name)
                 self.run_baseline(source)
             self.run_scan(source)

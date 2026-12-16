@@ -36,7 +36,7 @@ def match(title, brand=None):
     ("Ryzen 5 5600 tray", "Ryzen 5 5600"),
     ("Ryzen 5 5600G", None),
     ("Ryzen 5 3600 + B450 motherboard bundle", None),
-    ("MSI MAG B550 Tomahawk", "B550 Motherboard"),
+    ("MSI MAG B550 Tomahawk", None),  # motherboards aren't watched
     ("NZXT Kraken Elite 360 RGB", "NZXT Kraken 360"),
     ("Razer Kraken headset", None),
     ("Arctic Liquid Freezer III 360", "Arctic Liquid Freezer 360"),

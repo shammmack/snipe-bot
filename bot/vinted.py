@@ -10,7 +10,7 @@ import json
 import logging
 import re
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import requests
 
@@ -66,8 +66,34 @@ def _money(obj) -> float | None:
         return None
 
 
+def _flight(html: str) -> str:
+    return "".join(json.loads(c) for c in _CHUNK.findall(html))
+
+
+@dataclass(frozen=True)
+class Seller:
+    login: str | None
+    reviews: int      # feedback count
+    items: int        # listings for sale right now
+    sold: int = 0
+
+
+def parse_member_page(html: str, user_id: str) -> Seller | None:
+    """Reads a seller's review count and number of listings from their profile page."""
+    flight = _flight(html)
+    m = re.search(r'\{"id":%s,"(?:anon_id|login)"' % re.escape(str(user_id)), flight)
+    if not m:
+        return None
+    try:
+        user, _ = json.JSONDecoder().raw_decode(flight, m.start())
+        return Seller(user.get("login"), int(user.get("feedback_count") or 0), int(user.get("item_count") or 0),
+                      int(user.get("given_item_count") or 0))
+    except (json.JSONDecodeError, TypeError, ValueError):
+        return None
+
+
 def parse_catalog_page(html: str, domain: str, buy_postage: float, category: str | None = None) -> list[Listing]:
-    flight = "".join(json.loads(c) for c in _CHUNK.findall(html))
+    flight = _flight(html)
     start = flight.find(_ITEMS_MARKER)
     if start < 0:
         raise VintedError("Vinted page layout changed: no listings found in the page data")
@@ -124,16 +150,25 @@ class VintedClient:
             raise VintedError(f"Vinted returned {r.status_code}")
         return parse_catalog_page(r.text, self.domain, self.buy_postage, feed.category)
 
+    def seller(self, user_id: str) -> Seller | None:
+        r = self.session.get(f"https://{self.domain}/member/{user_id}", timeout=self.timeout)
+        self.calls += 1
+        if r.status_code >= 400:
+            return None
+        return parse_member_page(r.text, user_id)
+
 
 class VintedSource:
     """Each check loads page 1 (newest first) of every feed, pausing between page loads."""
     name = "vinted"
 
     def __init__(self, client: VintedClient, feeds: list[Feed], interval_s: int, baseline_pages: int,
-                 gap_s: float = 3.0, sleep=time.sleep, max_pages_per_check: int = 3):
+                 gap_s: float = 3.0, sleep=time.sleep, max_pages_per_check: int = 3,
+                 check_sellers: bool = True, fake_max_reviews: int = 0, fake_max_items: int = 1):
         self.client, self.feeds, self.interval_s = client, feeds, interval_s
         self.baseline_pages, self.gap_s, self.sleep = baseline_pages, gap_s, sleep
         self.max_pages_per_check = max_pages_per_check
+        self.check_sellers, self.fake_max_reviews, self.fake_max_items = check_sellers, fake_max_reviews, fake_max_items
         self._newest: dict[Feed, int] = {}  # highest listing id seen per feed
         self._loads = 0
 
@@ -183,3 +218,26 @@ class VintedSource:
     def baseline(self, since) -> list[Listing]:
         # Vinted search results carry no listing date, so the baseline is the newest N pages per feed.
         return self._pages(self.baseline_pages)
+
+    def vet(self, deal):
+        """Before alerting: looks at the seller. Fake listings are usually a new account with no reviews
+        and a single listing, so those are skipped. Otherwise the alert shows the seller's reviews."""
+        l = deal.listing
+        if not self.check_sellers or not l.seller_url:
+            return deal
+        user_id = l.seller_url.rstrip("/").rsplit("/", 1)[-1]
+        try:
+            self.sleep(self.gap_s)
+            seller = self.client.seller(user_id)
+        except Exception as e:  # can't check: alert anyway rather than miss a deal
+            log.warning("[vinted] couldn't load the seller's profile (%s); alerting without the check", e)
+            return deal
+        if seller is None:
+            log.warning("[vinted] couldn't read the seller's profile for %s; alerting without the check", l.url)
+            return deal
+        if seller.reviews <= self.fake_max_reviews and seller.items <= self.fake_max_items:
+            log.info("[vinted] skipped a likely fake listing (seller has %d reviews, %d listing(s)): £%.2f %s %s",
+                     seller.reviews, seller.items, l.price, l.title, l.url)
+            return None
+        rating = f"⭐ {seller.reviews:,} review{'s' if seller.reviews != 1 else ''} · {seller.items} listings"
+        return replace(deal, listing=replace(l, seller=seller.login, seller_rating=rating))

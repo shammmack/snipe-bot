@@ -17,7 +17,7 @@ from .deals import Deal
 log = logging.getLogger(__name__)
 
 
-SITE_NAMES = {"ebay": "eBay", "vinted": "Vinted"}
+SITE_NAMES = {"ebay": "eBay", "ebay_auction": "eBay", "vinted": "Vinted"}
 
 
 def site_name(source: str) -> str:
@@ -33,8 +33,8 @@ def price_breakdown(l) -> str:
     return f"£{l.price:.2f}" + (f" (£{l.item_price:.2f} + " + " + ".join(parts) + ")" if parts else "")
 
 
-MARKETS = {"ebay": "eBay UK", "vinted": "Vinted UK"}
-_TIERS = ("Mid-range", "Top version", "Top Motherboard", "Fast", "Slow", "6000MHz+", "3000-3200MHz")
+MARKETS = {"ebay": "eBay UK", "ebay_auction": "eBay UK (auction)", "vinted": "Vinted UK"}
+_TIERS = ("Mid-range", "Top version", "Fast", "Slow", "6000MHz+", "3000-3200MHz")
 
 
 def _unix(iso: str | None) -> int | None:
@@ -56,7 +56,8 @@ def search_words(deal: Deal) -> str:
 
 def buttons(deal: Deal) -> list[dict]:
     l, q = deal.listing, quote_plus(search_words(deal))
-    links = [(f"⚡ Buy on {site_name(l.source)}", l.url),
+    buy = "🔨 Bid on eBay" if l.auction_bid is not None else f"⚡ Buy on {site_name(l.source)}"
+    links = [(buy, l.url),
              ("eBay Sold", f"https://www.ebay.co.uk/sch/i.html?_nkw={q}&LH_Sold=1&LH_Complete=1"),
              ("Vinted", f"https://www.vinted.co.uk/catalog?search_text={q}&order=newest_first")]
     if l.seller_url:
@@ -71,16 +72,26 @@ def build_message(deal: Deal, category: Category, now: float | None = None) -> d
     listed = _unix(l.listed_at)
     if l.source == "vinted":
         who = "Business seller" if l.business else "Private seller" if l.business is False else "Seller"
-        author = who + (f" · ❤️ {l.likes}" if l.likes else "")
+        author = " · ".join(x for x in (who, l.seller, l.seller_rating) if x) + (f" · ❤️ {l.likes}" if l.likes else "")
     else:
         author = " · ".join(x for x in (l.seller, l.seller_rating) if x) or site_name(l.source)
     sell = f"£{deal.median:.2f}" + ("" if deal.price_from == "estimate" else f" (usual, {deal.samples} listings)")
     postage = "Free" if not l.postage else f"{'~' if l.postage_estimated else ''}£{l.postage:.2f}"
+    ends = _unix(l.ends_at)
+    if l.auction_bid is not None:
+        bids = f"{l.bids} bid{'s' if l.bids != 1 else ''}" if l.bids is not None else "bids"
+        when = ("⏰ Ends", f"<t:{ends}:R>" if ends else "soon")
+        pct = f"+{(l.item_price / l.auction_bid - 1) * 100:.0f}%" if l.auction_bid else ""
+        post = f" + £{l.postage:.2f} post" if l.postage else ""
+        pay = ("💰 Est. final price", f"£{l.price:.2f}\n(bid £{l.auction_bid:.2f} {pct}{post}, {bids})")
+    else:
+        when = ("⏳ Listed" if listed else "⏳ Found", f"<t:{listed or now}:R>")
+        pay = ("💰 You pay", f"£{l.price:.2f}" + (f"\n(£{l.item_price:.2f} + £{l.fee:.2f} fee)" if l.fee else ""))
     fields = [
-        ("⏳ Listed" if listed else "⏳ Found", f"<t:{listed or now}:R>"),
+        when,
         ("🏷️ Product", deal.product or deal.item.name),
         ("💎 Condition", l.condition or l.condition_group.title()),
-        ("💰 You pay", f"£{l.price:.2f}" + (f"\n(£{l.item_price:.2f} + £{l.fee:.2f} fee)" if l.fee else "")),
+        pay,
         (f"📈 Sell price ({l.condition_group})", sell),
         ("🤑 Est. profit", f"£{deal.est_profit:.2f}\n({deal.discount_pct:.0f}% under)"),
         ("🚚 Postage", postage),
@@ -91,13 +102,19 @@ def build_message(deal: Deal, category: Category, now: float | None = None) -> d
         fields.append((f"🔁 Usual on {site_name(other)}", f"£{median:.2f}"))
     embed = {
         "author": {"name": author[:256]},
-        "title": l.title[:256], "url": l.url, "color": category.color,
+        "title": (("🔨 AUCTION: " if l.auction_bid is not None else "") + l.title)[:256], "url": l.url,
+        "color": category.color,
         "fields": [{"name": n, "value": str(v)[:1024], "inline": True} for n, v in fields],
         "footer": {"text": category.name},
         "timestamp": datetime.fromtimestamp(now, timezone.utc).isoformat(),
     }
+    notes = []
+    if l.auction_bid is not None:
+        notes.append("🔨 Auction ending soon: bids usually jump at the end, so set your own maximum bid.")
     if deal.suspicious:
-        embed["description"] = "⚠️ Unusually cheap: check photos, seller feedback and description before buying."
+        notes.append("⚠️ Unusually cheap: check photos, seller feedback and description before buying.")
+    if notes:
+        embed["description"] = "\n".join(notes)
     photos = list(dict.fromkeys(l.images or ((l.image,) if l.image else ())))[:4]
     embeds = [embed]
     if photos:  # Discord shows up to 4 embeds with the same link as one photo grid

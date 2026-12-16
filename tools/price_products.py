@@ -176,25 +176,6 @@ for name, (used, new) in CPUS.items():
     add(name, used, new)
 add("Ryzen 9 9950X3D", 560, 640, item="Ryzen 9 9950X", must=["9950x3d"])
 
-# ---------------- Motherboards ----------------
-section("PC Parts Bot: motherboards (basic / mid-range +15% / top boards +40%)")
-BOARDS = {
-    "B450 Motherboard": (50, 75), "B550 Motherboard": (80, 115), "X570 Motherboard": (100, 145),
-    "B650 Motherboard": (100, 140), "X670 Motherboard": (160, 230), "B850 Motherboard": (130, 170),
-    "X870 Motherboard": (180, 250), "B760 Motherboard": (80, 110), "Z690 Motherboard": (110, 160),
-    "Z790 Motherboard": (140, 200),
-}
-TOP_BOARDS = ["rog", "strix", "aorus master", "aorus xtreme", "carbon", "taichi", "ace", "godlike",
-              "crosshair", "maximus", "hero", "unify"]
-MID_BOARDS = ["tuf", "aorus elite", "aorus pro", "tomahawk", "steel legend", "gaming plus", "gaming x",
-              "pro rs", "aorus"]
-for name, (used, new) in BOARDS.items():
-    base = name.replace(" Motherboard", "")
-    add(name, used, new, comment="basic boards")
-    add(f"{base} Mid-range Motherboard", r5(used * 1.15), r5(new * 1.15), item=name,
-        must=["|".join(MID_BOARDS)], exclude=TOP_BOARDS)
-    add(f"{base} Top Motherboard", r5(used * 1.4), r5(new * 1.4), item=name, must=["|".join(TOP_BOARDS)])
-
 # ---------------- Coolers ----------------
 section("PC Parts Bot: coolers")
 COOLERS = {
