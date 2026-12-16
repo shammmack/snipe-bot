@@ -314,7 +314,8 @@ def test_alert_has_photo_grid_and_link_buttons():
 
 def test_sample_watchlist_loads():
     settings, categories, items = load_watchlist("watchlist.yaml")
-    assert set(categories) == {"pc", "consoles", "clothes"}
+    assert set(categories) == {"pc", "consoles", "clothes", "builds"}
+    assert categories["builds"].bot_of == "pc"
     assert categories["consoles"].vinted_catalog_ids == (3025,)
     assert all(i.category in categories for i in items)
 

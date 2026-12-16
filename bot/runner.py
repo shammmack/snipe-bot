@@ -10,6 +10,8 @@ import threading
 import time
 from datetime import datetime, timedelta, timezone
 
+from dataclasses import replace
+
 from .config import Item, Settings
 from .db import Store
 from .deals import Deal, evaluate, in_bounds
@@ -31,7 +33,7 @@ def plan_interval(settings: Settings, n_queries: int) -> tuple[int, float]:
     """Slows the eBay scan down if the requested speed would go over eBay's daily call limit.
     Returns (scan interval in seconds, expected calls per day, auctions included)."""
     baseline_calls = n_queries * settings.baseline_max_pages * (24 / settings.baseline_interval_h)
-    baseline_calls += auction_calls(settings, n_queries)
+    baseline_calls += auction_calls(settings, n_queries) + settings.build_details_per_day
     budget = settings.daily_call_limit * 0.9 - baseline_calls  # keep 10% spare
     if budget <= 0:
         raise ValueError("The baseline scan alone would use the whole daily eBay call limit; lower baseline_max_pages.")
@@ -41,13 +43,17 @@ def plan_interval(settings: Settings, n_queries: int) -> tuple[int, float]:
 
 class Bot:
     def __init__(self, settings: Settings, items: list[Item], store: Store, sources: list, alerter, now=time.time,
-                 products=(), exporter=None, syncer=None):
+                 products=(), exporter=None, syncer=None, builds=None):
         self.settings, self.items, self.store, self.sources, self.alerter, self.now = \
             settings, items, store, sources, alerter, now
         self.products = ProductMatcher(list(products))
         self.exporter = exporter  # called with no arguments when the weekly product list is due
         self.syncer = syncer      # called with no arguments to save the product list to GitHub
         self.matcher = Matcher(items, settings.global_exclude)
+        self.builds = builds      # BuildValuer: values built PCs by their parts
+        from .ebay import DailyCap
+        self._details = {src.name: DailyCap(settings.build_details_per_day if src.name.startswith("ebay")
+                                            else settings.build_details_per_day * 2) for src in sources}
         self._delay = {src.name: src.interval_s for src in sources}
 
     def baseline_due(self, source) -> bool:
@@ -88,8 +94,8 @@ class Bot:
             if listing.condition_group == FAULTY:
                 continue
             item = self.matcher.match_listing(listing)
-            if item and in_bounds(listing.price, item):
-                matched[listing.id] = (listing, item)
+            if item and item.category != self.settings.build_category and in_bounds(listing.price, item):
+                matched[listing.id] = (listing, item)  # built PCs aren't part of the usual prices
         added = self.store.add_history(
             source.name, [(l.id, price_key(i.name, l.condition_group), l.price) for l, i in matched.values()], now)
         for lid in added:
@@ -126,6 +132,14 @@ class Bot:
             item = self.matcher.match_listing(listing)
             if not item:
                 continue
+            if item.category == self.settings.build_category:
+                deal = self.evaluate_build(source, listing, item)
+                if deal and hasattr(source, "vet"):
+                    deal = source.vet(deal)
+                if deal:
+                    deals.append(deal)
+                    self.alerter.send(deal)
+                continue
             prices_from = getattr(source, "price_source", source.name)
             baselines = self.store.get_baselines(price_key(item.name, listing.condition_group))
             elsewhere = {src: med for src, (med, n) in baselines.items()
@@ -138,6 +152,37 @@ class Bot:
                 deals.append(deal)
                 self.alerter.send(deal)
         return deals
+
+    def evaluate_build(self, source, listing, item) -> Deal | None:
+        """A built PC: reads the specs (title, then description) and adds up the parts."""
+        s = self.settings
+        if self.builds is None or not in_bounds(listing.price, item):
+            return None
+        if listing.postage_estimated and listing.source == "vinted":  # a PC costs more to post than clothes
+            extra = s.build_vinted_postage - listing.postage
+            listing = replace(listing, postage=s.build_vinted_postage, price=round(listing.price + extra, 2))
+        quick = self.builds.value(listing.title)
+        # eBay calls are limited: only read the description when the title already shows a graphics card
+        # and the parts in the title are worth at least half the price
+        worth_reading = listing.source == "vinted" or (quick.has("GPU") and quick.total >= listing.price * 0.5)
+        description = None
+        if worth_reading and hasattr(source, "describe") and self._details[source.name].take():
+            try:
+                description = source.describe(listing)
+            except Exception as e:
+                log.warning("[%s] couldn't read the description of %s: %s", source.name, listing.url, e)
+        value = self.builds.value(listing.title, description or "") if description else quick
+        if not value.has("GPU"):  # the graphics card is most of a gaming PC's value: no known card, no deal
+            return None
+        resale = value.total * (1 - s.resale_fee_pct / 100) - s.resale_postage * len(value.parts)
+        profit = resale - listing.price
+        pct = profit / listing.price * 100 if listing.price else 0
+        if pct < s.build_min_profit_pct or profit < s.build_min_profit:
+            return None
+        discount = (1 - listing.price / value.total) * 100
+        return Deal(listing, item, value.total, 0, round(discount, 1), round(profit, 2),
+                    suspicious=discount >= s.suspicious_discount_pct, product="Gaming PC", price_from="parts",
+                    parts=tuple(value.parts), description_read=bool(description))
 
     def tick(self, source) -> float:
         """Runs one check for a site. Returns seconds until its next check."""

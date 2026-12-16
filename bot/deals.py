@@ -17,7 +17,9 @@ class Deal:
     suspicious: bool
     elsewhere: dict[str, float] = field(default_factory=dict)  # usual price on other sites
     product: str | None = None            # the product from products.yaml, if one matched
-    price_from: str = "listings"          # "estimate" (products.yaml) or "listings" (recent listings)
+    price_from: str = "listings"          # "estimate" (products.yaml), "listings" or "parts" (a built PC)
+    parts: tuple = ()                     # built PCs: the parts found and what each sells for
+    description_read: bool = True         # built PCs: whether the description could be read
 
 
 def in_bounds(price: float, item: Item) -> bool:

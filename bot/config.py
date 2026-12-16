@@ -17,6 +17,7 @@ class Category:
     token_env: str     # env var holding the token of this category's Discord bot
     vinted_catalog_ids: tuple[int, ...] = ()  # Vinted categories to watch for this category's items
     vinted_search: str | None = None          # optional words to narrow the Vinted category search
+    bot_of: str | None = None                 # use another category's Discord bot (e.g. builds -> pc)
 
 
 @dataclass(frozen=True)
@@ -71,6 +72,11 @@ class Settings:
     vinted_check_sellers: bool = True   # look at the seller's profile before alerting a Vinted deal
     fake_max_reviews: int = 0           # a seller with this many reviews or fewer...
     fake_max_items: int = 1             # ...and this many listings or fewer is treated as a likely fake
+    build_category: str = "builds"      # the category of built PCs (valued by their parts)
+    build_min_profit_pct: float = 20    # built PCs: profit must be at least this % of what you pay
+    build_min_profit: float = 30        # ...and at least this many £
+    build_vinted_postage: float = 20    # Vinted shows no postage: a PC costs about this to deliver
+    build_details_per_day: int = 300    # eBay calls a day for reading built-PC descriptions
 
 
 @dataclass(frozen=True)
@@ -112,6 +118,7 @@ def load_watchlist(path: str | Path) -> tuple[Settings, dict[str, Category], lis
             token_env=f"DISCORD_BOT_TOKEN_{key.upper()}",
             vinted_catalog_ids=tuple(int(c) for c in (entry.get("vinted_catalog_ids") or ())),
             vinted_search=(str(entry["vinted_search"]).strip() or None) if entry.get("vinted_search") else None,
+            bot_of=str(entry["use_bot_of"]).strip().lower() if entry.get("use_bot_of") else None,
         )
 
     items: list[Item] = []
@@ -186,7 +193,10 @@ def discord_from_env(categories: dict[str, Category]):
     fallback = os.environ.get("DISCORD_BOT_TOKEN", "").strip()
     dms = {}
     for key, cat in categories.items():
-        token = os.environ.get(cat.token_env, "").strip() or fallback
+        token = os.environ.get(cat.token_env, "").strip()
+        if not token and cat.bot_of in categories:
+            token = os.environ.get(categories[cat.bot_of].token_env, "").strip()
+        token = token or fallback
         if token:
             dms[key] = DM(token, user)
     products_token = os.environ.get("DISCORD_BOT_TOKEN_PRODUCTS", "").strip() or fallback

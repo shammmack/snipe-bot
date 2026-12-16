@@ -2,8 +2,11 @@
 from __future__ import annotations
 
 import base64
+import html
 import logging
+import re
 import time
+from urllib.parse import quote
 from datetime import datetime, timedelta, timezone
 
 import requests
@@ -14,6 +17,7 @@ log = logging.getLogger(__name__)
 
 TOKEN_URL = "https://api.ebay.com/identity/v1/oauth2/token"
 SEARCH_URL = "https://api.ebay.com/buy/browse/v1/item_summary/search"
+ITEM_URL = "https://api.ebay.com/buy/browse/v1/item/"
 SCOPE = "https://api.ebay.com/oauth/api_scope"
 PAGE_SIZE = 200
 
@@ -48,6 +52,7 @@ CATEGORY_RULES = (
             "memory (ram)", "graphics/video cards", "cpus/processors")),
     ("consoles", ("video game consoles", "consoles")),
     ("clothes", ("men's clothing",)),
+    ("builds", ("pc desktops & all-in-one computers", "desktops & all-in-ones", "pc desktops & all-in-ones")),
 )
 OTHER = "other"  # an eBay category we don't watch: matches no item
 
@@ -133,6 +138,30 @@ def parse_listing(summary: dict, currency: str, bid_markup_pct: float = 10) -> L
     )
 
 
+def item_text(item: dict) -> str:
+    """Item specifics ("Graphics Processing Type: NVIDIA GeForce RTX 4070") plus the description, as text."""
+    specifics = [f"{a.get('name')}: {a.get('value')}" for a in item.get("localizedAspects") or [] if isinstance(a, dict)]
+    desc = item.get("description") or item.get("shortDescription") or ""
+    desc = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", desc)
+    desc = html.unescape(re.sub(r"<[^>]+>", " ", desc))
+    return "\n".join(specifics + [desc])
+
+
+class DailyCap:
+    """Counts calls per day (UTC) and says when the day's allowance is used up."""
+
+    def __init__(self, per_day: int, today=lambda: time.strftime("%Y-%m-%d", time.gmtime())):
+        self.per_day, self.today, self.day, self.used = per_day, today, None, 0
+
+    def take(self) -> bool:
+        if self.day != self.today():
+            self.day, self.used = self.today(), 0
+        if self.used >= self.per_day:
+            return False
+        self.used += 1
+        return True
+
+
 class EbayClient:
     def __init__(self, client_id, client_secret, *, marketplace="EBAY_GB", country="GB",
                  currency="GBP", session=None, timeout=20, bid_markup_pct: float = 10):
@@ -181,6 +210,24 @@ class EbayClient:
                         f"itemEndDate:[..{before.strftime('%Y-%m-%dT%H:%M:%S.000Z')}]"])
         return self._search({"q": q, "sort": "endingSoonest", "limit": PAGE_SIZE, "offset": offset, "filter": flt})
 
+    def describe(self, item_id: str) -> str | None:
+        """The listing's item specifics and description as plain text (one extra eBay call)."""
+        for attempt in range(2):
+            r = self.session.get(ITEM_URL + quote(item_id, safe=""), timeout=self.timeout,
+                                 headers={"Authorization": f"Bearer {self._get_token()}",
+                                          "X-EBAY-C-MARKETPLACE-ID": self.marketplace})
+            self.calls += 1
+            if r.status_code == 401 and attempt == 0:
+                self._token = None
+                continue
+            break
+        if r.status_code == 429:
+            raise RateLimited("eBay")
+        if r.status_code >= 400:
+            log.warning("eBay item details failed (%s) for %s", r.status_code, item_id)
+            return None
+        return item_text(r.json())
+
     def _search(self, params: dict) -> tuple[list[Listing], bool]:
         for attempt in range(2):
             r = self.session.get(
@@ -225,6 +272,9 @@ class EbaySource:
             out.extend(self.client.search(q)[0])
         return out
 
+    def describe(self, listing: Listing) -> str | None:
+        return self.client.describe(listing.id)
+
     def baseline(self, since: datetime) -> list[Listing]:
         out: list[Listing] = []
         for q in self.queries:
@@ -258,3 +308,6 @@ class EbayAuctionSource:
 
     def baseline(self, since) -> list[Listing]:
         return []
+
+    def describe(self, listing: Listing) -> str | None:
+        return self.client.describe(listing.id)

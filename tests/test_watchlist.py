@@ -26,7 +26,7 @@ def match(title, brand=None):
     ("RTX 3060 laptop", None),
     ("RTX 4090 Founders", None),
     ("RTX 3080 faulty no display", None),
-    ("Gaming PC RTX 3060 Ryzen 5 3600 16GB", None),
+    ("Gaming PC RTX 3060 Ryzen 5 3600 16GB", "Gaming PC"),  # a whole PC, not a part
     ("Corsair Vengeance LPX 16GB (2x8GB) DDR4 3200MHz", "DDR4 16GB"),
     ("32GB (2x16GB) DDR5 6000 Kingston Fury", "DDR5 32GB"),
     ("Crucial 16GB DDR4 SODIMM laptop RAM", "Laptop DDR4 16GB"),

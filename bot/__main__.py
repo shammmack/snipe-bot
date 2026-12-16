@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .alerts import Alerter, build_message
+from .builds import load_builds
 from .config import Category, Item, Settings, discord_from_env, load_secrets, load_watchlist
 from .db import Store
 from .deals import Deal
@@ -104,6 +105,7 @@ def main(argv=None) -> int:
     parser.add_argument("command", nargs="?", default="run", choices=["run", "check", "test-alert", "export"])
     parser.add_argument("--watchlist", default=os.environ.get("WATCHLIST_PATH", "watchlist.yaml"))
     parser.add_argument("--products", default=os.environ.get("PRODUCTS_PATH", "products.yaml"))
+    parser.add_argument("--builds", default=os.environ.get("BUILDS_PATH", "builds.yaml"))
     args = parser.parse_args(argv)
     # stdout, so Railway shows normal messages in normal colours (it paints everything on stderr red)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", stream=sys.stdout)
@@ -111,6 +113,7 @@ def main(argv=None) -> int:
 
     settings, categories, items = load_watchlist(args.watchlist)
     products = load_products(args.products, items)
+    builds = load_builds(args.builds, products, items)
     dms, products_dm = discord_from_env(categories)
     secrets = load_secrets()
 
@@ -221,7 +224,8 @@ def main(argv=None) -> int:
             log.info("GitHub: OK, the product list is saved to %s, branch %s", gh_repo, gh_file.branch)
         except Exception as e:
             log.error("GitHub: NOT WORKING: %s", e)
-    bot = Bot(settings, items, store, sources, alerter, products=products, exporter=export, syncer=syncer)
+    bot = Bot(settings, items, store, sources, alerter, products=products, exporter=export, syncer=syncer,
+              builds=builds)
     stop = threading.Event()
     signal.signal(signal.SIGTERM, lambda *_: stop.set())  # Railway sends this on redeploy
     signal.signal(signal.SIGINT, lambda *_: stop.set())

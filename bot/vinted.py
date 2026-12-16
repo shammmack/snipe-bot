@@ -92,6 +92,11 @@ def parse_member_page(html: str, user_id: str) -> Seller | None:
         return None
 
 
+def parse_item_description(html: str) -> str | None:
+    m = re.search(r'"description":"((?:[^"\\]|\\.)*)"', _flight(html))
+    return json.loads(f'"{m.group(1)}"') if m else None
+
+
 def parse_catalog_page(html: str, domain: str, buy_postage: float, category: str | None = None) -> list[Listing]:
     flight = _flight(html)
     start = flight.find(_ITEMS_MARKER)
@@ -149,6 +154,13 @@ class VintedClient:
         if r.status_code >= 400:
             raise VintedError(f"Vinted returned {r.status_code}")
         return parse_catalog_page(r.text, self.domain, self.buy_postage, feed.category)
+
+    def describe(self, url: str) -> str | None:
+        r = self.session.get(url, timeout=self.timeout)
+        self.calls += 1
+        if r.status_code >= 400:
+            return None
+        return parse_item_description(r.text)
 
     def seller(self, user_id: str) -> Seller | None:
         r = self.session.get(f"https://{self.domain}/member/{user_id}", timeout=self.timeout)
@@ -218,6 +230,10 @@ class VintedSource:
     def baseline(self, since) -> list[Listing]:
         # Vinted search results carry no listing date, so the baseline is the newest N pages per feed.
         return self._pages(self.baseline_pages)
+
+    def describe(self, listing) -> str | None:
+        self.sleep(self.gap_s)
+        return self.client.describe(listing.url)
 
     def vet(self, deal):
         """Before alerting: looks at the seller. Fake listings are usually a new account with no reviews

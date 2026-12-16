@@ -92,25 +92,33 @@ def build_message(deal: Deal, category: Category, now: float | None = None) -> d
         ("🏷️ Product", deal.product or deal.item.name),
         ("💎 Condition", l.condition or l.condition_group.title()),
         pay,
-        (f"📈 Sell price ({l.condition_group})", sell),
-        ("🤑 Est. profit", f"£{deal.est_profit:.2f}\n({deal.discount_pct:.0f}% under)"),
+        (f"📈 Sell price ({l.condition_group})", sell) if not deal.parts else ("📈 Parts value", f"£{deal.median:.2f}"),
+        ("🤑 Est. profit", f"£{deal.est_profit:.2f}\n({deal.discount_pct:.0f}% under)") if not deal.parts else
+        ("🤑 Est. profit", f"£{deal.est_profit:.2f}\n({deal.est_profit / l.price * 100:.0f}% profit)"),
         ("🚚 Postage", postage),
         ("🏢 Brand" if l.brand else "📍 Location", l.brand or l.location or "–"),
         ("🌍 Market", MARKETS.get(l.source, site_name(l.source))),
     ]
     for other, median in deal.elsewhere.items():
         fields.append((f"🔁 Usual on {site_name(other)}", f"£{median:.2f}"))
+    if deal.parts:
+        fields.append(("🧩 Parts (used, sold separately)", "\n".join(f"{p.label} · £{p.value:.0f}" for p in deal.parts)))
     embed = {
         "author": {"name": author[:256]},
         "title": (("🔨 AUCTION: " if l.auction_bid is not None else "") + l.title)[:256], "url": l.url,
         "color": category.color,
-        "fields": [{"name": n, "value": str(v)[:1024], "inline": True} for n, v in fields],
+        "fields": [{"name": n, "value": str(v)[:1024], "inline": not n.startswith("🧩")} for n, v in fields],
         "footer": {"text": category.name},
         "timestamp": datetime.fromtimestamp(now, timezone.utc).isoformat(),
     }
     notes = []
     if l.auction_bid is not None:
         notes.append("🔨 Auction ending soon: bids usually jump at the end, so set your own maximum bid.")
+    if deal.parts:
+        notes.append("🖥️ Built PC: profit is after ~£4 postage to resell each part. "
+                     + ("Specs read from the description." if deal.description_read
+                        else "Specs from the title only: check the description.")
+                     + ("" if any(p.kind == "CPU" for p in deal.parts) else " CPU not recognised (counted as £0)."))
     if deal.suspicious:
         notes.append("⚠️ Unusually cheap: check photos, seller feedback and description before buying.")
     if notes:

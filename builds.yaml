@@ -1,0 +1,148 @@
+# Built gaming PCs: what each part sells for USED on its own.
+# Graphics cards, Ryzen CPUs (the ones in the watchlist), RAM, SSDs and the main AIO coolers use
+# your prices from products.yaml automatically. Everything else is priced here; edit any number.
+#
+# A PC is a deal when: parts value - what you pay (incl. delivery and fees) - postage to resell
+# each part is at least build_min_profit_pct % of what you pay (and at least build_min_profit £).
+# Only PCs where the graphics card is found are counted; anything not recognised counts as £0.
+
+motherboards:   # basic board of each chipset
+  A320: 20
+  A520: 35
+  A620: 55
+  B350: 30
+  B450: 45
+  B550: 70
+  B650: 80
+  B850: 110
+  X370: 40
+  X470: 50
+  X570: 100
+  X670: 138
+  X870: 162
+  H310: 15
+  H410: 20
+  H510: 30
+  H610: 40
+  B360: 25
+  B365: 25
+  B460: 35
+  B560: 45
+  B660: 55
+  B760: 66
+  H670: 60
+  H770: 70
+  Z370: 40
+  Z390: 55
+  Z490: 65
+  Z590: 75
+  Z690: 98
+  Z790: 125
+  Z890: 150
+
+intel_cpus:     # i5-12400 also covers 12400F; "K" models are listed separately
+  "8400": 25
+  "8700": 50
+  "8700K": 60
+  "9400": 30
+  "9600K": 40
+  "9700K": 75
+  "9900K": 100
+  "10100": 30
+  "10400": 40
+  "10600K": 60
+  "10700": 75
+  "10700K": 90
+  "10900K": 130
+  "11400": 50
+  "11600K": 70
+  "11700K": 95
+  "11900K": 120
+  "12100": 50
+  "12400": 70
+  "12600K": 105
+  "12700": 130
+  "12700K": 150
+  "12900K": 190
+  "13400": 100
+  "13600K": 150
+  "13700": 180
+  "13700K": 200
+  "13900K": 270
+  "14400": 110
+  "14600K": 165
+  "14700": 220
+  "14700K": 245
+  "14900K": 320
+  Ultra 5 245K: 150
+  Ultra 5 245: 125
+  Ultra 7 265K: 210
+  Ultra 7 265: 180
+  Ultra 9 285K: 350
+
+extra_gpus:     # graphics cards that aren't in the watchlist
+  GTX 1050 Ti: 40
+  GTX 1650: 55
+  GTX 1650 Super: 65
+  RX 570: 35
+  RX 5500 XT: 60
+  RX 6500 XT: 70
+  RTX 2060 12GB: 150
+  Arc A750: 110
+  Arc A770: 140
+  Arc B580: 190
+
+extra_cpus:     # Ryzen CPUs that aren't in the watchlist
+  Ryzen 5 1600: 20
+  Ryzen 5 2600: 30
+  Ryzen 7 2700X: 40
+  Ryzen 7 3700X: 65
+  Ryzen 7 3800X: 75
+  Ryzen 9 3900X: 105
+  Ryzen 9 3950X: 150
+  Ryzen 5 5500: 50
+  Ryzen 5 5600G: 65
+  Ryzen 7 5700G: 85
+  Ryzen 5 7500F: 95
+  Ryzen 5 8600G: 130
+  Ryzen 7 8700G: 170
+  Ryzen 9 7900X3D: 280
+  Ryzen 9 7950X3D: 380
+  Ryzen 9 9950X3D: 455
+
+generic_aio:    # an AIO that isn't one of your priced coolers, by radiator size
+  240: 25
+  280: 30
+  360: 35
+  420: 45
+  unknown: 25
+
+cases:          # only well-known cases count; most specific first
+  Lian Li O11 Vision: 75
+  Lian Li O11: 60
+  O11 Dynamic: 60
+  Lian Li Lancool: 45
+  Lian Li A3: 40
+  Lian Li case: 45
+  Hyte Y70: 110
+  Hyte Y60: 80
+  Hyte Y40: 55
+  Hyte case: 55
+  NZXT H9: 75
+  Fractal North: 55
+  Fractal Torrent: 60
+  Phanteks NV7: 90
+  Phanteks NV5: 55
+  Corsair 6500X: 75
+  Corsair 5000D: 50
+  be quiet Dark Base: 70
+
+fans:           # well-known fans, price per fan (the count is read from "6x", "x9"..., else 3)
+  Uni Fan: 9
+  Lian Li SL: 9
+  Lian Li TL: 10
+  Noctua NF: 8
+  Corsair QX: 8
+  Corsair LX: 7
+  Phanteks D30: 6
+  Silent Wings: 6
