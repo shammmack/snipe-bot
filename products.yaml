@@ -73,9 +73,9 @@ products:
   - {name: "RTX 3060", sell_new: 304, sell_used: 280}  # your price
   - {name: "RTX 3060 Mid-range", item: "RTX 3060", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 317, sell_used: 295}  # your price
   - {name: "RTX 3060 Top version", item: "RTX 3060", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 331, sell_used: 310}  # your price
-  - {name: "RTX 3060 Ti", sell_new: 322, sell_used: 295}  # your price
-  - {name: "RTX 3060 Ti Mid-range", item: "RTX 3060 Ti", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 336, sell_used: 310}  # your price
-  - {name: "RTX 3060 Ti Top version", item: "RTX 3060 Ti", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 354, sell_used: 330}  # your price
+  - {name: "RTX 3060 Ti", sell_new: 325, sell_used: 295}  # your price
+  - {name: "RTX 3060 Ti Mid-range", item: "RTX 3060 Ti", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 340, sell_used: 310}  # your price
+  - {name: "RTX 3060 Ti Top version", item: "RTX 3060 Ti", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 360, sell_used: 330}  # your price
   - {name: "RTX 3070", sell_new: 313, sell_used: 285}  # your price
   - {name: "RTX 3070 Mid-range", item: "RTX 3070", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 327, sell_used: 300}  # your price
   - {name: "RTX 3070 Top version", item: "RTX 3070", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 345, sell_used: 320}  # your price
@@ -89,12 +89,12 @@ products:
   - {name: "RTX 3080 Ti", sell_new: 534, sell_used: 500}  # your price
   - {name: "RTX 3080 Ti Mid-range", item: "RTX 3080 Ti", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 557, sell_used: 525}  # your price
   - {name: "RTX 3080 Ti Top version", item: "RTX 3080 Ti", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 593, sell_used: 560}  # your price
-  - {name: "RTX 3090", sell_new: 731, sell_used: 685}  # your price
-  - {name: "RTX 3090 Mid-range", item: "RTX 3090", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 768, sell_used: 720}  # your price
-  - {name: "RTX 3090 Top version", item: "RTX 3090", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 814, sell_used: 765}  # your price
-  - {name: "RTX 3090 Ti", sell_new: 856, sell_used: 810}  # your price
-  - {name: "RTX 3090 Ti Mid-range", item: "RTX 3090 Ti", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 892, sell_used: 850}  # your price
-  - {name: "RTX 3090 Ti Top version", item: "RTX 3090 Ti", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 948, sell_used: 905}  # your price
+  - {name: "RTX 3090", sell_new: 1220, sell_used: 1075}  # your price
+  - {name: "RTX 3090 Mid-range", item: "RTX 3090", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 1300, sell_used: 1150}  # your price
+  - {name: "RTX 3090 Top version", item: "RTX 3090", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 1400, sell_used: 1240}  # your price
+  - {name: "RTX 3090 Ti", sell_new: 1520, sell_used: 1350}  # your price
+  - {name: "RTX 3090 Ti Mid-range", item: "RTX 3090 Ti", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 1620, sell_used: 1450}  # your price
+  - {name: "RTX 3090 Ti Top version", item: "RTX 3090 Ti", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 1730, sell_used: 1550}  # your price
   - {name: "RTX 4060", sell_new: 345, sell_used: 325}  # your price
   - {name: "RTX 4060 Mid-range", item: "RTX 4060", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 359, sell_used: 340}  # your price
   - {name: "RTX 4060 Top version", item: "RTX 4060", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 377, sell_used: 355}  # your price
@@ -102,24 +102,24 @@ products:
   - {name: "RTX 4060 Ti 16GB", item: "RTX 4060 Ti", must: ["16gb"], sell_new: 469, sell_used: 445}  # your price
   - {name: "RTX 4060 Ti Mid-range", item: "RTX 4060 Ti", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 437, sell_used: 415}  # your price
   - {name: "RTX 4060 Ti Top version", item: "RTX 4060 Ti", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 460, sell_used: 435}  # your price
-  - {name: "RTX 4070", sell_new: 547, sell_used: 520}  # your price
-  - {name: "RTX 4070 Mid-range", item: "RTX 4070", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 570, sell_used: 545}  # your price
-  - {name: "RTX 4070 Top version", item: "RTX 4070", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 603, sell_used: 575}  # your price
-  - {name: "RTX 4070 Super", sell_new: 607, sell_used: 580}  # your price
-  - {name: "RTX 4070 Super Mid-range", item: "RTX 4070 Super", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 635, sell_used: 605}  # your price
-  - {name: "RTX 4070 Super Top version", item: "RTX 4070 Super", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 667, sell_used: 640}  # your price
+  - {name: "RTX 4070", sell_new: 590, sell_used: 545}  # your price
+  - {name: "RTX 4070 Mid-range", item: "RTX 4070", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 620, sell_used: 570}  # your price
+  - {name: "RTX 4070 Top version", item: "RTX 4070", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 655, sell_used: 605}  # your price
+  - {name: "RTX 4070 Super", sell_new: 670, sell_used: 615}  # your price
+  - {name: "RTX 4070 Super Mid-range", item: "RTX 4070 Super", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 700, sell_used: 645}  # your price
+  - {name: "RTX 4070 Super Top version", item: "RTX 4070 Super", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 740, sell_used: 680}  # your price
   - {name: "RTX 4070 Ti", sell_new: 653, sell_used: 625}  # your price
   - {name: "RTX 4070 Ti Mid-range", item: "RTX 4070 Ti", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 685, sell_used: 655}  # your price
   - {name: "RTX 4070 Ti Top version", item: "RTX 4070 Ti", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 727, sell_used: 695}  # your price
   - {name: "RTX 4070 Ti Super", sell_new: 842, sell_used: 800}  # your price
   - {name: "RTX 4070 Ti Super Mid-range", item: "RTX 4070 Ti Super", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 883, sell_used: 840}  # your price
   - {name: "RTX 4070 Ti Super Top version", item: "RTX 4070 Ti Super", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 938, sell_used: 895}  # your price
-  - {name: "RTX 4080", sell_new: 966, sell_used: 920}  # your price
-  - {name: "RTX 4080 Mid-range", item: "RTX 4080", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 1007, sell_used: 960}  # your price
-  - {name: "RTX 4080 Top version", item: "RTX 4080", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 1067, sell_used: 1020}  # your price
-  - {name: "RTX 4080 Super", sell_new: 1026, sell_used: 980}  # your price
-  - {name: "RTX 4080 Super Mid-range", item: "RTX 4080 Super", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 1072, sell_used: 1025}  # your price
-  - {name: "RTX 4080 Super Top version", item: "RTX 4080 Super", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 1132, sell_used: 1085}  # your price
+  - {name: "RTX 4080", sell_new: 1110, sell_used: 1020}  # your price
+  - {name: "RTX 4080 Mid-range", item: "RTX 4080", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 1160, sell_used: 1065}  # your price
+  - {name: "RTX 4080 Top version", item: "RTX 4080", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 1230, sell_used: 1130}  # your price
+  - {name: "RTX 4080 Super", sell_new: 1150, sell_used: 1050}  # your price
+  - {name: "RTX 4080 Super Mid-range", item: "RTX 4080 Super", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 1200, sell_used: 1100}  # your price
+  - {name: "RTX 4080 Super Top version", item: "RTX 4080 Super", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 1270, sell_used: 1165}  # your price
   - {name: "RTX 5060", sell_new: 386, sell_used: 365}  # your price
   - {name: "RTX 5060 Mid-range", item: "RTX 5060", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 405, sell_used: 385}  # your price
   - {name: "RTX 5060 Top version", item: "RTX 5060", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 428, sell_used: 405}  # your price
@@ -130,12 +130,12 @@ products:
   - {name: "RTX 5070", sell_new: 690, sell_used: 655}  # your price
   - {name: "RTX 5070 Mid-range", item: "RTX 5070", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 718, sell_used: 685}  # your price
   - {name: "RTX 5070 Top version", item: "RTX 5070", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 768, sell_used: 730}  # your price
-  - {name: "RTX 5070 Ti", sell_new: 934, sell_used: 885}  # your price
-  - {name: "RTX 5070 Ti Mid-range", item: "RTX 5070 Ti", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 980, sell_used: 930}  # your price
-  - {name: "RTX 5070 Ti Top version", item: "RTX 5070 Ti", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 1044, sell_used: 990}  # your price
-  - {name: "RTX 5080", sell_new: 1270, sell_used: 1180}  # your price
-  - {name: "RTX 5080 Mid-range", item: "RTX 5080", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 1334, sell_used: 1240}  # your price
-  - {name: "RTX 5080 Top version", item: "RTX 5080", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 1412, sell_used: 1315}  # your price
+  - {name: "RTX 5070 Ti", sell_new: 1120, sell_used: 1020}  # your price
+  - {name: "RTX 5070 Ti Mid-range", item: "RTX 5070 Ti", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 1175, sell_used: 1070}  # your price
+  - {name: "RTX 5070 Ti Top version", item: "RTX 5070 Ti", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 1250, sell_used: 1140}  # your price
+  - {name: "RTX 5080", sell_new: 1580, sell_used: 1450}  # your price
+  - {name: "RTX 5080 Mid-range", item: "RTX 5080", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 1655, sell_used: 1520}  # your price
+  - {name: "RTX 5080 Top version", item: "RTX 5080", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 1750, sell_used: 1610}  # your price
   - {name: "RX 580", sell_new: 72, sell_used: 58}  # your price
   - {name: "RX 580 8GB", item: "RX 580", must: ["8gb"], sell_new: 81, sell_used: 68}  # your price
   - {name: "RX 580 Mid-range", item: "RX 580", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 81, sell_used: 68}  # your price
@@ -191,9 +191,9 @@ products:
   - {name: "RX 7900 XT", sell_new: 649, sell_used: 615}  # your price
   - {name: "RX 7900 XT Mid-range", item: "RX 7900 XT", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 681, sell_used: 645}  # your price
   - {name: "RX 7900 XT Top version", item: "RX 7900 XT", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 722, sell_used: 685}  # your price
-  - {name: "RX 7900 XTX", sell_new: 814, sell_used: 770}  # your price
-  - {name: "RX 7900 XTX Mid-range", item: "RX 7900 XTX", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 851, sell_used: 805}  # your price
-  - {name: "RX 7900 XTX Top version", item: "RX 7900 XTX", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 902, sell_used: 855}  # your price
+  - {name: "RX 7900 XTX", sell_new: 1150, sell_used: 1020}  # your price
+  - {name: "RX 7900 XTX Mid-range", item: "RX 7900 XTX", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 1220, sell_used: 1080}  # your price
+  - {name: "RX 7900 XTX Top version", item: "RX 7900 XTX", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 1300, sell_used: 1160}  # your price
   - {name: "RX 9060 XT", sell_new: 391, sell_used: 360}  # your price
   - {name: "RX 9060 XT 16GB", item: "RX 9060 XT", must: ["16gb"], sell_new: 451, sell_used: 415}  # your price
   - {name: "RX 9060 XT Mid-range", item: "RX 9060 XT", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 414, sell_used: 380}  # your price
@@ -201,9 +201,9 @@ products:
   - {name: "RX 9070", sell_new: 630, sell_used: 590}  # your price
   - {name: "RX 9070 Mid-range", item: "RX 9070", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 658, sell_used: 615}  # your price
   - {name: "RX 9070 Top version", item: "RX 9070", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 699, sell_used: 655}  # your price
-  - {name: "RX 9070 XT", sell_new: 754, sell_used: 705}  # your price
-  - {name: "RX 9070 XT Mid-range", item: "RX 9070 XT", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 796, sell_used: 745}  # your price
-  - {name: "RX 9070 XT Top version", item: "RX 9070 XT", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 837, sell_used: 785}  # your price
+  - {name: "RX 9070 XT", sell_new: 875, sell_used: 800}  # your price
+  - {name: "RX 9070 XT Mid-range", item: "RX 9070 XT", must: ["tuf|gaming x|trio|gaming oc|aorus|pulse|hellhound|amp|ftw|xc3|steel legend|gaming pro|twin x2 oc|phantom gaming"], exclude: ["strix", "astral", "suprim", "master", "xtreme", "amp extreme", "nitro", "red devil", "taichi", "merc", "ftw3", "kingpin", "hof", "vulcan", "aero"], sell_new: 920, sell_used: 840}  # your price
+  - {name: "RX 9070 XT Top version", item: "RX 9070 XT", must: ["strix|astral|suprim|master|xtreme|amp extreme|nitro|red devil|taichi|merc|ftw3|kingpin|hof|vulcan|aero"], sell_new: 975, sell_used: 890}  # your price
 
   # ---- PC Parts Bot: RAM (prices are high in 2026 because of the memory shortage) ----
   - {name: "DDR5 64GB", sell_new: 534, sell_used: 450}  # your price
@@ -213,8 +213,8 @@ products:
   - {name: "DDR4 64GB 3000-3200MHz", item: "DDR4 64GB", must: ["3000|3200|24000|25600|3200aa"], sell_new: 322, sell_used: 275}  # your price
   - {name: "DDR4 32GB", sell_new: 170, sell_used: 145}  # your price
   - {name: "DDR4 32GB 3000-3200MHz", item: "DDR4 32GB", must: ["3000|3200|24000|25600|3200aa"], sell_new: 175, sell_used: 150}  # your price
-  - {name: "DDR4 16GB", sell_new: 92, sell_used: 75}  # your price
-  - {name: "DDR4 16GB 3000-3200MHz", item: "DDR4 16GB", must: ["3000|3200|24000|25600|3200aa"], sell_new: 94, sell_used: 78}  # your price
+  - {name: "DDR4 16GB", sell_new: 108, sell_used: 82}  # your price
+  - {name: "DDR4 16GB 3000-3200MHz", item: "DDR4 16GB", must: ["3000|3200|24000|25600|3200aa"], sell_new: 115, sell_used: 88}  # your price
   - {name: "DDR4 8GB", sell_new: 48, sell_used: 38}  # your price
   - {name: "DDR4 8GB 3000-3200MHz", item: "DDR4 8GB", must: ["3000|3200|24000|25600|3200aa"], sell_new: 51, sell_used: 40}  # your price
   - {name: "DDR3 32GB", sell_new: 51, sell_used: 40}  # your price
@@ -264,12 +264,12 @@ products:
   - {name: "Ryzen 5 7600X", sell_new: 133, sell_used: 110}  # your price
   - {name: "Ryzen 7 7700", sell_new: 152, sell_used: 125}  # your price
   - {name: "Ryzen 7 7700X", sell_new: 166, sell_used: 135}  # your price
-  - {name: "Ryzen 7 7800X3D", sell_new: 220, sell_used: 195}  # your price
+  - {name: "Ryzen 7 7800X3D", sell_new: 210, sell_used: 185}  # your price
   - {name: "Ryzen 9 7900X", sell_new: 244, sell_used: 215}  # your price
   - {name: "Ryzen 9 7950X", sell_new: 327, sell_used: 295}  # your price
   - {name: "Ryzen 5 9600X", sell_new: 166, sell_used: 140}  # your price
   - {name: "Ryzen 7 9700X", sell_new: 221, sell_used: 190}  # your price
-  - {name: "Ryzen 7 9800X3D", sell_new: 354, sell_used: 315}  # your price
+  - {name: "Ryzen 7 9800X3D", sell_new: 270, sell_used: 245}  # your price
   - {name: "Ryzen 9 9900X", sell_new: 299, sell_used: 265}  # your price
   - {name: "Ryzen 9 9950X", sell_new: 428, sell_used: 390}  # your price
   - {name: "Ryzen 9 9950X3D", item: "Ryzen 9 9950X", must: ["9950x3d"], sell_new: 497, sell_used: 455}  # your price
@@ -283,7 +283,7 @@ products:
   - {name: "Corsair H150i", sell_new: 75, sell_used: 45}  # your price
   - {name: "Corsair H100i", sell_new: 57, sell_used: 35}  # your price
   - {name: "Lian Li Galahad 360", sell_new: 75, sell_used: 48}  # your price
-  - {name: "DeepCool 360 AIO", sell_new: 51, sell_used: 32}  # your price
+  - {name: "DeepCool 360 AIO", sell_new: 50, sell_used: 32}  # your price
   - {name: "Noctua NH-D15", sell_new: 69, sell_used: 45}  # your price
   - {name: "NZXT Kraken Elite 360", item: "NZXT Kraken 360", must: ["elite"], sell_new: 145, sell_used: 85}  # your price
   - {name: "NZXT Kraken Elite 280", item: "NZXT Kraken 280", must: ["elite"], sell_new: 124, sell_used: 70}  # your price
@@ -311,7 +311,7 @@ products:
   - {name: "PS5 Digital", sell_new: 442, sell_used: 390}  # your price
   - {name: "PS5 Slim Disc", sell_new: 529, sell_used: 465}  # your price
   - {name: "PS5 Slim Digital", sell_new: 483, sell_used: 425}  # your price
-  - {name: "PS5 Pro", sell_new: 754, sell_used: 675}  # your price
+  - {name: "PS5 Pro", sell_new: 960, sell_used: 840}  # your price
   - {name: "Xbox Series X", sell_new: 534, sell_used: 450}  # your price
   - {name: "Xbox Series X Digital", item: "Xbox Series X", must: ["digital"], sell_new: 497, sell_used: 420}  # your price
   - {name: "Xbox Series S", sell_new: 313, sell_used: 235}  # your price
