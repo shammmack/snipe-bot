@@ -18,7 +18,8 @@ from pathlib import Path
 
 from .alerts import Alerter, build_message
 from .builds import load_builds
-from .config import Category, Item, Settings, discord_from_env, load_secrets, load_watchlist
+from .config import Category, Item, Settings, discord_from_env, load_secrets, load_wanted, load_watchlist
+from .phone import Phone
 from .db import Store
 from .deals import Deal
 from .ebay import EbayAuctionSource, EbayClient, EbaySource, build_queries
@@ -114,6 +115,11 @@ def main(argv=None) -> int:
     settings, categories, items = load_watchlist(args.watchlist)
     products = load_products(args.products, items)
     builds = load_builds(args.builds, products, items)
+    wanted = load_wanted(args.watchlist, categories)
+    phone = Phone.from_env()
+    for w in wanted:
+        log.info("Wanted: %s at or under £%.2f (incl. postage), phone notifications %s", w.name, w.max_price,
+                 "ON" if phone else "OFF: set NTFY_TOPIC")
     dms, products_dm = discord_from_env(categories)
     secrets = load_secrets()
 
@@ -213,10 +219,14 @@ def main(argv=None) -> int:
             syncer()
         return 0
 
-    sources = build_sources(settings, categories, items, secrets, log)
+    sources = build_sources(settings, categories, items + wanted, secrets, log)
     if not sources:
         raise SystemExit("Nothing to watch: add eBay keys or Vinted categories.")
     discord_startup_check(store, alerter, categories, dms, products_dm, log, items)
+    if phone and wanted:
+        names = ", ".join(f"{w.name} under £{w.max_price:.0f}" for w in wanted)
+        ok = phone.send({"title": "Snipe bot is watching for you", "message": f"Looking for: {names}", "tags": ["eyes"]})
+        log.info("Phone notifications: %s", "OK, sent a test notification" if ok else "NOT WORKING (see warning above)")
     if syncer:  # test GitHub straight away, so a problem shows at the top of the logs
         try:
             syncer()
@@ -225,7 +235,7 @@ def main(argv=None) -> int:
         except Exception as e:
             log.error("GitHub: NOT WORKING: %s", e)
     bot = Bot(settings, items, store, sources, alerter, products=products, exporter=export, syncer=syncer,
-              builds=builds)
+              builds=builds, wanted=wanted, phone=phone)
     stop = threading.Event()
     signal.signal(signal.SIGTERM, lambda *_: stop.set())  # Railway sends this on redeploy
     signal.signal(signal.SIGINT, lambda *_: stop.set())

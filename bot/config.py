@@ -182,6 +182,19 @@ def _make_item(entry, defaults: dict, names: set, categories: dict, where: str) 
     )
 
 
+def load_wanted(path: str | Path, categories: dict[str, Category]) -> list[Item]:
+    """Things you want for yourself (watchlist.yaml 'wanted:'): a phone notification whenever one is listed
+    at or under max_price (postage included), whether or not it would make a profit."""
+    data = yaml.safe_load(Path(path).read_text()) or {}
+    out, names = [], set()
+    for i, entry in enumerate(data.get("wanted") or [], start=1):
+        item = _make_item(entry, {}, names, categories, f"wanted #{i}")
+        if item.max_price is None:
+            raise ValueError(f"Wanted '{item.name}' needs a max_price")
+        out.append(item)
+    return out
+
+
 def discord_from_env(categories: dict[str, Category]):
     """Returns ({category key: DM}, DM for the weekly product list or None).
     DISCORD_USER_ID is who gets the DMs. Each category uses DISCORD_BOT_TOKEN_<CATEGORY>, or DISCORD_BOT_TOKEN

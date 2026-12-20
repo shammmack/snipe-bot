@@ -43,7 +43,7 @@ def plan_interval(settings: Settings, n_queries: int) -> tuple[int, float]:
 
 class Bot:
     def __init__(self, settings: Settings, items: list[Item], store: Store, sources: list, alerter, now=time.time,
-                 products=(), exporter=None, syncer=None, builds=None):
+                 products=(), exporter=None, syncer=None, builds=None, wanted=(), phone=None):
         self.settings, self.items, self.store, self.sources, self.alerter, self.now = \
             settings, items, store, sources, alerter, now
         self.products = ProductMatcher(list(products))
@@ -51,6 +51,8 @@ class Bot:
         self.syncer = syncer      # called with no arguments to save the product list to GitHub
         self.matcher = Matcher(items, settings.global_exclude)
         self.builds = builds      # BuildValuer: values built PCs by their parts
+        self.wanted = Matcher(list(wanted), settings.global_exclude) if wanted else None  # your own wanted list
+        self.phone = phone        # Phone: push notifications for the wanted list
         from .ebay import DailyCap
         self._details = {src.name: DailyCap(settings.build_details_per_day if src.name.startswith("ebay")
                                             else settings.build_details_per_day * 2) for src in sources}
@@ -129,6 +131,7 @@ class Bot:
         for listing in listings:
             if listing.id not in new_ids or listing.condition_group == FAULTY:
                 continue
+            self._wanted(source, listing)  # your own wanted list: a phone notification, separate from deals
             item = self.matcher.match_listing(listing)
             if not item:
                 continue
@@ -154,6 +157,26 @@ class Bot:
         if source.name == "ebay_auction":
             log.info("[ebay_auction] %d new to check, %d good deals sent", len(new_ids), len(deals))
         return deals
+
+    def _wanted(self, source, listing) -> bool:
+        """Something on your wanted list at or under your max price (postage included): tell your phone."""
+        if not self.wanted:
+            return False
+        item = self.wanted.match_listing(listing)
+        if not item or listing.price > item.max_price:
+            return False
+        if hasattr(source, "vet"):  # Vinted: skip likely fake sellers
+            deal = source.vet(Deal(listing, item, item.max_price, 0, 0, 0, False))
+            if deal is None:
+                return False
+            listing = deal.listing
+        log.info("WANTED %s £%.2f (your max £%.2f): %s %s", item.name, listing.price, item.max_price,
+                 listing.title, listing.url)
+        if self.phone:
+            self.phone.wanted(listing, item)
+        else:
+            log.warning("WANTED found, but no phone notifications set up: add NTFY_TOPIC in Railway")
+        return True
 
     def evaluate_build(self, source, listing, item) -> Deal | None:
         """A built PC: reads the specs (title, then description) and adds up the parts."""

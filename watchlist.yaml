@@ -337,3 +337,15 @@ groups:
       Hoodie: "hoodie|jacket|zip|top|windrunner"
       Joggers: "joggers|bottoms|pants|trousers|shorts"
       Tracksuit: "tracksuit|set|full"
+
+# ---------------- Wanted: things you want for YOURSELF ----------------
+# Your phone gets a notification (ntfy app, topic in the NTFY_TOPIC variable) whenever one is listed
+# at or under max_price, postage included, on eBay or Vinted, whether or not it would make a profit.
+# Faulty items, likely fake Vinted sellers and the global excludes (box only, broken...) are skipped.
+wanted:
+  - name: ASUS Prime RX 9070 XT
+    query: rx 9070 xt
+    category: pc
+    must: ["prime", "9070 xt"]
+    exclude: [gaming pc, pc build, desktop, computer, laptop, prebuilt]
+    max_price: 800
